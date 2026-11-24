@@ -61,8 +61,10 @@ const fxHtml = sky => {
 // it rests on; the hours' heads-up stays one line.
 export function soonLine(f, now, tz) {
   const r = rainSoon(f, now);
-  if (!r) return '';
-  if (r.radar && r.kind !== 'stop') return radarPanel(r, now, tz);
+  // (我的行程: rain at its other places too, plan.mjs routeRadar `also`: said even when it's dry where you are.)
+  const also = alsoSay(f.radar?.also, tz);
+  if (!r) return also ? `<p class="wx-soon wx-soon-start">${glyph('umbrella', { size: 15 })}<span>${e(also)}</span></p>` : '';
+  if (r.radar && r.kind !== 'stop') return radarPanel(r, now, tz, also);
   if (r.radar) return `<p class="wx-soon wx-soon-stop">${glyph('umbrella', { size: 15 })}<span>${e(W('雨快停了 · 雷達看附近已沒有雨雲', 'Rain ending · no rain clouds near on the radar'))}</span></p>`;
   const near = r.mins <= 60;
   const at = hh(hourOf(r.at, tz));
@@ -87,21 +89,36 @@ export function radarSay(r, now, tz) {
   return { word, w, tip, head, span, lasts };
 }
 
+// 我的行程's other places' rain, one line: 學校 08:20 起下小雨 · 公司正在下雨.
+function alsoSay(list, tz) {
+  return (list || [])
+    .map(a => {
+      const word = rainWord(a.peak);
+      return a.kind === 'now' ? W(`${a.name}正在下${word.zh}`, `${word.en} now at ${a.name}`) : W(`${a.name} ${clock(a.from, tz)} 起下${word.zh}`, `${word.en} at ${a.name} from ${clock(a.from, tz)}`);
+    })
+    .join(' · ');
+}
+
 // Bars a step each (5 minutes) from now, as tall as the rain is hard, in its level's colour.
 const barH = v => (v < 0.5 ? 0 : Math.round((0.28 + 0.72 * Math.min(1, Math.log1p(v) / Math.log1p(40))) * 100) / 100);
-function radarPanel(r, now, tz) {
+function radarPanel(r, now, tz, also = '') {
   const s = radarSay(r, now, tz);
   const n = r.bars.length;
   const bars = r.bars.map(b => `<i${b.v >= 0.5 ? ` class="lv-${rainWord(b.v).level}" style="--h:${barH(b.v)}"` : ''}></i>`).join('');
   // (Now at the left; the clock every half hour from now where it fits.)
   const ticks = [`<span style="left:0">${W('現在', 'Now')}</span>`];
-  for (const k of [6, 12, 18]) if (k < n - 2) ticks.push(`<span style="left:${Math.round((k / n) * 1000) / 10}%">${clock(r.bars[k].t, tz)}</span>`);
+  // (我的行程: where the bars go on to the next place, its time and name in place of the clock near it.)
+  const at = k => `left:${Math.round((k / n) * 1000) / 10}%`;
+  const moves = (r.moves || []).map(m => ({ k: r.bars.findIndex(b => b.t >= m.t), t: m.t, name: m.name })).filter(m => m.k > 1 && m.k < n - 2);
+  for (const m of moves) ticks.push(`<span class="wx-radar-move" style="${at(m.k)}">${e(`${clock(Math.round(m.t / 300_000) * 300_000, tz)} ${m.name}`)}</span>`);
+  for (const k of [6, 12, 18]) if (k < n - 2 && !moves.some(m => Math.abs(m.k - k) < 5)) ticks.push(`<span style="${at(k)}">${clock(r.bars[k].t, tz)}</span>`);
   const said = [s.head, s.span, s.tip].join(W('，', ', '));
   return `<div class="wx-radar wx-radar-${r.kind} lv-${s.word.level}" role="note" aria-label="${e(said)}">
     <p class="wx-radar-head">${glyph('umbrella', { size: 18 })}<b>${e(s.head)}</b></p>
     <p class="wx-radar-sub">${e(`${s.span} · ${s.tip}`)}</p>
     <div class="wx-radar-bars" style="--n:${n}" aria-hidden="true">${bars}</div>
     <p class="wx-radar-axis" aria-hidden="true">${ticks.join('')}</p>
+    ${also ? `<p class="wx-radar-also">${glyph('umbrella', { size: 13 })}<span>${e(also)}</span></p>` : ''}
     <p class="wx-radar-note">${e(W('雷達追蹤雨雲 · 約 1.5 公里內 · 時間為估計', 'Radar-tracked · within ~1.5 km · times are estimates'))}</p>
   </div>`;
 }

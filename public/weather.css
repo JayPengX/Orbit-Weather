@@ -1290,6 +1290,24 @@ svg.ch {
 .wx-radar-axis span + span {
   transform: translateX(-50%);
 }
+/* 我的行程: where the bars go on to the next place, and its other places' rain */
+.wx-radar-axis .wx-radar-move {
+  color: #fff;
+  font-weight: 600;
+}
+.wx-radar-also {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  color: rgba(255, 255, 255, 0.86);
+  font: 500 13px/18px var(--q-font);
+  font-variant-numeric: tabular-nums;
+}
+.wx-radar-also svg {
+  flex: none;
+  color: var(--lv);
+}
 .wx-radar-note {
   margin: 6px 0 0;
   color: rgba(255, 255, 255, 0.62);
