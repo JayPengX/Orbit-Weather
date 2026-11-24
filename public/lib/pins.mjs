@@ -39,7 +39,7 @@ export function cleanPin(p) {
     town: String(p.town || '').slice(0, 40),
     // An exact spot's own name (成功九街90號, 竹北高中), picked by address or landmark; a township's or the phone's own position has none.
     ...(p.spot ? { spot: String(p.spot).trim().slice(0, 40) } : {}),
-    days,
+    days: p.cls === true && !days.length ? [1, 2, 3, 4, 5] : days,
     from: clockOk(p.from) ? p.from : '07:00',
     to: clockOk(p.to) ? p.to : '17:00',
     // Home: where you are when no other pin's hours hold (one at most).
@@ -48,8 +48,8 @@ export function cleanPin(p) {
     // edited last; a rename of the old home on a phone not synced yet took
     // home back from the place made home on the iPad.)
     ...(p.home === true && Number(p.homeT) > 0 ? { homeT: Number(p.homeT) } : {}),
-    // 跟著課表 (the family's notebook, Jay 11-10): its hours each school day
-    // are Orbit Class's, first class to last (pinActiveAt), its own the rest.
+    // (A place once set to 跟著課表, Orbit Class's hours (cut 11-24): kept as the school, on weekdays
+    // by its own hours when it had no days of its own.)
     ...(p.cls === true ? { cls: true } : {}),
     t: Number(p.t) || 0
   };
@@ -65,24 +65,10 @@ const workPin = pin => !pin.days.includes(0) && !pin.days.includes(6);
 const pinDay = (pin, day, date) => pin.days.includes(day) && !(workPin(pin) && holidayOn(date, pin));
 const dayBefore = date => new Date(Date.parse(`${date}T00:00:00Z`) - DAY_MS).toISOString().slice(0, 10);
 
-// A school day's hours from Orbit Class (the kit's family.mjs, set by the
-// app once loaded): date → { from, to } (no class that day: null; a day Class
-// hasn't told: undefined). A pin 跟著課表 is there from a little before the
-// first class to a little after the last; any day Class hasn't told, by its own hours.
-let classHours = () => undefined;
-export const useClassHours = fn => (classHours = typeof fn === 'function' ? fn : () => undefined);
-export const CLASS_EARLY = 40;
-export const CLASS_LATE = 20;
 
 // Inside its hours now? (A window past midnight, 22:00–06:00, counts the
 // morning after as the same day's.)
 export function pinActiveAt(pin, t) {
-  if (pin?.cls) {
-    const { min, date } = taipeiClock(t);
-    const h = classHours(date);
-    if (h === null) return false;
-    if (h?.from && clockOk(h.from.padStart(5, '0')) && clockOk(h.to.padStart(5, '0'))) return min >= minutes(h.from.padStart(5, '0')) - CLASS_EARLY && min < minutes(h.to.padStart(5, '0')) + CLASS_LATE;
-  }
   if (!pin?.days?.length) return false;
   const { day, min, date } = taipeiClock(t);
   const from = minutes(pin.from);
@@ -133,7 +119,6 @@ export const placeAt = (pins, t) => activePin(pins, t) || (pins || []).find(p =>
 const WEEK = '日一二三四五六';
 const WEEK_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export function scheduleText(pin) {
-  if (pin?.cls) return W('跟著課表', 'By your timetable');
   if (pin?.home && !pin.days?.length) return W('其他時間', 'Other times');
   if (!pin?.days?.length) return W('不自動開啟', 'Not automatic');
   const d = pin.days;
@@ -228,8 +213,7 @@ export function planNotices({ pins = [], brief = '06:30', here: device = null, n
     if (briefOn && clockOk(brief)) {
       const t = at(date, brief);
       // (帶傘提醒: on a school day, before school, the morning's brief is the school's, where the day is spent.)
-      const school = pins.find(p => p.cls && classHours(date)?.from && t < at(date, classHours(date).from.padStart(5, '0')));
-      const pin = school || activePin(pins, t) || homePin;
+      const pin = activePin(pins, t) || homePin;
       const p = pin || here;
       if (p && t > now && items.filter(x => x.kind === 'brief').length < days) {
         items.push({ at: t, kind: 'brief', title: pin ? W(`${pin.name} 今天天氣`, `${pin.name} today`) : W('{place}今天天氣', '{place} today'), tag: `brief:${date}`, hash: pin ? `pin=${pin.id}` : '', check: { weather: { ...where(p), kind: 'brief' } } });
@@ -243,12 +227,6 @@ export function planNotices({ pins = [], brief = '06:30', here: device = null, n
       const prev = dayBefore(date);
       const segs = pins
         .flatMap(p => {
-          // (跟著課表: a school day's window is Class's, a day without classes none, a day it hasn't told the pin's own.)
-          if (p.cls) {
-            const h = classHours(date);
-            if (h === null) return [];
-            if (h?.from && clockOk(h.from.padStart(5, '0')) && clockOk(h.to.padStart(5, '0'))) return [{ pin: p, from: at(date, h.from.padStart(5, '0')) - CLASS_EARLY * 60_000, to: at(date, h.to.padStart(5, '0')) + CLASS_LATE * 60_000, sfx: '' }];
-          }
           const from = minutes(p.from);
           const to = minutes(p.to);
           if (from < to) return pinDay(p, day, date) ? [{ pin: p, from: at(date, p.from), to: at(date, p.to), sfx: '' }] : [];

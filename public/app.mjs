@@ -11,7 +11,7 @@ import { passSync } from '#kit/pass-sync.mjs';
 import { twHoliday } from '#kit/holidays.mjs';
 import { dayOffOn, onDayOff, setPlace } from '#kit/dayoff.mjs';
 import { loadLocal, saveLocal, cellOf, cachedForecast, isFresh, getPosition, fetchForecast, fetchWhere, fetchPlaces, searchSpots, spotAt, placeIn, HIDE_MS, MORE_FIRST_MS, MORE_MS, MORE_TRIES } from './lib/api.mjs';
-import { emptyData, encodeData, decodeData, mergeData, cleanPin, newPinId, planNotices, placeAt, pinRole, scheduleText, MAX_PINS, DEFAULT_LAYOUT, useHolidays, useClassHours, kmBetween, offPlan, sameSquare } from './lib/pins.mjs';
+import { emptyData, encodeData, decodeData, mergeData, cleanPin, newPinId, planNotices, placeAt, pinRole, scheduleText, MAX_PINS, DEFAULT_LAYOUT, useHolidays, kmBetween, offPlan, sameSquare } from './lib/pins.mjs';
 // Taiwan's holidays (the kit's), before anything is drawn, so a school pin
 // is off on a holiday from the first screen.
 // And a typhoon day off where a weekday pin is (the kit's dayoff.mjs): 停課
@@ -32,24 +32,14 @@ import { wetSpans } from './lib/soon.mjs';
 import { testForecast } from './lib/testing.mjs';
 import { W, en, lang } from '#kit/lang.mjs';
 import { ICON_DEFS, glyph, placeGlyph, conditionArt } from './lib/icons.mjs';
-import { routeForecast, useClasses, planTips } from './lib/plan.mjs';
-// The family's notebook (the kit's family.mjs; Jay 11-10: Class and Weather
-// together): Orbit Class's school days as held, on this phone. A place set
-// to 跟著課表 is where you are from just before the first class to just after
-// the last (pins.mjs), and 我的行程's advice says when an outdoor class (體育)
-// meets rain or heat (plan.mjs). No Class: nothing changes.
+import { routeForecast, planTips } from './lib/plan.mjs';
+// The family's notebook (the kit's family.mjs): Weather tells the others where
+// home, school and work are (tellPlaces) and where rain is due (tellRain).
 let family = null;
-const classDays = () => family?.heard?.('class', 'days', { maxAge: 21 * 86_400_000 }) || null;
 import('#kit/family.mjs')
   .then(f => {
     family = f;
-    useClassHours(date => {
-      const days = classDays();
-      return days && date in days ? f.schoolHours(date) : undefined;
-    });
-    useClasses(date => (classDays() ? f.classesOn(date) : []));
     tellPlaces();
-    if (state.data?.pins?.some(p => p.cls)) render();
   })
   .catch(() => {});
 import { nowHtml as skyPage, placesHtml as placesPage } from './lib/pages.mjs';
@@ -86,24 +76,6 @@ function tellPlaces() {
     const role = pinRole(pin, pinNeed(pin) === 'class');
     if (role) family.setPlace(role, { lat: pin.lat, lon: pin.lon, name: pin.name }, 'weather');
   }
-}
-
-// The day's advice for where you'll be (我的行程's own: umbrella, 體育課,
-// clothes), in the family's notebook for the Orbit Pass's 今天. Only the
-// lines, once they change; nothing before the places have their forecasts.
-let toldToday = '';
-function tellToday(now) {
-  if (!family?.tell || !state.data?.pins?.some(p => p.days.length || p.home || p.cls)) return;
-  try {
-    const { span, tips } = planTips(state.data.pins, forecastFor, now, liveRoute(now));
-    const lines = tips.filter(t => ['umbrella', 'pe', 'wear'].includes(t.kind)).map(t => ({ kind: t.kind, level: t.level, text: `${t.title}：${t.text}` }));
-    if (!lines.length) return;
-    const fact = { day: dateOf(span.from), word: span.word, lines };
-    const key = JSON.stringify(fact);
-    if (key === toldToday) return;
-    toldToday = key;
-    family.tell('weather', 'today', fact);
-  } catch {}
 }
 
 // Where rain is due in the next 12 hours at each place with a forecast (the
@@ -278,7 +250,6 @@ function render() {
   if (!page) return;
   const now = Date.now();
   notePlan(now);
-  tellToday(now);
   tellRain(now);
   const panel = $(`panel-${state.tab}`);
   // (更新中 on the sky while the place's forecast is asked.)
@@ -921,9 +892,7 @@ function pinSheet(pin) {
     <div class="q-list wx-pin-group">
       <div class="q-cell"><span class="q-cell-text"><span>${glyph('home', { size: 16 })} ${W('這是我的家', 'This is home')}</span></span>${sw('home', draft.home === true, W('這是我的家', 'This is home'))}</div>
       <div class="q-cell"><span class="q-cell-text">${W('固定時間在這裡', 'I’m here at set times')}</span>${sw('timed', timed, W('固定時間在這裡', 'I’m here at set times'))}</div>
-      ${classDays() || pin.cls ? `<div class="q-cell"><span class="q-cell-text">${W('跟著 Orbit Class 的課表', 'Follow my Orbit Class timetable')}</span>${sw('cls', draft.cls === true, W('跟著 Orbit Class 的課表', 'Follow my Orbit Class timetable'))}</div>` : ''}
     </div>
-    <p class="q-list-foot" id="pin-cls-foot"${draft.cls ? '' : ' hidden'}>${W('上學日從第一節前 40 分鐘到最後一節後 20 分鐘在這裡；放假、停課的日子不算。體育課碰到雨或炎熱，我的行程會提醒。', 'On school days you’re here from 40 minutes before the first class to 20 after the last; days off don’t count. My day warns when PE meets rain or heat.')}</p>
     <div id="pin-times"${timed ? '' : ' hidden'}>
       <div class="q-list wx-times">
         <div class="q-cell"><div class="q-chips wx-week">${WEEK.map((w, i) => `<button class="q-chip" type="button" data-day="${i}" aria-pressed="${draft.days.includes(i)}">${w}</button>`).join('')}</div></div>
@@ -967,11 +936,6 @@ function pinSheet(pin) {
         renamed(p.name);
       });
     if (act === 'home') return void el.setAttribute('aria-checked', String((draft.home = !draft.home)));
-    if (act === 'cls') {
-      el.setAttribute('aria-checked', String((draft.cls = !draft.cls)));
-      d.querySelector('#pin-cls-foot').hidden = !draft.cls;
-      return;
-    }
     if (act === 'timed') {
       el.setAttribute('aria-checked', String((timed = !timed)));
       d.querySelector('#pin-times').hidden = !timed;
