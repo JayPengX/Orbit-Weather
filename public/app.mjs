@@ -33,14 +33,11 @@ import { testForecast } from './lib/testing.mjs';
 import { W, en, lang } from '#kit/lang.mjs';
 import { ICON_DEFS, glyph, placeGlyph, conditionArt } from './lib/icons.mjs';
 import { routeForecast, planTips } from './lib/plan.mjs';
-// The family's notebook (the kit's family.mjs): Weather tells the others where
-// home, school and work are (tellPlaces) and where rain is due (tellRain).
+// The family's notebook (the kit's family.mjs): Weather tells Transit where
+// rain is due (tellRain, for 下雨改搭車).
 let family = null;
 import('#kit/family.mjs')
-  .then(f => {
-    family = f;
-    tellPlaces();
-  })
+  .then(f => (family = f))
   .catch(() => {});
 import { nowHtml as skyPage, placesHtml as placesPage } from './lib/pages.mjs';
 
@@ -67,16 +64,6 @@ const state = {
 };
 
 // ---- Pages: 我的行程, here, then each pin; one shown at a time ---------------------------
-
-// Where home, school and work are, in the family's notebook (the other apps'
-// trips start or end there: Class's 怎麼去學校). Only places, never the weather.
-function tellPlaces() {
-  if (!family?.setPlace) return;
-  for (const pin of state.data?.pins || []) {
-    const role = pinRole(pin, pinNeed(pin) === 'class');
-    if (role) family.setPlace(role, { lat: pin.lat, lon: pin.lon, name: pin.name }, 'weather');
-  }
-}
 
 // Where rain is due in the next 12 hours at each place with a forecast (the
 // radar's shower, then hours at 50%+), for Orbit Transit's 下雨改搭車: only
@@ -111,7 +98,6 @@ function buildPages() {
   }
   const homePin = state.data.pins.find(p => p.home && p.county);
   if (homePin) setPlace('home', pinPlace(homePin));
-  tellPlaces();
   const old = Object.fromEntries(state.pages.map(p => [p.key, p]));
   // (Each page the same object across rebuilds: a fix, a name or a load in
   // flight lands on the page drawn. The pass's sign-in rebuilt them while the
