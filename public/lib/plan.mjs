@@ -7,6 +7,7 @@
 import { placeAt } from './pins.mjs';
 import { clock, hourOf, dateOf, dayLabel, rainLevel, wearFor, outFeel } from './format.mjs';
 import { W, en } from '#kit/lang.mjs';
+import * as rainKit from '#kit/rain-now.mjs';
 
 const HOUR = 3_600_000;
 const TZ = 'Asia/Taipei';
@@ -268,7 +269,7 @@ export function routeForecast(pins, forecastFor, now, live = null) {
   const alerts = [];
   for (const k of new Set(list.slice(0, 24).map(x => x.key))) for (const a of forecastFor(k)?.alerts || []) if (!alerts.some(b => b.title === a.title)) alerts.push(a);
   // (`own`: its headline is in the reader's language already.)
-  const radar = routeRadar(pins, forecastFor, fNow, live);
+  const radar = routeRadar(pins, forecastFor, fNow, live, { keys: list.slice(0, 24), now });
   return { tz, at: fNow.at, partial: fNow.partial, now: fNow.now, hours, days, air: fNow.air, alerts, advice, headline, own: true, place: fNow.place, dayOff: fNow.dayOff, ...(radar ? { radar } : {}), places: [...new Set(list.map(x => placeName(x.pin)))] };
 }
 
@@ -276,16 +277,37 @@ export function routeForecast(pins, forecastFor, now, live = null) {
 // 竹北 showed no shower while 竹北市 did): each step from the radar of where
 // you'll be then, on the clock of the place you're in now; a place with no
 // radar ends it there (rain-now.mjs reads only as far as it can say).
-export function routeRadar(pins, forecastFor, fNow, live = null) {
+// Both places in one card (Jay 11-24: "merge two location, not showing only
+// one"): `moves`, where the bars go from one place to the next ({ t, name });
+// `also`, the route's other places today (`keys`: stitch's hours) that the
+// bars don't reach, each with the radar's shower there within two hours
+// ({ name, kind, from, to, peak }), so rain at school is said while you're home.
+export function routeRadar(pins, forecastFor, fNow, live = null, { keys = [], now = Date.now() } = {}) {
   const base = fNow?.radar;
   if (!base?.rate?.length) return null;
   const step = (base.step || 5) * 60_000;
+  const moves = [];
+  const seen = new Set();
+  let was = null;
   const rate = base.rate.map((v, i) => {
     const t = base.at + i * step;
-    const r = forecastFor(placeKey(at(pins, t + step / 2, live)))?.radar;
+    const pin = at(pins, t + step / 2, live);
+    const key = placeKey(pin);
+    seen.add(key);
+    if (was != null && key !== was && t > now) moves.push({ t, name: placeName(pin) });
+    was = key;
+    const r = forecastFor(key)?.radar;
     if (!r?.rate?.length) return null;
     const j = Math.round((t - r.at) / ((r.step || 5) * 60_000));
     return r.rate[j] ?? null;
   });
-  return { ...base, rate };
+  const also = [];
+  for (const { key, pin } of keys) {
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const r = forecastFor(key)?.radar;
+    const said = r?.rate?.length ? rainKit.rainNow?.(r, now) : null;
+    if (said && said.kind !== 'dry') also.push({ name: placeName(pin), kind: said.kind, from: said.from, to: said.to, peak: said.peak });
+  }
+  return { ...base, rate, ...(moves.length ? { moves } : {}), ...(also.length ? { also } : {}) };
 }

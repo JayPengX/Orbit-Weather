@@ -36,7 +36,7 @@ export function rainSoon(f, now) {
   const radar = radarOf(f, now);
   const wetNow = h0.pop >= RAIN_YES || f.now?.rain1h > 0.5;
   const mins = t => Math.max(5, Math.round((t - now) / FIVE) * 5);
-  if (radar && radar.kind !== 'dry') return { kind: radar.kind, radar: true, at: radar.from, mins: mins(radar.from), to: radar.to, peak: radar.peak, until: radar.until, bars: radar.bars };
+  if (radar && radar.kind !== 'dry') return { kind: radar.kind, radar: true, at: radar.from, mins: mins(radar.from), to: radar.to, peak: radar.peak, until: radar.until, bars: radar.bars, moves: f.radar.moves || [] };
   if (radar && wetNow) return { kind: 'stop', radar: true, at: now };
   // (The radar sees nothing coming: a wet hour said only past the next hour it watches.)
   const seen = radar ? Math.min(radar.until, now + HOUR) : now;

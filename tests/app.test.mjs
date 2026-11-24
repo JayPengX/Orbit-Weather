@@ -513,6 +513,32 @@ test("my route's radar: the shower where I'll be, step by step (11-14: none at h
   assert.equal(routeForecast(pins, k => fc[k] || null, now).radar, undefined);
 });
 
+// Jay 2026-11-24: "the rain radar should merge two location, not showing only one".
+test("my route's radar, both places in one card: where the bars go on to the next, and rain at the other place said while I'm here", async () => {
+  const { soonLine } = await import('../public/lib/cards.mjs');
+  const home = cleanPin({ id: 'phome', name: '家', lat: 24.83, lon: 121.01, county: '新竹縣', town: '竹北市', days: [], home: true });
+  const sch = cleanPin({ id: 'pschool4', name: '學校', lat: 24.8, lon: 120.97, county: '新竹市', town: '東區', days: [1, 2, 3, 4, 5], from: '07:00', to: '17:00' });
+  const at = tpe('2026-10-05T16:19:00');
+  const mk = (rate, t0 = '2026-10-05T16:00:00') => ({ tz: 'Asia/Taipei', at, now: { temp: 22 }, hours: Array.from({ length: 6 }, (_, i) => ({ t: tpe(t0) + i * H, temp: 22, pop: 20 })), days: [], radar: { at, step: 5, rate } });
+  // At school till 17:00, raining there now; home dry.
+  const wetSchool = { pschool4: mk([3, 4, 5, 4, 3, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]), phome: mk(Array(24).fill(0)) };
+  const f = routeForecast([home, sch], k => wetSchool[k] || null, tpe('2026-10-05T16:20:00'));
+  assert.deepEqual(f.radar.moves.map(m => m.name), ['家'], 'the bars go on to 家 at 17:00');
+  const html = soonLine(f, tpe('2026-10-05T16:20:00'), 'Asia/Taipei');
+  assert.match(html, /wx-radar-move[^>]*>17:00 家</);
+  // At home all evening (school's day over), school's shower is no step of the bars: a line of its own,
+  // even with home dry (Monday morning: home, school at 07:00).
+  const early = tpe('2026-10-05T06:00:00');
+  const wet = { pschool4: { ...mk(Array(24).fill(0), '2026-10-05T06:00:00'), radar: { at: early - 60_000, step: 5, rate: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] } }, phome: { ...mk(Array(24).fill(0), '2026-10-05T06:00:00'), radar: { at: early - 60_000, step: 5, rate: Array(24).fill(0) } } };
+  wet.pschool4.at = wet.phome.at = early - 60_000;
+  const g = routeForecast([home], k => wet[k] || null, early);
+  assert.equal(g.radar.also, undefined, 'one place: no line');
+  wet.pschool4.radar.rate = [0, 0, 0, 2, 3, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  const h = routeForecast([home, { ...sch, from: '09:00' }], k => wet[k] || null, early);
+  assert.deepEqual(h.radar.also.map(a => [a.name, a.kind]), [['學校', 'start']]);
+  assert.match(soonLine(h, early, 'Asia/Taipei'), /學校 06:1\d 起下/);
+});
+
 test('notices follow the route: home outside the pins\' hours', () => {
   const home = cleanPin({ id: 'phome', name: '家', lat: 25.03, lon: 121.56, days: [], home: true });
   const sch = cleanPin({ id: 'pschool2', name: '學校', lat: 24.8, lon: 120.97, days: [1, 2, 3, 4, 5], from: '07:00', to: '17:00' });
