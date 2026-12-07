@@ -11,6 +11,7 @@ To remove a feature on purpose, delete its line here in the same commit and say 
 - A measure's own sheet — `public/app.mjs`: `openMetric`
 - Typhoon 停班停課 per county — `public/lib/cards.mjs`: `停班停課`
 - Places and 行程: 地點, each place with its now and its day, its next hours of rain where rain comes, 我的行程 first — `public/lib/pages.mjs`, `public/lib/cards.mjs`: `placesHtml`, `wx-place-row`, `ot-pr`, `我的行程`
+- 加入地點 at the end of 地點's list (with none yet, what a place is for), and 設定時間 offered once a place is added — `public/lib/pages.mjs`, `public/app.mjs`: `wx-add`, `設定時間`
 - 搜尋地點: a place's whole 天氣 once in a sheet, nothing kept unless 加入 (one tap, named after its town); its name, home and hours are 編輯's, the hours only if wanted (Jay 2026-11-06) — `public/app.mjs`, `public/lib/pages.mjs`: `findSheet`, `lookAt`, `addLook`, `data-act="find"`, `固定時間在這裡`, `bare`
 - 目前位置 only when you aren't where 我的行程 has you (the same radar square), and the app opens on it then, else on 我的行程 (Jay 2026-11-20) — `public/app.mjs`, `public/lib/pins.mjs`: `shownPages`, `hereAtPlace`, `offPlan`, `sameSquare`, `openKey`
 - An exact spot: 搜尋地點 and 編輯地點 › 換地點 (a sheet of its own) find addresses and landmarks (竹北高中) under the townships, kept at their exact position, named after the spot (Jay 2026-11-20) — `public/app.mjs`, `public/lib/api.mjs`: `searchSpots`, `spotAt`, `data-find-spot`, `placePicker`, `pinnedNear`
