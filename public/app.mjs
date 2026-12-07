@@ -812,7 +812,8 @@ async function addLook(page) {
   state.data.pins.push(pin);
   leave();
   kitUI.tick();
-  kitUI.toast(W(`已加入「${pin.name}」`, `Added ${pin.name}`), { ms: 1600 });
+  // (Its times next, one tap away: that is what makes 我的行程.)
+  kitUI.toast(W(`已加入「${pin.name}」`, `Added ${pin.name}`), { ms: 4000, action: { label: W('設定時間', 'Set times'), onTap: () => pinSheet(state.data.pins.find(p => p.id === pin.id)) } });
   await saveData();
 }
 

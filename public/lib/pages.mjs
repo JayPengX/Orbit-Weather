@@ -472,6 +472,11 @@ export function placesHtml(rows, { brief, editing = false, now = Date.now() } = 
     return `<div class="q-ritem wx-place-row${r.on ? ' is-on' : ''}${editing ? ' is-still' : ''}"${editing ? '' : ` role="button" tabindex="0" data-go-key="${e(r.key)}"`} aria-current="${r.on ? 'true' : 'false'}">${tile}${text}${nowCell}</div>`;
   };
   const pins = rows.some(r => r.pin);
+  // 加入地點 at the list's end, never only the search field (Jay 2026-12-07: a new
+  // account couldn't see how to add a place or 行程): with none yet, what one is for.
+  const add = editing
+    ? ''
+    : `<button class="q-ritem chevron wx-place-row wx-add" type="button" data-act="find"><span class="q-tile" style="--t:var(--q-blue)">${glyph('pin')}</span><span class="q-ritem-text"><span class="q-ritem-title">${W('加入地點', 'Add a place')}</span>${pins ? '' : `<small>${W('家、學校或公司，設好時間就有「我的行程」', 'Home, school or work: set when you’re there for “My day”')}</small>`}</span></button>`;
   // A place looked up (Jay 2026-11-06: tomorrow somewhere, one look, nothing saved):
   // the search field opens 搜尋地點; a result shows its weather, 加入 keeps it.
   const find = `<button class="q-search wx-find" type="button" data-act="find"><span>${W('搜尋地點', 'Search a place')}</span></button>`;
@@ -480,5 +485,5 @@ export function placesHtml(rows, { brief, editing = false, now = Date.now() } = 
       <button class="q-ritem chevron" type="button" data-act="layout"><span class="wx-quiet-tile q-tile">${glyph('layout')}</span><span class="q-ritem-text"><span class="q-ritem-title">${W('版面', 'Layout')}</span></span></button>
     </div>`;
   const headRow = `<header class="q-page-head wx-head wx-head-row">${kitUI.navTitleHtml(W('地點', 'Places'))}${pins ? `<button class="wx-head-btn" type="button" data-act="edit-places" aria-pressed="${editing}">${editing ? W('完成', 'Done') : W('編輯', 'Edit')}</button>` : ''}</header>`;
-  return `${headRow}<div class="q-cols wx-cols"><div class="wx-col">${find}<div class="q-rowcard wx-places">${rows.map(row).join('')}</div></div><div class="wx-col"><section class="q-section wx-section wx-settings"><div class="q-section-head q-shd"><h2>${W('設定', 'Settings')}</h2></div>${settings}</section></div></div>`;
+  return `${headRow}<div class="q-cols wx-cols"><div class="wx-col">${find}<div class="q-rowcard wx-places">${rows.map(row).join('')}${add}</div></div><div class="wx-col"><section class="q-section wx-section wx-settings"><div class="q-section-head q-shd"><h2>${W('設定', 'Settings')}</h2></div>${settings}</section></div></div>`;
 }
