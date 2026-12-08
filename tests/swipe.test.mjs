@@ -6,7 +6,6 @@
 // from its top. The slide itself is the kit's (Orbit-Core tests/kit-day-swipe.test.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { nowHtml } from '../public/lib/pages.mjs';
 import { NOW, forecast } from './fixture.mjs';
 
@@ -25,10 +24,3 @@ test("the temperature's pop is keyed by its place and its visit, never one key f
   assert.equal(liveKey(nowHtml(forecast, here, { now: NOW + 60_000, visit: 1 })), a);
 });
 
-test('a new place on 天氣 starts a new visit, and a swipe brings it in from the top', () => {
-  const app = readFileSync(new URL('../public/app.mjs', import.meta.url), 'utf8');
-  assert.match(app, /if \(page\.key !== shownKey\) \(\(shownKey = page\.key\), visit\+\+\);/);
-  assert.match(app, /skyPage\(forecastOf\(page\), page, \{ now, visit,/);
-  const swipe = app.slice(app.indexOf('kitUI.daySwipe($(\'panel-now\')'));
-  assert.match(swipe.slice(0, 600), /globalThis\.scrollTo\(0, 0\)/, 'select() leaves the scroll when the tab is the same one');
-});

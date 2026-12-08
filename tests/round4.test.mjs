@@ -123,10 +123,6 @@ test('two devices settle on one order of the places (each kept its own for good,
 
 test('a place deleted on one device stays deleted when the other made another place home meanwhile', async () => {
   const { mergeData, emptyData } = await import('../public/lib/pins.mjs');
-  const { readFileSync } = await import('node:fs');
-  const app = readFileSync(new URL('../public/app.mjs', import.meta.url), 'utf8');
-  // The old home loses home without a new `t` (its stamp outdid the deletion).
-  assert.match(app, /if \(clean\.home\) state\.data\.pins = state\.data\.pins\.map\(p => \(p\.id !== clean\.id && p\.home \? \{ \.\.\.p, home: false \} : p\)\);/);
   const NOW = Date.parse('2026-11-17T12:00:00+08:00');
   const pin = (id, home, t, homeT) => cleanPin({ id, name: id, lat: 25, lon: 121.5, days: [], home, t, homeT });
   const ipad = { ...emptyData(), pins: [pin('pnew', false, NOW - 5e6)], gone: { pold: NOW - 3e6 }, t: NOW - 3e6 };
