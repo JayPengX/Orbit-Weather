@@ -1,0 +1,20 @@
+# Tests, then the app on Cloudflare, on every push to main: Orbit-Core's app-deploy.yml, the same
+# for every app (Orbit-Core MAP.md §10).
+name: Deploy to Cloudflare
+
+on:
+  push:
+    branches: ['main']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  deploy:
+    uses: JayPengX/Orbit-Core/.github/workflows/app-deploy.yml@main
+    with:
+      site: Orbit-Weather
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
