@@ -160,7 +160,6 @@ export function answerOf(ask, f, { now = Date.now(), name = '' } = {}) {
   const pop = dayPop(f, d, now);
   const hi = d.hi != null ? Math.round(d.hi) : null;
   const lo = d.lo != null ? Math.round(d.lo) : null;
-  const temps = hi != null && lo != null ? W(`${lo}–${hi}°`, `${lo}–${hi}°`) : '';
   const rainPct = pop != null ? W(`降雨機率 ${Math.round(pop)}%`, `${Math.round(pop)}% chance of rain`) : '';
   const sky = conditionText(d.day?.condition?.code, d.day?.condition?.text);
   const kinds = [d.day, d.night].filter(Boolean).map((h, i) => conditionKind(h.condition?.code, h.condition?.text, i === 0));
