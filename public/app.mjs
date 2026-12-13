@@ -10,7 +10,7 @@ import * as kitCore from '#kit/orbit.mjs';
 import { passSync } from '#kit/pass-sync.mjs';
 import { twHoliday } from '#kit/holidays.mjs';
 import { dayOffOn, onDayOff, setPlace } from '#kit/dayoff.mjs';
-import { loadLocal, saveLocal, cellOf, cachedForecast, isFresh, getPosition, fetchForecast, fetchWhere, fetchPlaces, searchSpots, spotAt, placeIn, HIDE_MS, MORE_FIRST_MS, MORE_MS, MORE_TRIES } from './lib/api.mjs';
+import { loadLocal, saveLocal, cellOf, cachedForecast, isFresh, forecastSig, getPosition, fetchForecast, fetchWhere, fetchPlaces, searchSpots, spotAt, placeIn, HIDE_MS, MORE_FIRST_MS, MORE_MS, MORE_TRIES } from './lib/api.mjs';
 import { emptyData, encodeData, decodeData, mergeData, cleanPin, newPinId, planNotices, placeAt, pinRole, scheduleText, MAX_PINS, DEFAULT_LAYOUT, useHolidays, kmBetween, offPlan, sameSquare } from './lib/pins.mjs';
 // Taiwan's holidays (the kit's), before anything is drawn, so a school pin
 // is off on a holiday from the first screen.
@@ -28,7 +28,7 @@ import { placeName, daySheet, sheetHours, keepPast, infoCard, adviceSheet, colsF
 import { readout, scrubHtml, colAt, colSpot, chartWidth, PLOT_BOTTOM } from './lib/graph.mjs';
 import { dateOf, staleText, hereNote } from './lib/format.mjs';
 import { readAsk, answerOf } from './lib/ask.mjs';
-import { wetSpans } from './lib/soon.mjs';
+import { wetSpans, skyNow } from './lib/soon.mjs';
 import { testForecast } from './lib/testing.mjs';
 import { W, en, lang } from '#kit/lang.mjs';
 import { ICON_DEFS, glyph, placeGlyph, conditionArt } from './lib/icons.mjs';
@@ -213,8 +213,8 @@ function loadShown() {
 // What a page was drawn from: drawn again only when it changes (or the hour turns).
 const pageSig = page =>
   page.plan
-    ? `${state.pages.filter(p => !p.plan).map(p => `${forecastOf(p)?.at || 0}${forecastOf(p)?.more ? '+' : ''}`).join()}|${liveRoute() ? 'here' : ''}`
-    : `${forecastOf(page)?.at || page.error || 0}${forecastOf(page)?.more ? '+' : ''}|${page.lat ?? ''},${page.lon ?? ''}|${page.place?.town || ''}|${page.note || ''}|${page.askable ? 1 : 0}|${page.error || ''}`;
+    ? `${state.pages.filter(p => !p.plan).map(p => forecastSig(forecastOf(p))).join()}|${liveRoute() ? 'here' : ''}`
+    : `${forecastOf(page) ? forecastSig(forecastOf(page)) : page.error || 0}|${page.lat ?? ''},${page.lon ?? ''}|${page.place?.town || ''}|${page.note || ''}|${page.askable ? 1 : 0}|${page.error || ''}`;
 const viewSig = page => {
   const base = `${state.tab}|${page.key}|${Math.floor(Date.now() / 3_600_000)}|${state.data.t}`;
   return state.tab === 'places' ? `${base}|${state.data.brief}|${state.editing}|${shownPages().map(p => `${p.key}:${p.plan ? '' : pageSig(p)}`).join(';')}` : `${base}|${pageSig(page)}|${shownPages().map(p => p.key).join()}`;
@@ -272,7 +272,9 @@ kitUI.daySwipe($('panel-now'), dir => {
 const PLACE_COLOR = page => (page.plan ? 'indigo' : page.pin?.home ? 'orange' : page.pin ? 'pink' : 'blue');
 function placeRows(shown) {
   return shownPages().map(p => {
-    const n = forecastOf(p)?.now;
+    const f = forecastOf(p);
+    const n = f?.now;
+    const sky = n ? skyNow(f, Date.now()) : null;
     const name = placeName(p);
     return {
       key: p.key,
@@ -281,7 +283,7 @@ function placeRows(shown) {
       // (A place only added: where it is.)
       sub: p.pin && !p.plan && (p.pin.days.length || p.pin.home || p.pin.cls) ? scheduleText(p.pin) : name.sub,
       temp: n?.temp ?? null,
-      art: n ? conditionArt(n.condition?.code, n.condition?.text, n.day ?? true, { size: 28 }) : '',
+      art: n ? conditionArt(sky?.code, sky?.text, n.day ?? true, { size: 28 }) : '',
       on: p === shown,
       pin: p.pin && !p.plan ? p.pin.id : '',
       glyph: placeGlyph(p, { size: 22 }),
@@ -1297,8 +1299,10 @@ document.addEventListener('pointerout', ev => {
 
 // Back on screen: fresh again, where the device is now.
 let hiddenAt = 0;
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'visible') return void (hiddenAt = Date.now());
+document.addEventListener('visibilitychange', () => (document.visibilityState === 'visible' ? back() : void (hiddenAt = Date.now())));
+// (A phone handing back the page as it was, from its memory: the same as coming back.)
+window.addEventListener('pageshow', ev => ev.persisted && back());
+function back() {
   if (!state.started) return;
   // (Away a while: opened again, on the page for where the phone is.)
   // (A notice's #pin= from before is spent: a new notice's tap names its own.)
@@ -1308,7 +1312,7 @@ document.addEventListener('visibilitychange', () => {
   }
   locate();
   loadShown();
-});
+}
 
 // The address: a notice's tap (#pin=<id>) opens that pin; #tab=places a tab.
 const hashPin = () => {
