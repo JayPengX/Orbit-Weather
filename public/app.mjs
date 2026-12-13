@@ -32,7 +32,7 @@ import { wetSpans } from './lib/soon.mjs';
 import { testForecast } from './lib/testing.mjs';
 import { W, en, lang } from '#kit/lang.mjs';
 import { ICON_DEFS, glyph, placeGlyph, conditionArt } from './lib/icons.mjs';
-import { routeForecast, planTips } from './lib/plan.mjs';
+import { routeForecast } from './lib/plan.mjs';
 // The family's notebook (the kit's family.mjs): Weather tells Transit where
 // rain is due (tellRain, for 下雨改搭車).
 let family = null;
