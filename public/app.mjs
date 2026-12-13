@@ -28,7 +28,7 @@ import { placeName, daySheet, sheetHours, keepPast, infoCard, adviceSheet, colsF
 import { readout, scrubHtml, colAt, colSpot, chartWidth, PLOT_BOTTOM } from './lib/graph.mjs';
 import { dateOf, staleText, hereNote } from './lib/format.mjs';
 import { readAsk, answerOf } from './lib/ask.mjs';
-import { wetSpans } from './lib/soon.mjs';
+import { wetSpans, skyNow } from './lib/soon.mjs';
 import { testForecast } from './lib/testing.mjs';
 import { W, en, lang } from '#kit/lang.mjs';
 import { ICON_DEFS, glyph, placeGlyph, conditionArt } from './lib/icons.mjs';
@@ -272,7 +272,9 @@ kitUI.daySwipe($('panel-now'), dir => {
 const PLACE_COLOR = page => (page.plan ? 'indigo' : page.pin?.home ? 'orange' : page.pin ? 'pink' : 'blue');
 function placeRows(shown) {
   return shownPages().map(p => {
-    const n = forecastOf(p)?.now;
+    const f = forecastOf(p);
+    const n = f?.now;
+    const sky = n ? skyNow(f, Date.now()) : null;
     const name = placeName(p);
     return {
       key: p.key,
@@ -281,7 +283,7 @@ function placeRows(shown) {
       // (A place only added: where it is.)
       sub: p.pin && !p.plan && (p.pin.days.length || p.pin.home || p.pin.cls) ? scheduleText(p.pin) : name.sub,
       temp: n?.temp ?? null,
-      art: n ? conditionArt(n.condition?.code, n.condition?.text, n.day ?? true, { size: 28 }) : '',
+      art: n ? conditionArt(sky?.code, sky?.text, n.day ?? true, { size: 28 }) : '',
       on: p === shown,
       pin: p.pin && !p.plan ? p.pin.id : '',
       glyph: placeGlyph(p, { size: 22 }),
