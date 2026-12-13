@@ -15,7 +15,7 @@
 // RAIN_MAYBE comes within 2 hours. null: nothing worth saying.
 
 import * as rainKit from '#kit/rain-now.mjs';
-import { RAIN_YES, RAIN_MAYBE, conditionKind } from './format.mjs';
+import { RAIN_YES, RAIN_MAYBE } from './format.mjs';
 
 const HOUR = 3_600_000;
 const FIVE = 300_000;
@@ -26,33 +26,6 @@ const FRESH_FOR = 30 * 60_000;
 // (Read with a fallback: a phone may hold a kit from before rain-now.mjs's words.)
 export const rainWord = mmh => rainKit.rainWord?.(mmh) || { level: 2, zh: '雨', en: 'Rain', tipZh: '記得帶傘', tipEn: 'take an umbrella' };
 const radarOf = (f, now) => (f.radar?.rate ? rainKit.rainNow?.(f.radar, now) || null : null);
-
-// The word for the sky now (the top line, 現在 on the day's stops, 地點's rows): the radar's
-// while it's fresh, Google's otherwise (Jay 2026-12-14, 竹北 05:45: 小雨 on top while the radar's
-// card below said the rain starts at 06:50; "decide by what you think is the best"). The radar sees
-// what's over the place, to ~1.5 km; Google's word is a model of the area. Rain over the place:
-// how hard it falls now. None over it: 陰, or 多雲 under 60% cloud, never a rain word. A
-// thunderstorm or snow keeps Google's word (lightning is heard from further than 1.5 km).
-const RAIN_CODE = ['DRIZZLE', 'DRIZZLE', 'LIGHT_RAIN', 'RAIN', 'HEAVY_RAIN', 'HEAVY_RAIN'];
-export function skyNow(f, now) {
-  const c = f?.now?.condition || null;
-  if (!f?.radar?.rate || (f.at && now - f.at > FRESH_FOR)) return c;
-  const radar = radarOf(f, now);
-  const kind = conditionKind(c?.code, c?.text);
-  if (!radar || kind === 'storm' || kind === 'snow') return c;
-  if (radar.kind === 'now') {
-    const w = rainWord(radar.bars[0].v);
-    return { code: RAIN_CODE[w.level] || 'RAIN', text: w.zh };
-  }
-  if (kind !== 'rain' && !kind.startsWith('drizzle')) return c;
-  const cloud = f.now?.cloud;
-  return cloud != null && cloud < 60 ? { code: 'PARTLY_CLOUDY', text: '多雲' } : { code: 'CLOUDY', text: '陰' };
-}
-// The forecast with that word in `now` (the same object when it's Google's).
-export function withSky(f, now) {
-  const c = skyNow(f, now);
-  return !f?.now || c === f.now.condition ? f : { ...f, now: { ...f.now, condition: c } };
-}
 
 export function rainSoon(f, now) {
   if (!f?.hours?.length || (f.at && now - f.at > FRESH_FOR)) return null;
