@@ -62,7 +62,14 @@ export const cachedForecast = (local, cell) => local.forecasts?.[cell] || null;
 // How old a copy's numbers are: when the proxy made them (`f.at`), not
 // when this device got them (a copy the proxy was still refreshing is old).
 export const dataAge = (entry, now = Date.now()) => (entry ? now - Math.min(entry.at, entry.f?.at || entry.at) : Infinity);
-export const isFresh = (entry, now = Date.now()) => !!(entry && (dataAge(entry, now) < FRESH_MS || now - entry.at < RECHECK_MS));
+// A copy with the radar's rain is asked again once it's RADAR_MS old: the rain moves by the minute,
+// the radar's new every 10 (Jay 12-14: back in the app at 06:50, the card still said 06:50 起, the
+// sky 陰, from a copy of a quarter hour before; the proxy reads the radar afresh on every ask).
+export const RADAR_MS = 5 * 60_000;
+// What a copy is drawn from: a new answer drawn again when it changes, a new radar too (the
+// proxy's forecast can be the same quarter hour's, its radar newer).
+export const forecastSig = f => `${f?.at || 0}${f?.more ? '+' : ''}${f?.radar?.at ? `~${f.radar.at}` : ''}`;
+export const isFresh = (entry, now = Date.now()) => !!(entry && ((dataAge(entry, now) < FRESH_MS && !(entry.f?.radar?.rate && now - entry.at >= RADAR_MS)) || now - entry.at < RECHECK_MS));
 
 
 // The device's position, as precise as it gives within the time (to the
