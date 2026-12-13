@@ -731,7 +731,7 @@ test("a dry day: the rain reading is one line saying when rain comes next, never
   const reading = (f, metric) => pageHtml(f, page, { now: NOW }).split(`data-metric="${metric}"`)[1].split('</button>')[0];
   const dry = { ...forecast, hours: forecast.hours.map(h => ({ ...h, pop: 10 })), days: forecast.days.map(d => ({ ...d, pop: 10 })) };
   assert.doesNotMatch(reading(dry, 'rain'), /ot-gr/, 'no empty rain track');
-  assert.match(pageHtml(dry, page, { now: NOW }), /class="ot-g k-rain is-dry /);
+  assert.match(pageHtml(dry, page, { now: NOW }), /class="ot-g k-rain is-words /);
   // Never a claim past three days (Jay 2026-11-03: a ten-day dry spell is a guess).
   assert.match(reading(dry, 'rain'), /class="ot-g-v">三天內不太會下雨</);
   assert.doesNotMatch(pageHtml(dry, page, { now: NOW }), /10 天都不太會下雨/);
@@ -745,7 +745,7 @@ test("a dry day: the rain reading is one line saying when rain comes next, never
   assert.match(reading(far, 'rain'), /class="ot-g-v">三天內不太會下雨</);
   // Rain within the day: its hours lit, as before.
   assert.match(reading(forecast, 'rain'), /ot-gr/);
-  assert.doesNotMatch(pageHtml(forecast, page, { now: NOW }), /k-rain is-dry/);
+  assert.doesNotMatch(pageHtml(forecast, page, { now: NOW }), /k-rain is-words/);
   // In the evening the sun's reading is tomorrow's peak, never a 0 on an empty track.
   assert.match(reading(forecast, 'uv'), /明天 \d+時最高/);
   assert.doesNotMatch(reading(forecast, 'uv'), /class="ot-g-v">0</);
