@@ -18,7 +18,7 @@ import * as kitUI from '#kit/ui.mjs';
 import { clock, hourOf, dateOf, dayLabel, shortDate, weekday, deg, uvLevel, aqiLevel, windDir, beaufort, conditionText, staleText, RAIN_MAYBE } from './format.mjs';
 import { conditionArt, glyph, placeGlyph, sunArt, ADVICE_GLYPH } from './icons.mjs';
 import { placeName, skyOf, fxHtml, soonLine, radarSay, dayOffSec, hoursFrom, dayPop, rainSummary, uvDays, adviceList, LIFE, KIND_COLOR, LEVEL_TAG, todayOf } from './cards.mjs';
-import { rainSoon, radarHours, rainWord, rainTurns } from './soon.mjs';
+import { rainSoon, radarHours, rainWord, rainTurns, withSky } from './soon.mjs';
 import { OLD_MS } from './api.mjs';
 
 const HOUR = 3_600_000;
@@ -449,6 +449,8 @@ export function nowHtml(f, page, { now, cards, hidden, home = '', visit = 0, bar
   // Before the forecast: the cards' shapes, shimmering; a failure says so, with 再試一次.
   if (!f)
     return `<div class="ot">${top}${hero(null, page, { now })}${page.error ? kitUI.emptyHtml({ icon: 'cloud', title: page.error, action: { label: W('再試一次', 'Try again'), data: { act: 'retry', page: page.key } } }) : `<div class="ot-waiting" role="status" aria-label="${W('正在取得天氣', 'Getting the weather')}">${WAIT_CARDS}</div>`}</div>`;
+  // (The sky now as the radar sees it, while it's fresh: soon.mjs skyNow.)
+  f = withSky(f, now);
   const opts = { now, key: page.key, page, home, visit };
   const off = dayOffSec(f, now);
   // (The cards in columns on a wide screen, read in the phone's order: kit flowColumns.)
