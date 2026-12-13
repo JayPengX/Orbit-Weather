@@ -1848,7 +1848,7 @@ button.ot-g {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 28%, transparent), 0 0 10px color-mix(in srgb, var(--c) 60%, transparent);
 }
 /* A dry day's rain: the next rain said in words where the number goes. */
-.ot-g.is-dry .ot-g-v {
+.ot-g.is-words .ot-g-v {
   font: 500 16px/21px var(--q-font);
 }
 .ot-g.is-night .ot-gt i {
