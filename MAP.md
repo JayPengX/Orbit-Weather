@@ -22,6 +22,7 @@ Jay's, dated (Taiwan day), newest wins; the family's are in Orbit-Core `docs/RUL
 - 11-20 The rain notice reads at a glance (Jay: "too long and hard to read"): the title is the place (學校 快下雨了), the line under it only when it starts, how hard, when it stops and what to do (16:35 起小雨，約 17:00 停，記得帶傘); no minutes-from-now, no length, no radar line (the sky card keeps ~1.5 km).
 - 11-10 問天氣 is code first: a question is read and answered by code from the forecast as one drawn row; only a place the townships don't have goes to AI, on a tap.
 - 11-24 Cut (with the thin cross-app features): a place following Class's timetable, 體育課's advice and 今天's lines. A place once 跟著課表 is the school on weekdays by its own hours (`cleanPin`).
+- 12-14 我的行程's day is the whole day, as a place's (Jay: "don't limit 我的行程 to only now"): today's hours gone by each from where the plan had you, out of those places' kept hours (`routeForecast` `past`).
 - 12-14 The sky's word on top is the forecast's, never the radar's (Jay: the radar "is not as accurate, don't let it dominate"); the radar speaks in its own card, asked again on each look (below).
 - One number means one thing everywhere: the line, the graph and the 10 days read the same hours; today's rain chance and advice count only the hours ahead (`dayPop`).
 - No source named on screen (a test checks); no sentence over the hours (a test checks); no warning banner. An old forecast is never read as now: faded, 更新中, hidden past 6 hours.
