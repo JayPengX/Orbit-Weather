@@ -76,9 +76,10 @@ test('notices: the brief where you\'ll be, the rain watch split by the pins\' ho
   const mon = briefs.find(x => x.tag === 'brief:2026-10-05');
   assert.equal(sat.at, tpe('2026-10-03T07:30:00'));
   assert.deepEqual(sat.check.weather, { lat: 25.034, lon: 121.565, kind: 'brief' });
-  assert.equal(mon.title, '學校 今天天氣');
-  assert.equal(mon.hash, 'pin=pschool');
-  assert.deepEqual(mon.check.weather, { lat: 25.026, lon: 121.543, kind: 'brief' });
+  // Monday's is about 我的行程 (Jay 12-14): 學校 07–17, then where the phone was to 22:00.
+  assert.equal(mon.title, '我的行程 今天天氣');
+  assert.equal(mon.hash, 'pin=plan');
+  assert.deepEqual(mon.check.weather.stops.map(s => [s.name, taipeiClock(s.from).min / 60, taipeiClock(s.to).min / 60, s.lat]), [['學校', 7, 17, 25.026], ['目前位置', 17, 22, 25.034]]);
   // Monday's rain watch: at school 07–17, then here 17–21.
   const monRain = items.filter(x => x.kind === 'rain' && x.tag.startsWith('rain:2026-10-05'));
   assert.deepEqual(monRain.map(x => [taipeiClock(x.at).min / 60, taipeiClock(x.until).min / 60, x.check.weather.lat]), [[7, 17, 25.026], [17, 21, 25.034]]);
@@ -548,8 +549,14 @@ test('notices follow the route: home outside the pins\' hours', () => {
   const sch = cleanPin({ id: 'pschool2', name: '學校', lat: 24.8, lon: 120.97, days: [1, 2, 3, 4, 5], from: '07:00', to: '17:00' });
   const items = planNotices({ pins: [home, sch], here: { lat: 22.6, lon: 120.3 }, now: tpe('2026-10-04T12:00:00'), days: 2 });
   const brief = items.find(x => x.kind === 'brief');
-  assert.equal(brief.title, '家 今天天氣', 'the brief at 06:30 Monday: home');
+  // Monday's brief at 06:30 is about the day's way (Jay 12-14): 家 → 學校 → 家, never the device's place.
+  assert.equal(brief.title, '我的行程 今天天氣');
+  assert.deepEqual(brief.check.weather.stops.map(s => [s.name, taipeiClock(s.from).min / 60, taipeiClock(s.to).min / 60]), [['家', 6, 7], ['學校', 7, 17], ['家', 17, 22]]);
   assert.equal(brief.check.weather.lat, 25.03);
+  // A day spent in one place keeps that place's own brief.
+  const sunday = planNotices({ pins: [home, sch], now: tpe('2026-10-04T05:00:00'), days: 1 }).find(x => x.kind === 'brief');
+  assert.equal(sunday.title, '家 今天天氣');
+  assert.equal(sunday.check.weather.stops, undefined);
   const monday = items.filter(x => x.kind === 'rain' && x.tag.startsWith('rain:2026-10-05'));
   assert.deepEqual(monday.map(x => x.tag.split(':')[2]), ['pschool2', 'phome'], 'school 07–17, then home');
   assert.ok(!items.some(x => x.check.weather.lat === 22.6), 'never the device\'s place when there\'s a home');

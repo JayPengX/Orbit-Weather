@@ -26,5 +26,6 @@ To remove a feature on purpose, delete its line here in the same commit and say 
 - 我的行程's radar, both places in one card: the axis marks when the bars go on to the next place, and rain at the route's other places is a line of its own, said while it's dry where you are (Jay 2026-11-24) — `public/lib/plan.mjs`, `public/lib/cards.mjs`: `moves`, `also`, `alsoSay`, `wx-radar-move`
 - A dry day's rain is one line saying when rain comes next (never an empty track); the sun's row is the day's peak still to come, after dark tomorrow's; a reading in words (06:50 起, 正在下, 三天內不太會下雨) is the size of its name, never the numerals' — `public/lib/pages.mjs`: `nextRain`, `is-words`, `uvDay`
 - 早晨天氣 time and 版面 in 地點 — `public/lib/pages.mjs`: `brief-time`, `data-act="layout"`
+- 早晨天氣 about 我的行程 (家 → 學校 → 家, opens 我的行程) — `public/lib/pins.mjs`: `dayStops`, `pin=plan`
 - 定位 asks where the phone is; an old copy says so — `public/lib/pages.mjs`: `data-locate`, `wx-stale`
 - Coming back asks the radar again once it's 5 minutes old and draws it, the same forecast or not — `public/lib/api.mjs`: `RADAR_MS`, `forecastSig`; `public/app.mjs`: `pageshow`

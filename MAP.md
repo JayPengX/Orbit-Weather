@@ -23,6 +23,7 @@ Jay's, dated (Taiwan day), newest wins; the family's are in Orbit-Core `docs/RUL
 - 11-10 問天氣 is code first: a question is read and answered by code from the forecast as one drawn row; only a place the townships don't have goes to AI, on a tap.
 - 11-24 Cut (with the thin cross-app features): a place following Class's timetable, 體育課's advice and 今天's lines. A place once 跟著課表 is the school on weekdays by its own hours (`cleanPin`).
 - 12-14 我的行程's day is the whole day, as a place's (Jay: "don't limit 我的行程 to only now"): today's hours gone by each from where the plan had you, out of those places' kept hours (`routeForecast` `past`).
+- 12-14 早晨天氣 is about 我的行程 (Jay: "that make more sense"): on a day that goes to more than one place, the notice is 「我的行程 今天天氣」 with the way (家 → 學校 → 家), the range where you'll be, the rain with where, and opens 我的行程; a day in one place keeps that place's brief (`pins.mjs` `dayStops`, Orbit-Core `weather.js` `routeBrief`).
 - 12-14 The sky's word on top is the forecast's, never the radar's (Jay: the radar "is not as accurate, don't let it dominate"); the radar speaks in its own card, asked again on each look (below).
 - One number means one thing everywhere: the line, the graph and the 10 days read the same hours; today's rain chance and advice count only the hours ahead (`dayPop`).
 - No source named on screen (a test checks); no sentence over the hours (a test checks); no warning banner. An old forecast is never read as now: faded, 更新中, hidden past 6 hours.
@@ -37,7 +38,7 @@ Jay's, dated (Taiwan day), newest wins; the family's are in Orbit-Core `docs/RUL
 - **Two tabs:** 天氣 (the sky card and its day track, every hour of the next day, the owner's cards in 版面's order, ten days; a swipe goes to the next place, `daySwipe`) and 地點 (search, each place, 早晨天氣, 版面 put in order with the kit's `reorder`). `#tab=places`, `#pin=<id>`.
 - **Pins** (`lib/pins.mjs`, payload `w1:`, one home pin) are saved on the Pass through the kit's `pass-sync.mjs`. **我的行程** (`lib/plan.mjs`): each hour is the forecast of where you'll be (pins; the phone's real position wins). The family's notebook gets where rain is due (`wetSpans`, `weather.rain`, for Transit's 下雨改搭車).
 - **Every screen:** on wide screens 天氣's head and hours run across and the cards go into the kit's flow columns; 地點 two columns.
-- **Notices** (the kit's): the morning brief at the set time (the school's on a school day, 帶傘提醒) and the rain watch 07:00–21:00. **Offline:** the last forecast with the kit's capsule.
+- **Notices** (the kit's): the morning brief at the set time (about the day's 我的行程 when it goes to more than one place, else that place's) and the rain watch 07:00–21:00. **Offline:** the last forecast with the kit's capsule.
 
 ## Files
 
