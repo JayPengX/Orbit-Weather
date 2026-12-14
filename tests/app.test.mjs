@@ -432,6 +432,10 @@ test('my route: each hour from where I am — school on weekdays 07–17, home o
   assert.equal(f.hours[5].pop, 70, '15時 at school');
   assert.equal(f.hours.find(h => h.t === tpe('2026-10-05T18:00:00')).place, '家');
   assert.equal(f.hours.find(h => h.t === tpe('2026-10-05T18:00:00')).temp, 22);
+  // Today's hours gone by too, each where the plan had you (Jay 12-14: the whole day, as a place's).
+  assert.deepEqual(f.past.map(h => h.place), [...Array(7).fill('家'), ...Array(3).fill('學校')]);
+  assert.equal(f.past[0].t, tpe('2026-10-05T00:00:00'));
+  assert.equal(sheetHours(f, '2026-10-05', at10)[0].t, tpe('2026-10-05T00:00:00'), 'the day sheet from midnight');
   assert.match(f.headline, /^現在在學校；17:00 到家/);
   // A school on the half hour: its own minutes, not the hour's (「07:00 到學校」 for 07:30, 11-12).
   const half = cleanPin({ ...sch, id: 'phalf', from: '07:30', to: '16:30' });

@@ -26,7 +26,8 @@ const byTime = new WeakMap();
 const hourAt = (f, t) => {
   if (!f?.hours) return null;
   let m = byTime.get(f);
-  if (!m) byTime.set(f, (m = new Map(f.hours.map(h => [h.t, h]))));
+  // (Today's earlier hours too, a place's `past`: 我的行程's day is the whole day, as a place's.)
+  if (!m) byTime.set(f, (m = new Map([...(f.past || []), ...f.hours].map(h => [h.t, h]))));
   return m.get(t) || null;
 };
 export function stitch(pins, forecastFor, from, n, live = null) {
@@ -171,6 +172,13 @@ export function routeForecast(pins, forecastFor, now, live = null) {
   // (Each hour's place is a label on the track, the hours' band and the graphs: English's short 「Here」,
   // 「Current location」 cut to 「Current loca」 in a quarter of the card, 11-12.)
   const hours = list.filter(x => x.h).map(x => ({ ...x.h, place: x.pin ? x.pin.name : W('目前位置', 'Here'), ...(starts.has(x.t) ? { placeFrom: starts.get(x.t) } : {}) }));
+  // Today's hours gone by, as a place's `past` (Jay 12-14: "like specific place has the day's full
+  // data"): each from where the plan had you then (the phone's place isn't known for them).
+  const dayStart = Date.parse(`${dateOf(now, tz)}T00:00:00+08:00`);
+  const gone = Math.max(0, Math.floor((Math.floor(now / HOUR) * HOUR - dayStart) / HOUR));
+  const past = stitch(pins, forecastFor, dayStart, gone)
+    .filter(x => x.h)
+    .map(x => ({ ...x.h, place: x.pin ? x.pin.name : W('目前位置', 'Here') }));
   // The days: the hours where you are make a day's high and low; its rain
   // chance is the highest of the places you're in 7–22時; its words and sun
   // the place you're in at noon.
@@ -250,7 +258,7 @@ export function routeForecast(pins, forecastFor, now, live = null) {
   for (const k of new Set(list.slice(0, 24).map(x => x.key))) for (const a of forecastFor(k)?.alerts || []) if (!alerts.some(b => b.title === a.title)) alerts.push(a);
   // (`own`: its headline is in the reader's language already.)
   const radar = routeRadar(pins, forecastFor, fNow, live, { keys: list.slice(0, 24), now });
-  return { tz, at: fNow.at, partial: fNow.partial, now: fNow.now, hours, days, air: fNow.air, alerts, advice, headline, own: true, place: fNow.place, dayOff: fNow.dayOff, ...(radar ? { radar } : {}), places: [...new Set(list.map(x => placeName(x.pin)))] };
+  return { tz, at: fNow.at, partial: fNow.partial, now: fNow.now, hours, ...(past.length ? { past } : {}), days, air: fNow.air, alerts, advice, headline, own: true, place: fNow.place, dayOff: fNow.dayOff, ...(radar ? { radar } : {}), places: [...new Set(list.map(x => placeName(x.pin)))] };
 }
 
 // The radar's next two hours along the route (Jay 11-14: 我的行程 at home in
