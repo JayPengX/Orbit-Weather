@@ -196,16 +196,37 @@ export function mergeData(a, b, now = Date.now()) {
 
 // ---- Notices: where each one is for ----------------------------------------------
 //
-// For the next 7 Taiwan days: the morning brief at `brief`, for the pin
-// whose hours hold that moment (else where the app last was), and the rain
+// For the next 7 Taiwan days: the morning brief at `brief`, about that day's
+// 我的行程 when it goes to more than one place (Jay 12-14: 家 → 學校 → 家,
+// each hour the place the plan page puts it, to 22:00: Orbit-Core
+// weather.js routeBrief), else for the pin whose hours hold that moment
+// (else where the app last was), and the rain
 // watch from 07:00 to 21:00, split by the pins' hours: each pin's at the
 // pin, the rest where the app last was.
 const at = (date, clock) => Date.parse(`${date}T${clock}:00+08:00`);
+const HOUR_MS = 3_600_000;
+// The day's places from the brief's hour to 22:00, as 我的行程 places them
+// (plan.mjs: an hour by its half; a pin's hours, else home, else where the
+// app was): [{ pin, p, from, to }], each stay once.
+export function dayStops(pins, date, from, device = null) {
+  const end = at(date, '22:00');
+  const out = [];
+  for (let t = Math.floor(from / HOUR_MS) * HOUR_MS; t < end; t += HOUR_MS) {
+    const pin = placeAt(pins, t + HOUR_MS / 2);
+    const p = pin || device;
+    if (!p) continue;
+    const last = out[out.length - 1];
+    if (last && last.pin === pin && last.to === t) last.to = t + HOUR_MS;
+    else out.push({ pin, p, from: t, to: t + HOUR_MS });
+  }
+  return out.slice(0, 8);
+}
 export function planNotices({ pins = [], brief = '06:30', here: device = null, now = Date.now(), days = 7, briefOn = true, rainOn = true }) {
   const items = [];
   // Outside every pin's hours: home if one is set, else where the app was.
   const homePin = pins.find(p => p.home) || null;
   const here = homePin || device;
+  const all = pins;
   pins = pins.filter(p => !p.home);
   const where = p => ({ lat: Math.round(p.lat * 1e4) / 1e4, lon: Math.round(p.lon * 1e4) / 1e4 });
   for (let i = 0; i <= days; i++) {
@@ -215,7 +236,10 @@ export function planNotices({ pins = [], brief = '06:30', here: device = null, n
       // (帶傘提醒: on a school day, before school, the morning's brief is the school's, where the day is spent.)
       const pin = activePin(pins, t) || homePin;
       const p = pin || here;
-      if (p && t > now && items.filter(x => x.kind === 'brief').length < days) {
+      const stops = dayStops(all, date, t, device);
+      if (stops.length > 1 && t > now && items.filter(x => x.kind === 'brief').length < days) {
+        items.push({ at: t, kind: 'brief', title: W('我的行程 今天天氣', 'Your day today'), tag: `brief:${date}`, hash: 'pin=plan', check: { weather: { ...where(stops[0].p), kind: 'brief', stops: stops.map(s => ({ ...where(s.p), name: s.pin ? s.pin.name : W('目前位置', 'Current location'), from: s.from, to: s.to })) } } });
+      } else if (p && t > now && items.filter(x => x.kind === 'brief').length < days) {
         items.push({ at: t, kind: 'brief', title: pin ? W(`${pin.name} 今天天氣`, `${pin.name} today`) : W('{place}今天天氣', '{place} today'), tag: `brief:${date}`, hash: pin ? `pin=${pin.id}` : '', check: { weather: { ...where(p), kind: 'brief' } } });
       }
     }
