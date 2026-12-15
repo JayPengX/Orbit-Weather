@@ -1,5 +1,5 @@
 // Orbit Weather's own switches in the kit's 測試工具 (hidden until unlocked:
-// Orbit Pass › seven taps on 除錯紀錄). Each is read where the state is
+// Orbit Pass › seven taps on 一般). Each is read where the state is
 // decided, as globalThis.ORBIT_TEST?.flags?.<name>; the kit's clock, place
 // and network switches work here as everywhere. Only what's drawn changes:
 // nothing is kept on the device or the Pass, nothing more is asked of the Worker.
