@@ -37,7 +37,7 @@ Jay's, dated (Taiwan day), newest wins; the family's are in Orbit-Core `docs/RUL
 - **Rain soon:** the radar first (the proxy's `radar`, Orbit-Core `weather-radar.js`, read by the kit's `rain-now.mjs`) as a panel on the sky card (`cards.mjs radarPanel`); without it, `lib/soon.mjs` (a wet hour within 2 hours of a dry one). The notice is Orbit-Core `weather.js radarNotice`.
 - **颱風:** only while CWA has a warning out: the county's 停班停課 once listed, else a fitted chance (the proxy's `dayOff`, Orbit-Core `typhoon.js`).
 - **Two tabs:** 天氣 (the sky card and its day track, every hour of the next day, the owner's cards in 版面's order, ten days; a swipe goes to the next place, `daySwipe`) and 地點 (search, each place, 早晨天氣, 版面 put in order with the kit's `reorder`). `#tab=places`, `#pin=<id>`.
-- **Pins** (`lib/pins.mjs`, payload `w1:`, one home pin) are saved on the Pass through the kit's `pass-sync.mjs`. **我的行程** (`lib/plan.mjs`): each hour is the forecast of where you'll be (pins; the phone's real position wins). The family's notebook gets where rain is due (`wetSpans`, `weather.rain`, for Transit's 下雨改搭車).
+- **Pins** (`lib/pins.mjs`, payload `w1:`, one home pin) are saved on the Pass through the kit's `pass-sync.mjs`. **我的行程** (`lib/plan.mjs`): each hour is the forecast of where you'll be (pins; the phone's real position wins).
 - **Every screen:** on wide screens 天氣's head and hours run across and the cards go into the kit's flow columns; 地點 two columns.
 - **Notices** (the kit's): the morning brief at the set time (about the day's 我的行程 when it goes to more than one place, else that place's) and the rain watch 07:00–21:00. **Offline:** the last forecast with the kit's capsule.
 
@@ -50,7 +50,7 @@ Jay's, dated (Taiwan day), newest wins; the family's are in Orbit-Core `docs/RUL
 | `public/lib/pages.mjs` | 天氣 (the sky card and its track, the hours, the readings, the advice, the ten days) and 地點 (each place, its rain track where rain comes, the settings) |
 | `public/lib/cards.mjs` | The sheets 天氣 opens (a day, a metric, the advice, 更多資訊), the day off, and the rules the pages share (the sky, a place's name, a day's rain chance, the advice in order) |
 | `public/lib/graph.mjs` | Every graph (one frame: `chart`) |
-| `public/lib/pins.mjs`, `plan.mjs`, `soon.mjs` | Pins; 我的行程; the rain-soon heads-up, and where rain is due (`wetSpans`, the family's `weather.rain` for Transit's 下雨改搭車) |
+| `public/lib/pins.mjs`, `plan.mjs`, `soon.mjs` | Pins; 我的行程; the rain-soon heads-up |
 | `public/lib/ask.mjs` | 問天氣: a question read into a day, a place and what's asked, answered from the forecast |
 | `public/lib/format.mjs`, `sun.mjs`, `icons.mjs` | Labels and colours (rain levels, what to wear, AQI names, stale text: one rule each); sunrise/sunset; the app's own pictures |
 | `public/lib/advice-en.mjs` | English (words from the kit's `lang.mjs`); the proxy's advice turned over |
