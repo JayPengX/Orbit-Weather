@@ -139,7 +139,7 @@ function hero(f, page, { now, visit = 0 }) {
         <p class="ot-feel">${W('體感', 'Feels')} ${deg(n.feels)}</p>
       </div>
     </div>
-    ${soon}
+    ${wet ? `<div class="ot-rain-cue">${glyph('umbrella', {size:18})}<div>${soon || e(W(`${clock(wet.t, f.tz)} 可能下雨`, `Rain possible at ${clock(wet.t, f.tz)}`))}</div><b>${W('看時段','Hours')} ›</b></div>` : soon}
     ${old ? '' : dayTrack(f, page, now)}
     ${stale ? `<div class="ot-foot">${stale}</div>` : ''}
   </section>`;
