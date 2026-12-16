@@ -112,7 +112,7 @@ function hero(f, page, { now, visit = 0 }) {
   const { sub } = placeName(page);
   const sky = f ? skyOf(n) : '';
   const date = f ? d?.date || dateOf(now, f.tz) : null;
-  const open = f ? ` role="button" tabindex="0" data-day="${e(date)}" data-page="${e(page.key)}" aria-label="${W('今天的詳細預報', "Today's full forecast")}"` : '';
+  const open = f ? ` data-day="${e(date)}" data-page="${e(page.key)}"` : '';
   // An old copy (OLD_MS) says so at the card's foot and fades its "now" until
   // the new one is in: 更新中 while asked, 無法更新 when the read failed, a tap tries again.
   const old = f && f.at && now - f.at > OLD_MS;
@@ -127,7 +127,7 @@ function hero(f, page, { now, visit = 0 }) {
   const soon = old ? '' : soonLine(f, now, f.tz);
   // A fresh rain cue on the card opens at that hour on the day's graph.
   const wet = old ? null : rainTurns(f, now).turns.find(t => t.kind !== 'stop' && dateOf(t.t, f.tz) === date);
-  return `<section class="ot-hero ${sky}${old ? ' wx-old' : ''}"${open}${wet ? ` data-hour="${wet.t}"` : ''}>
+  return `<section class="ot-hero ${sky}${old ? ' wx-old' : ''}"${open}>
     ${fxHtml(sky)}
     ${eyebrow}
     <div class="ot-now">
@@ -139,8 +139,11 @@ function hero(f, page, { now, visit = 0 }) {
         <p class="ot-feel">${W('體感', 'Feels')} ${deg(n.feels)}</p>
       </div>
     </div>
-    ${wet ? `<div class="ot-rain-cue">${glyph('umbrella', {size:18})}<div>${soon || e(W(`${clock(wet.t, f.tz)} 可能下雨`, `Rain possible at ${clock(wet.t, f.tz)}`))}</div><b>${W('看時段','Hours')} ›</b></div>` : soon}
-    ${old ? '' : dayTrack(f, page, now)}
+    <div class="wx-sky-actions">
+      <button class="wx-forecast-link" type="button"${open}>${glyph('clock', { size: 17 })}${W('逐時預報', 'Hourly forecast')} <span aria-hidden="true">›</span></button>
+      ${wet ? `<button class="wx-rain-action" type="button"${open} data-hour="${wet.t}">${glyph('umbrella', { size: 18 })}<span><b>${e(clock(wet.t, f.tz))}</b><small>${W('可能下雨', 'Rain possible')}${wet.h?.pop != null ? ` · ${e(String(wet.h.pop))}%` : ''}</small></span><span aria-hidden="true">›</span></button>` : ''}
+    </div>
+    ${soon && !wet ? soon : ''}
     ${stale ? `<div class="ot-foot">${stale}</div>` : ''}
   </section>`;
 }
@@ -454,8 +457,14 @@ export function nowHtml(f, page, { now, cards, hidden, home = '', visit = 0, bar
   const opts = { now, key: page.key, page, home, visit };
   const off = dayOffSec(f, now);
   // (The cards in columns on a wide screen, read in the phone's order: kit flowColumns.)
-  const parts = [hero(f, page, opts), off ? `<div class="ot-card ot-off">${off}</div>` : '', hourTrack(f, opts), ...shownCards(page, cards, hidden).filter(k => CARD[k]).map(k => CARD[k](f, opts))].filter(Boolean);
-  return `<div class="ot">${top}<div class="q-flow ot-flow">${parts.join('')}</div></div>`;
+  const fresh = !f.at || now - f.at <= OLD_MS;
+  const turns = fresh ? dayTrack(f, page, now) : '';
+  const forecast = `<div class="wx-forecast-board">${hero(f, page, opts)}
+    <div class="wx-forecast-rail">${hourTrack(f, opts)}
+      ${turns ? `<section class="wx-turns"><h2>${W('接下來的變化', 'What changes next')}</h2>${turns}</section>` : ''}
+    </div></div>`;
+  const parts = [...shownCards(page, cards, hidden).filter(k => CARD[k]).map(k => CARD[k](f, opts))].filter(Boolean);
+  return `<div class="ot">${top}${off ? `<div class="ot-card ot-off">${off}</div>` : ''}${forecast}<div class="q-flow ot-flow">${parts.join('')}</div></div>`;
 }
 
 // ---- 地點: each place, its next twelve hours of rain on a track ---------------------------------
