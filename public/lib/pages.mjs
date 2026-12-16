@@ -125,7 +125,9 @@ function hero(f, page, { now, visit = 0 }) {
   if (!f) return `<section class="ot-hero is-wait">${eyebrow}${page.error ? '' : '<div class="ot-now" aria-hidden="true"><i class="q-skel ot-sk-temp"></i></div><div class="ot-day-wait" aria-hidden="true"><i class="q-skel"></i></div>'}</section>`;
   // (A rain heads-up within two hours stays a line of its own; the track then says the rest.)
   const soon = old ? '' : soonLine(f, now, f.tz);
-  return `<section class="ot-hero ${sky}${old ? ' wx-old' : ''}"${open}>
+  // A fresh rain cue on the card opens at that hour on the day's graph.
+  const wet = old ? null : rainTurns(f, now).turns.find(t => t.kind !== 'stop' && dateOf(t.t, f.tz) === date);
+  return `<section class="ot-hero ${sky}${old ? ' wx-old' : ''}"${open}${wet ? ` data-hour="${wet.t}"` : ''}>
     ${fxHtml(sky)}
     ${eyebrow}
     <div class="ot-now">
@@ -208,7 +210,7 @@ function hourTrack(f, { now, key, page }) {
       const word = rr == null ? null : rainWord(rr);
       const pop = word ? W(word.zh, word.short || word.en) : h.pop >= 20 ? `${h.pop}%` : '';
       const art = word ? conditionArt(word.level >= 2 ? 'SHOWERS' : 'DRIZZLE', '', h.day ?? true, { size: 28 }) : conditionArt(h.condition?.code, h.condition?.text, h.day ?? true, { size: 28 });
-      return `<button class="ot-hr q-press${i === 0 ? ' is-now' : ''}${word ? ' is-radar' : ''}" type="button" style="width:${COL}px" data-day="${e(date)}" data-page="${e(key)}" aria-label="${e(`${dayLabel(date, now, f.tz)} ${hh(hr)} ${deg(h.temp)}${pop ? ` ${W('降雨', 'rain')} ${pop}` : ''}`)}">
+      return `<button class="ot-hr q-press${i === 0 ? ' is-now' : ''}${word ? ' is-radar' : ''}" type="button" style="width:${COL}px" data-hour="${h.t}" data-day="${e(date)}" data-page="${e(key)}" aria-label="${e(`${dayLabel(date, now, f.tz)} ${hh(hr)} ${deg(h.temp)}${pop ? ` ${W('降雨', 'rain')} ${pop}` : ''}`)}">
         <span class="ot-ht">${e(label)}</span>
         <span class="ot-hi">${art}</span>
         <span class="ot-hp">${e(pop)}</span>

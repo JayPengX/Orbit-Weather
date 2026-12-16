@@ -1024,7 +1024,7 @@ function openAdvice(key) {
   if (f) sheet(adviceSheet(f, { now: Date.now() }), 'wx-advice-sheet');
 }
 
-function openDay(key, date) {
+function openDay(key, date, hour) {
   const page = pageOf(key);
   const f = page && forecastOf(page);
   if (!f) return;
@@ -1047,7 +1047,7 @@ function openDay(key, date) {
     chartWidth(340);
     d.querySelector('.q-sheet-head')?.after(kitUI.dayBar(strip, { flat: true, days: days(), current: when, today: dateOf(now, f.tz), follow: true, onPick: show }));
     d.scrollTop = 0;
-    armScrub(d, f, when);
+    armScrub(d, f, when, when === date ? hour : null);
   };
   kitUI.daySwipe(d, dir => {
     const next = kitUI.dayStep(days(), shown, dir);
@@ -1056,10 +1056,8 @@ function openDay(key, date) {
   show(date);
 }
 
-// The day sheet's crosshair, like a stock chart's: only while a finger (or
-// the mouse) is on the charts; the read-out above follows it, and goes back
-// to the day's summary when it lifts.
-function armScrub(d, f, date) {
+// On release, return to the hour selected on the overview, or the day summary.
+function armScrub(d, f, date, hour) {
   const plot = d.querySelector('.wx-dayg-plot');
   const read = d.querySelector('.wx-scrub');
   if (!plot || !read) return;
@@ -1068,6 +1066,7 @@ function armScrub(d, f, date) {
   const temp = plot.querySelector('svg.ch-daytemp');
   const xh = plot.querySelector('.ch-xh');
   const dh = plot.querySelector('.ch-dh');
+  if (!temp || !xh || !dh) return;
   const svgs = [...plot.querySelectorAll('svg.ch')];
   let shown = -1;
   const put = i => {
@@ -1086,7 +1085,10 @@ function armScrub(d, f, date) {
     dh.hidden = spot.y == null;
     if (spot.y != null) dh.style.transform = `translate(${x}px, ${r.top - b.top + spot.y * scale}px)`;
   };
+  const start = hours.findIndex(h => h.t <= hour && hour < h.t + 3600000);
+  if (start >= 0) put(start);
   const hide = () => {
+    if (start >= 0) return put(start);
     shown = -1;
     xh.hidden = true;
     dh.hidden = true;
@@ -1153,7 +1155,7 @@ document.addEventListener('click', ev => {
   const go = ev.target.closest('[data-go-key]');
   if (go) return choose(go.dataset.goKey);
   const day = ev.target.closest('[data-day][data-page]');
-  if (day) return openDay(day.dataset.page, day.dataset.day);
+  if (day) return openDay(day.dataset.page, day.dataset.day, Number(day.dataset.hour));
 });
 
 // The sky's card and a place's row are role="button": Enter or space opens them too.
@@ -1161,7 +1163,7 @@ document.addEventListener('keydown', ev => {
   if ((ev.key !== 'Enter' && ev.key !== ' ') || !ev.target.matches?.('.ot-hero[data-day], [data-go-key]')) return;
   ev.preventDefault();
   if (ev.target.dataset.goKey) choose(ev.target.dataset.goKey);
-  else openDay(ev.target.dataset.page, ev.target.dataset.day);
+  else openDay(ev.target.dataset.page, ev.target.dataset.day, Number(ev.target.dataset.hour));
 });
 
 // While the app is on screen: every minute the 「更新於」 times move on, the
