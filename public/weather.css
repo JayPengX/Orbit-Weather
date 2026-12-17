@@ -2183,3 +2183,145 @@ button.ot-g {
 .wx-ask-chip { padding: 2px 8px; border-radius: 999px; background: var(--q-fill-3); color: var(--q-label-2); font: 500 13px/1.4 var(--q-font); }
 /* (The Orbit AI mark white on the kit's accent tile, as every app's: an accent mark on it was invisible, checklist 11-12.) */
 .wx-ask-spark svg { width: 18px; height: 18px; }
+
+/* ---------- Adaptive: the flat sky (Jay 12-17: "the weather app is ugly") ----------
+   The sky is one solid colour for the weather, never a sweep or a glow; the
+   temperature is heavy, not hairline; what sits on the sky is a flat tint. */
+html[data-app] .ot-hero {
+  padding: 18px 20px 20px;
+  background: var(--sky-flat, #2f7de1);
+}
+html[data-app] .ot-hero.is-wait { background: var(--nv-card, var(--q-grouped-2)); box-shadow: none; }
+html[data-app] .ot-hero.sky-clear.sky-day { --sky-flat: #2f7de1; }
+html[data-app] .ot-hero.sky-part.sky-day { --sky-flat: #4a73b4; }
+html[data-app] .ot-hero.sky-cloud.sky-day { --sky-flat: #5c6980; }
+html[data-app] .ot-hero.sky-rain { --sky-flat: #2b3d5a; }
+html[data-app] .ot-hero.sky-storm { --sky-flat: #35295e; }
+html[data-app] .ot-hero:is(.sky-clear, .sky-part).sky-night { --sky-flat: #18205a; }
+html[data-app] .ot-hero.sky-cloud.sky-night { --sky-flat: #20262f; }
+html[data-app] .ot-hero .wx-fx { display: none; }
+html[data-app] .ot-temp {
+  font-weight: 700;
+  font-size: 96px;
+  letter-spacing: -0.06em;
+}
+html[data-app] .ot-cond { font-weight: 700; font-size: 20px; }
+html[data-app] .wx-radar {
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+}
+html[data-app] .ot-dot { background: var(--sky-flat, #2b3d5a); }
+html[data-app] .ot-stop.is-now .ot-dot { box-shadow: none; }
+html[data-app] .ot-card { box-shadow: none; }
+
+/* ---------- Adaptive: no lines and dots (Jay 12-17: "abandon the line design or
+   dot or orbit design") ----------
+   What was a track with a knob, a line through stops or a curve through the
+   hours is now plain numbers on flat blocks. Charts of a day's data (the
+   day's sheet) stay charts. */
+
+/* 今日數據 (Jay 12-17: the grey tiles were "ugly and a bit plain"): each reading a solid tile in
+   its own colour, every colour at one lightness so they sit together, white over it. UV and air
+   are coloured by their level (green low … purple extreme, read off their hidden track's colour),
+   the sun by day or night. The name small at the top, the glyph big in the corner, the number
+   heavy. A last tile alone on its row takes the whole row (no hole). */
+html[data-app] .ot-reads > .ot-card {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0;
+  background: none;
+}
+html[data-app] .ot-reads .ot-g {
+  --tile: oklch(0.5 0.04 255);
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto 1fr;
+  align-items: start;
+  gap: 6px 8px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 128px;
+  padding: 14px 14px 16px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--tile);
+  color: #fff;
+}
+html[data-app] .ot-reads .ot-g.k-rain { --tile: oklch(0.52 0.15 258); }
+html[data-app] .ot-reads .ot-g.k-humidity { --tile: oklch(0.54 0.11 220); }
+html[data-app] .ot-reads .ot-g.k-wind { --tile: oklch(0.54 0.1 178); }
+html[data-app] .ot-reads .ot-g.k-sun { --tile: oklch(0.6 0.16 58); }
+html[data-app] .ot-reads .ot-g.k-sun.is-night { --tile: oklch(0.45 0.13 282); }
+html[data-app] .ot-reads .ot-g.k-feels { --tile: oklch(0.56 0.16 32); }
+html[data-app] .ot-reads .ot-g.k-vis { --tile: oklch(0.5 0.04 255); }
+html[data-app] .ot-reads .ot-g:is(.k-uv, .k-air):has(.ot-gt[style*='q-green']) { --tile: oklch(0.54 0.14 150); }
+html[data-app] .ot-reads .ot-g:is(.k-uv, .k-air):has(.ot-gt[style*='q-yellow']) { --tile: oklch(0.58 0.13 88); }
+html[data-app] .ot-reads .ot-g:is(.k-uv, .k-air):has(.ot-gt[style*='q-orange']) { --tile: oklch(0.58 0.16 50); }
+html[data-app] .ot-reads .ot-g:is(.k-uv, .k-air):has(.ot-gt[style*='q-red']) { --tile: oklch(0.53 0.19 25); }
+html[data-app] .ot-reads .ot-g:is(.k-uv, .k-air):has(.ot-gt[style*='q-purple']) { --tile: oklch(0.5 0.18 300); }
+html[data-app] .ot-reads .ot-g:is(.k-rain, :only-child) { grid-column: 1 / -1; min-height: 0; }
+html[data-app] .ot-reads > .ot-card:has(> .k-rain) > .ot-g:last-child:nth-child(even),
+html[data-app] .ot-reads > .ot-card:not(:has(> .k-rain)) > .ot-g:last-child:nth-child(odd) { grid-column: 1 / -1; }
+html[data-app] .ot-reads .ot-g-ic { grid-row: 1 / span 2; grid-column: 2; align-self: start; color: rgba(255, 255, 255, 0.9); }
+html[data-app] .ot-reads .ot-g-ic svg { width: 30px; height: 30px; }
+html[data-app] .ot-reads .ot-g-name { grid-row: 1; grid-column: 1; color: rgba(255, 255, 255, 0.82); font: 700 13px/18px var(--q-font); }
+html[data-app] .ot-reads .ot-g-v {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  justify-content: flex-start;
+  color: #fff;
+  font: 800 40px/44px var(--nv-display, var(--q-font));
+  letter-spacing: -0.035em;
+}
+html[data-app] .ot-reads .ot-g.is-words .ot-g-v { font: 800 22px/28px var(--q-font); letter-spacing: -0.01em; white-space: normal; }
+html[data-app] .ot-reads .ot-g-v small { color: rgba(255, 255, 255, 0.82); font: 700 15px/20px var(--q-font); letter-spacing: 0; }
+html[data-app] .ot-reads .ot-g-sub { grid-row: 3; grid-column: 1 / -1; align-self: end; color: rgba(255, 255, 255, 0.82); font: 600 13px/18px var(--q-font); white-space: normal; }
+html[data-app] .ot-reads :is(.ot-gt, .ot-gr) { display: none; }
+
+/* The sky card's next hours: flat blocks, no line through stops. */
+html[data-app] .ot-day { gap: 6px; }
+html[data-app] .ot-day::before,
+html[data-app] .ot-dot { display: none; }
+html[data-app] .ot-stop {
+  padding: 8px 8px 9px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.12);
+}
+html[data-app] .ot-stop.is-now { background: rgba(255, 255, 255, 0.24); }
+
+/* 每小時: the hours in a row, every temperature on one line, now on a block. */
+html[data-app] :is(.ot-curve, .ot-now-dot),
+html[data-app] .ot-hr.is-sun::after { display: none; }
+html[data-app] .ot-hrs-in { height: 112px !important; }
+html[data-app] .ot-hrs-in:has(.ot-where) { height: 148px !important; }
+html[data-app] .ot-hv { top: 80px !important; }
+html[data-app] .ot-hr.is-now { border-radius: 14px; background: var(--q-fill-4); }
+/* 我的行程 under the hours (and the days): a flat block a place, its name in it. */
+html[data-app] .ot-where:not(.is-days) { top: 116px; }
+html[data-app] .ot-where { height: 26px; }
+html[data-app] .ot-where::before { display: none; }
+html[data-app] .ot-where i {
+  top: 0;
+  left: 2px !important;
+  right: 2px !important;
+  height: 26px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--q-accent) 18%, transparent);
+}
+html[data-app] .ot-where.is-alt i { background: color-mix(in srgb, var(--q-accent) 10%, transparent); }
+html[data-app] .ot-where small { position: sticky; margin: 5px 0 0 10px; font-weight: 600; }
+
+/* 10 天: each day's high over its low, plain numbers, no lines or dots. */
+html[data-app] :is(.ot-sk-lines, .ot-sk-dot, .ot-sk-key i) { display: none; }
+html[data-app] .ot-sk { grid-template-rows: 40px 34px 20px auto auto; }
+html[data-app] .ot-sk-bar {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  height: auto !important;
+  padding: 4px 0;
+}
+html[data-app] .ot-sk-bar > b { position: static; font-size: 17px; line-height: 22px; }
+html[data-app] .ot-sk-bar > b.ot-sk-hi { font-weight: 700; }
+html[data-app] .ot-sk.is-today { background: var(--q-fill-4); }
