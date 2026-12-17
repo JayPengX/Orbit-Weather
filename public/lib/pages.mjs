@@ -283,11 +283,13 @@ function skyline(f, { now, key, page, home = '' }) {
       const c = d.day?.condition || {};
       const pop = dayPop(f, d, now);
       const name = isToday ? W('今天', 'Today') : en ? weekday(d.date) : dayLabel(d.date, now, f.tz);
-      // (我的行程: where you'll be that day, away from home first; all of them in its label.)
-      const where = page.plan && d.places?.length > 1 ? d.places : [];
+      // (我的行程: every place you'll be that day, in the day's order: its high, low and rain are all
+      // of theirs, so a school day is 學校·家, never 學校 alone (Jay 12-17). The phone's own place,
+      // short as a day's column: 這裡, and only where it's the day's one place.)
       const here = W('目前位置', 'Current location');
-      // (The phone's own place, short as a day's column: 這裡.)
-      if (page.plan) days.push(where.find(p => p !== home && p !== here) || d.places?.find(p => p !== here) || (d.places?.length ? W('這裡', 'Here') : ''));
+      const named = (d.places || []).filter(p => p !== here);
+      const where = page.plan && d.places?.length > 1 ? d.places : [];
+      if (page.plan) days.push(named.length ? named.join('·') : d.places?.length ? W('這裡', 'Here') : '');
       return `<button class="ot-sk q-press${isToday ? ' is-today' : ''}" type="button" data-day="${e(d.date)}" data-page="${e(key)}" aria-label="${e(`${name} ${shortDate(d.date)} ${deg(d.lo)}–${deg(d.hi)}${pop >= 20 ? ` ${W('降雨', 'rain')} ${pop}%` : ''}${where.length ? ` · ${where.join('·')}` : ''}`)}">
         <span class="ot-sk-d">${e(name)}<small>${e(shortDate(d.date))}</small></span>
         <span class="ot-sk-i">${conditionArt(c.code, c.text, true, { size: 28 })}</span>
