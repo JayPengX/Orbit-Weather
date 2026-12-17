@@ -2036,7 +2036,10 @@ button.ot-g {
   max-width: 220px;
 }
 .ot-pr .ot-gr {
+  /* (On 現在's line: the reading tiles' rule put it on a third row of its own.) */
   grid-column: 2;
+  grid-row: 1;
+  margin-top: 0;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   height: 5px;
 }
