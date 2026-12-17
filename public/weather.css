@@ -2189,7 +2189,7 @@ html[data-app] .ot-hero.sky-rain { --sky-flat: #2b3d5a; }
 html[data-app] .ot-hero.sky-storm { --sky-flat: #35295e; }
 html[data-app] .ot-hero:is(.sky-clear, .sky-part).sky-night { --sky-flat: #18205a; }
 html[data-app] .ot-hero.sky-cloud.sky-night { --sky-flat: #20262f; }
-html[data-app] .ot-hero .wx-fx { display: none; }
+/* (The sky's moving layer stays over the flat colour: rain falling, clouds drifting, stars, the sun's glow. Jay 12-17: "I used to love that animation".) */
 html[data-app] .ot-temp {
   font-weight: 700;
   font-size: 96px;
@@ -2389,3 +2389,44 @@ html[data-app] .ot-sk-bar {
 html[data-app] .ot-sk-bar > b { position: static; font-size: 17px; line-height: 22px; }
 html[data-app] .ot-sk-bar > b.ot-sk-hi { font-weight: 700; }
 html[data-app] .ot-sk.is-today { background: var(--q-fill-4); }
+
+/* 地點 (Jay 12-17: the rows were dated, the rain a dashed track): each place its own card, the
+   name and the temperature heavy, the next twelve hours of rain as bars that rise with the chance. */
+html[data-app] .wx-places { gap: 10px; overflow: visible; border-radius: 0; background: none; box-shadow: none; }
+html[data-app] .wx-places > .q-ritem {
+  align-items: flex-start;
+  gap: 14px;
+  min-height: 0;
+  padding: 16px 16px 16px 14px;
+  border-radius: 22px;
+  background: var(--q-surface);
+}
+html[data-app] .wx-places > .q-ritem::before { display: none; }
+html[data-app] .wx-places > .wx-add { align-items: center; padding-block: 12px; }
+html[data-app] .wx-place-row:active { background: var(--q-fill-4); }
+html[data-app] .wx-place-row .q-ritem-title { font: 700 19px/24px var(--q-font); }
+html[data-app] .wx-place-row .q-ritem-text > small { margin-top: 2px; font: 500 14px/19px var(--q-font); }
+html[data-app] .ot-place-now { align-self: flex-start; }
+html[data-app] .ot-place-now b { font: 800 34px/38px var(--nv-display, var(--q-font)); letter-spacing: -0.03em; }
+html[data-app] .ot-place-now small { margin-top: 2px; font: 600 14px/19px var(--q-font); }
+html[data-app] .ot-pr {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 8px;
+  margin-top: 6px;
+  max-width: none;
+}
+html[data-app] .ot-pr .ot-gr {
+  grid-column: 1 / -1;
+  align-items: end;
+  gap: 3px;
+  height: 30px;
+}
+html[data-app] .ot-pr .ot-gr i {
+  height: calc(5px + var(--k) * 25px);
+  border-radius: 3px;
+  background: color-mix(in oklab, #2f86f0 calc(55% + var(--k) * 45%), var(--q-fill-3));
+}
+html[data-app] .ot-pr .ot-gr i[style='--k:0'] { background: var(--q-fill-3); }
+html[data-app] .ot-pr small { grid-row: 2; font: 600 13px/18px var(--q-font); }
+html[data-app] .ot-pr small:first-of-type { grid-column: 1; }
+html[data-app] .ot-pr small:last-of-type { grid-column: 2; }
