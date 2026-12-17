@@ -10,7 +10,7 @@
 // and down) — and shows the column's numbers above.
 
 import { glyph } from './icons.mjs';
-import { clock, hourOf, dateOf, shortDate, weekday, conditionText, aqiName } from './format.mjs';
+import { clock, hourOf, dateOf, shortDate, weekday, conditionText, aqiName, uvColor, aqiColor, toneOf } from './format.mjs';
 import { escHtml as e } from '#kit/ui.mjs';
 import { W } from '#kit/lang.mjs';
 
@@ -334,15 +334,15 @@ export function dayCharts(hours, { tz, now = null, date = null, day = null } = {
 export function scrubHtml(h, { tz, aqi = null } = {}) {
   if (!h) return '';
   // (Every cell keeps its line under, so the read-out holds its height as the finger moves.)
-  const cell = (k, v, sub = '') => `<div><span>${k}</span><b>${v}</b><small>${sub || '&nbsp;'}</small></div>`;
+  const cell = (k, v, sub = '', tone = 'gray') => `<div data-tone="${tone}"><span>${k}</span><b>${v}</b><small>${sub || '&nbsp;'}</small></div>`;
   const deg = v => (v == null ? '–' : `${Math.round(v)}°`);
   const w = h.wind || {};
   return `<div class="wx-scrub-time"><b>${clock(h.t, tz)}</b><span>${h.place ? `${e(h.place)} · ` : ''}${e(conditionText(h.condition?.code, h.condition?.text))}</span></div>
     <div class="wx-scrub-vals">
-      ${cell(W('溫度', 'Temp'), deg(h.temp), `${W('體感', 'Feels')} ${deg(h.feels)}`)}
-      ${cell(W('降雨', 'Rain'), h.pop == null ? '–' : `${h.pop}%`, h.mm >= 0.1 ? `${h.mm} mm` : '')}
-      ${cell(W('紫外線', 'UV'), h.uv ?? '–', h.uv >= 3 ? W('要防曬', 'cover up') : '')}
-      ${aqi ? cell(W('空氣', 'Air'), String(aqi.aqi), aqi.pm25 != null ? `PM2.5 ${aqi.pm25}` : '') : cell(W('濕度', 'Humidity'), h.humidity == null ? '–' : `${h.humidity}%`, w.speed != null ? `${W('風', 'Wind')} ${Math.round(w.speed)} km/h` : '')}
+      ${cell(W('溫度', 'Temp'), deg(h.temp), `${W('體感', 'Feels')} ${deg(h.feels)}`, 'temp')}
+      ${cell(W('降雨', 'Rain'), h.pop == null ? '–' : `${h.pop}%`, h.mm >= 0.1 ? `${h.mm} mm` : '', 'rain')}
+      ${cell(W('紫外線', 'UV'), h.uv ?? '–', h.uv >= 3 ? W('要防曬', 'cover up') : '', h.uv == null ? 'gray' : toneOf(uvColor(h.uv)))}
+      ${aqi ? cell(W('空氣', 'Air'), String(aqi.aqi), aqi.pm25 != null ? `PM2.5 ${aqi.pm25}` : '', toneOf(aqiColor(aqi.aqi))) : cell(W('濕度', 'Humidity'), h.humidity == null ? '–' : `${h.humidity}%`, w.speed != null ? `${W('風', 'Wind')} ${Math.round(w.speed)} km/h` : '', 'humidity')}
     </div>`;
 }
 

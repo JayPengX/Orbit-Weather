@@ -4,7 +4,7 @@
 // lib/pages.mjs draws 天氣 and 地點. One truth: one value for each thing, no
 // sources named.
 
-import { clock, hourOf, dateOf, dayLabel, shortDate, weekday, deg, pct, uvLevel, uvColor, aqiColor, moonName, conditionText, aqiLevel, rainLevel, wearFor, outFeel, updatedText } from './format.mjs';
+import { clock, hourOf, dateOf, dayLabel, shortDate, weekday, deg, pct, uvLevel, uvColor, aqiColor, toneOf, moonName, conditionText, aqiLevel, rainLevel, wearFor, outFeel, updatedText } from './format.mjs';
 import { W, en } from '#kit/lang.mjs';
 import { adviceEn } from './advice-en.mjs';
 import { rainSoon, rainWord } from './soon.mjs';
@@ -294,8 +294,8 @@ function dayHours(list, range, tz, now) {
 const dayTabs = (kind, now, tz) => RANGES[kind].map(([k, name]) => [k, name || tonightName(now, tz)]);
 
 // (Its line shrinks to fit, the kit's way, rather than cut: 「明天 14時起 60%・最高 80%」 was 「明天 14時起 60%・最…」 at 320, 11-12.)
-const card = ({ cls, icon, title, summary, big, graph, foot = '', tabs = '' }) => `
-  <section class="wx-card wx-${cls}">
+const card = ({ cls, tone, icon, title, summary, big, graph, foot = '', tabs = '' }) => `
+  <section class="wx-card wx-${cls}" data-tone="${tone}">
     <header class="wx-card-head">
       <span class="wx-ic">${icon}</span>
       <div class="wx-card-title"><h3>${title}</h3><p class="q-fit-wrap" data-read="${cls}" aria-live="polite">${summary}</p></div>
@@ -364,7 +364,7 @@ function uvCard(f, { now, ranges }) {
   const summary = shown ? dayPeak(shown.date) || '' : W('每天最高', 'Daily peak');
   const tabs = tabsHtml('uv', RANGES.uv.map(([k, name], i) => [k, name || (days[i] ? dayLabel(days[i].date, now, f.tz) : '')]).filter(([, name]) => name), range);
   const cols = colsFor('uv', f, now, range);
-  return card({ cls: 'uv', icon: glyph('sun'), title: W('紫外線', 'UV index'), summary: e(summary), big, tabs, graph: uvGraph(cols, { tz: f.tz, now, daily: range === '10d' }) });
+  return card({ cls: 'uv', tone: toneOf(uvColor(nowUv)), icon: glyph('sun'), title: W('紫外線', 'UV index'), summary: e(summary), big, tabs, graph: uvGraph(cols, { tz: f.tz, now, daily: range === '10d' }) });
 }
 
 // The next rain, said once.
@@ -399,7 +399,7 @@ export function rainCard(f, { now, ranges }) {
   const range = rangeOf('rain', ranges);
   const extra = n.rainToday ? W(`今日已下 ${n.rainToday} mm`, `${n.rainToday} mm so far`) : '';
   const cols = colsFor('rain', f, now, range);
-  return card({ cls: 'rain', icon: glyph('umbrella'), title: W('降雨機率', 'Chance of rain'), summary: e(rainSummary(hours, f.tz, now)), big, tabs: tabsHtml('rain', dayTabs('rain', now, f.tz), range), graph: rainGraph(cols, { tz: f.tz, daily: range === '10d', fromNow: range === 'd0' }), foot: [cols.some(c => c.mm >= (range === '10d' ? 0.5 : 0.1)) ? mmKey : '', extra ? `<span>${e(extra)}</span>` : ''].join('') });
+  return card({ cls: 'rain', tone: 'rain', icon: glyph('umbrella'), title: W('降雨機率', 'Chance of rain'), summary: e(rainSummary(hours, f.tz, now)), big, tabs: tabsHtml('rain', dayTabs('rain', now, f.tz), range), graph: rainGraph(cols, { tz: f.tz, daily: range === '10d', fromNow: range === 'd0' }), foot: [cols.some(c => c.mm >= (range === '10d' ? 0.5 : 0.1)) ? mmKey : '', extra ? `<span>${e(extra)}</span>` : ''].join('') });
 }
 
 // The air's columns: now (the station), then the forecast days.
@@ -424,7 +424,7 @@ export function airCard(f, { now, ranges }) {
   // (The days' worst is the graph's tallest bar: not said again here, so the line stays one line.)
   const summary = `PM2.5 ${a.pm25 ?? '–'}`;
   const daily = range === 'days';
-  return card({ cls: 'air', icon: glyph('air'), title: W('空氣品質', 'Air quality'), summary, big, tabs: hourly ? tabsHtml('air', dayTabs('air', now, f.tz), range) : '', graph: airGraph(cols, { tz: f.tz, daily, fromNow: range === 'd0' }) });
+  return card({ cls: 'air', tone: toneOf(aqiColor(a.aqi)), icon: glyph('air'), title: W('空氣品質', 'Air quality'), summary, big, tabs: hourly ? tabsHtml('air', dayTabs('air', now, f.tz), range) : '', graph: airGraph(cols, { tz: f.tz, daily, fromNow: range === 'd0' }) });
 }
 
 // ---- What to do: the advice rows -----------------------------------------------------------
@@ -568,10 +568,10 @@ export function daySheet(f, date, { now, lat, lon }) {
   const places = d?.places?.length ? d.places.join(' → ') : '';
   const sum = `<div class="wx-scrub-time"><b>${W('全天', 'All day')}</b><span>${e(places || conditionText(c.code, c.text) || '')}</span></div>
     <div class="wx-scrub-vals is-sum">
-      <div><span>${W('最高 / 最低', 'High / low')}</span><b>${deg(d?.hi)} / ${deg(d?.lo)}</b><small>${W('體感', 'Feels')} ${deg(d?.feelsHi)} / ${deg(d?.feelsLo)}</small></div>
-      <div><span>${W('降雨', 'Rain')}</span><b>${pct(dayPop(f, d, now))}</b><small>${d?.mm ? `${d.mm} mm` : '&nbsp;'}</small></div>
-      <div><span>${W('紫外線最高', 'UV high')}</span><b>${d?.uvMax ?? '–'}</b><small>${e(uvLevel(d?.uvMax) || '') || '&nbsp;'}</small></div>
-      <div><span>${W('空氣最高', 'Air high')}</span><b>${fc?.aqi ?? '–'}</b><small>${fc ? `<i class="wx-lv" style="--c:${aqiColor(fc.aqi)}" aria-hidden="true"></i>${e(aqiLevel(fc.level))}` : '&nbsp;'}</small></div>
+      <div data-tone="temp"><span>${W('最高 / 最低', 'High / low')}</span><b>${deg(d?.hi)} / ${deg(d?.lo)}</b><small>${W('體感', 'Feels')} ${deg(d?.feelsHi)} / ${deg(d?.feelsLo)}</small></div>
+      <div data-tone="rain"><span>${W('降雨', 'Rain')}</span><b>${pct(dayPop(f, d, now))}</b><small>${d?.mm ? `${d.mm} mm` : '&nbsp;'}</small></div>
+      <div data-tone="${d?.uvMax == null ? 'gray' : toneOf(uvColor(d.uvMax))}"><span>${W('紫外線最高', 'UV high')}</span><b>${d?.uvMax ?? '–'}</b><small>${e(uvLevel(d?.uvMax) || '') || '&nbsp;'}</small></div>
+      <div data-tone="${fc?.aqi == null ? 'gray' : toneOf(aqiColor(fc.aqi))}"><span>${W('空氣最高', 'Air high')}</span><b>${fc?.aqi ?? '–'}</b><small>${fc ? e(aqiLevel(fc.level)) || '&nbsp;' : '&nbsp;'}</small></div>
     </div>`;
   return `
     <div class="q-sheet-head">
@@ -630,7 +630,7 @@ export function infoCard(f, { now, lat, lon, page }) {
 const METRIC_TITLES = { rain: W('降雨機率', 'Chance of rain'), uv: W('紫外線', 'UV index'), air: W('空氣品質', 'Air quality') };
 export function metricSheet(kind, f, opts) {
   const body = { rain: rainCard, uv: uvCard, air: airCard }[kind]?.(f, opts) || '';
-  return `<div class="q-sheet-head"><h2><span class="wx-quiet-tile q-tile sm">${glyph({ rain: 'umbrella', uv: 'sun', air: 'air' }[kind], { size: 18 })}</span>${METRIC_TITLES[kind]}</h2><button class="q-close" type="button" data-act="close" aria-label="${W('關閉', 'Close')}">×</button></div>${body}`;
+  return `<div class="q-sheet-head"><h2>${METRIC_TITLES[kind]}</h2><button class="q-close" type="button" data-act="close" aria-label="${W('關閉', 'Close')}">×</button></div>${body}`;
 }
 
 // (天氣's and 地點's pages read these too: lib/pages.mjs.)

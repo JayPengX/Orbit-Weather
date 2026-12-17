@@ -52,6 +52,9 @@ export function uvColor(uv) {
 }
 
 // AQI: Taiwan's six levels (AQI_LEVELS below).
+// A level's colour by name (green … maroon): a tile painted in it (the sheets' heads and read-outs).
+const TONES = { '#4caf50': 'green', '#f5c518': 'yellow', '#ff8c1a': 'orange', '#e53935': 'red', '#8e24aa': 'purple', '#7b1e1e': 'maroon' };
+export const toneOf = hex => TONES[hex] || 'gray';
 export function aqiColor(aqi) {
   if (aqi == null) return '#9e9e9e';
   return aqi <= 50 ? '#4caf50' : aqi <= 100 ? '#f5c518' : aqi <= 150 ? '#ff8c1a' : aqi <= 200 ? '#e53935' : aqi <= 300 ? '#8e24aa' : '#7b1e1e';

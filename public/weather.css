@@ -424,16 +424,6 @@ body {
   letter-spacing: -0.01em;
   white-space: nowrap;
 }
-/* (A level's colour as a small dot before its word: the number stays the text's colour.) */
-.wx-lv {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin: 0 6px 1px 0;
-  border-radius: 50%;
-  background: var(--c);
-  vertical-align: middle;
-}
 .wx-dayg-plot {
   position: relative;
   touch-action: pan-y;
@@ -2274,10 +2264,84 @@ html[data-app] .ot-reads .ot-g-v {
   font: 800 40px/44px var(--nv-display, var(--q-font));
   letter-spacing: -0.035em;
 }
-html[data-app] .ot-reads .ot-g.is-words .ot-g-v { font: 800 22px/28px var(--q-font); letter-spacing: -0.01em; white-space: normal; }
+/* A reading in words (正在下 小雨, 16:50 起 大雨, 三天內不太會下雨) takes the row: the icon beside the name,
+   the words one size and weight across the tile, its line under them at reading size (Jay 12-17: "small text"). */
+html[data-app] .ot-reads .ot-g.is-words .ot-g-ic { grid-row: 1; }
+html[data-app] .ot-reads .ot-g.is-words .ot-g-v { font: 800 30px/36px var(--q-font); letter-spacing: -0.01em; white-space: normal; }
+html[data-app] .ot-reads .ot-g.is-words .ot-g-v small { margin-left: 0.25em; color: #fff; font: inherit; letter-spacing: inherit; }
+html[data-app] .ot-reads .ot-g.k-rain .ot-g-sub { font: 600 15px/20px var(--q-font); }
 html[data-app] .ot-reads .ot-g-v small { color: rgba(255, 255, 255, 0.82); font: 700 15px/20px var(--q-font); letter-spacing: 0; }
 html[data-app] .ot-reads .ot-g-sub { grid-row: 3; grid-column: 1 / -1; align-self: end; color: rgba(255, 255, 255, 0.82); font: 600 13px/18px var(--q-font); white-space: normal; }
 html[data-app] .ot-reads :is(.ot-gt, .ot-gr) { display: none; }
+
+/* The sheets (Jay 12-17: "ugly outdated sheet"): a metric's head and the day's numbers are tiles
+   in their level's colour, as 今日數據's are, white on them, the number heavy. A graph sits on its
+   card flat: no faded area under a line, no blended key. */
+html[data-app] [data-tone] { --tile: oklch(0.5 0.04 255); }
+html[data-app] [data-tone='rain'] { --tile: oklch(0.52 0.15 258); }
+html[data-app] [data-tone='temp'] { --tile: oklch(0.56 0.16 32); }
+html[data-app] [data-tone='humidity'] { --tile: oklch(0.54 0.11 220); }
+html[data-app] [data-tone='green'] { --tile: oklch(0.54 0.14 150); }
+html[data-app] [data-tone='yellow'] { --tile: oklch(0.58 0.13 88); }
+html[data-app] [data-tone='orange'] { --tile: oklch(0.58 0.16 50); }
+html[data-app] [data-tone='red'] { --tile: oklch(0.53 0.19 25); }
+html[data-app] [data-tone='purple'] { --tile: oklch(0.5 0.18 300); }
+html[data-app] [data-tone='maroon'] { --tile: oklch(0.42 0.14 20); }
+
+html[data-app] .wx-card-head {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'big ic' 'sum sum';
+  align-items: start;
+  gap: 6px 12px;
+  padding: 16px 18px 18px;
+  border-radius: 22px;
+  background: var(--tile);
+  color: #fff;
+}
+html[data-app] .wx-card-head .wx-ic { display: block; grid-area: ic; color: rgba(255, 255, 255, 0.9); line-height: 0; }
+html[data-app] .wx-card-head .wx-ic svg { width: 32px; height: 32px; }
+html[data-app] .wx-card-title { grid-area: sum; min-width: 0; }
+html[data-app] .wx-card-title p { color: rgba(255, 255, 255, 0.85); font: 600 15px/20px var(--q-font); }
+html[data-app] .wx-card-title p.is-on { color: #fff; font-weight: 700; }
+html[data-app] .wx-big,
+html[data-app] .wx-rain-big {
+  grid-area: big;
+  color: #fff;
+  font: 800 56px/60px var(--nv-display, var(--q-font));
+  letter-spacing: -0.035em;
+  text-align: left;
+}
+html[data-app] .wx-big small,
+html[data-app] .wx-air .wx-big small {
+  display: inline;
+  margin: 0 0 0 8px;
+  color: rgba(255, 255, 255, 0.85);
+  font: 700 20px/1 var(--q-font);
+  letter-spacing: 0;
+}
+html[data-app] .wx-rain-big small { margin-left: 2px; }
+
+html[data-app] .wx-scrub { gap: 12px; padding: 2px 0 14px; border-bottom: 0; }
+html[data-app] .wx-scrub-time b { font: 800 22px/26px var(--q-font); }
+html[data-app] .wx-scrub-vals,
+html[data-app] .wx-scrub-vals.is-sum { gap: 8px; }
+html[data-app] .wx-scrub-vals div {
+  gap: 2px;
+  padding: 10px 12px 11px;
+  border-radius: 16px;
+  background: var(--tile);
+  color: #fff;
+}
+html[data-app] .wx-scrub-vals span { color: rgba(255, 255, 255, 0.82); font: 700 13px/18px var(--q-font); }
+html[data-app] .wx-scrub-vals small { color: rgba(255, 255, 255, 0.82); font: 600 13px/18px var(--q-font); }
+html[data-app] .wx-scrub-vals b { font: 800 26px/30px var(--nv-display, var(--q-font)); letter-spacing: -0.02em; }
+@media (max-width: 359px) { html[data-app] .wx-scrub-vals b { font-size: 22px; } }
+
+html[data-app] svg.ch path[mask] { display: none; }
+html[data-app] .l-mm::before,
+html[data-app] .wx-dch-h .l-mm::before {
+  background: linear-gradient(90deg, #a9d3fb 0 25%, #3b8cea 25% 50%, #1f5fd6 50% 75%, #5b3fd6 75%);
+}
 
 /* The sky card's next hours: flat blocks, no line through stops. */
 html[data-app] .ot-day { gap: 6px; }
