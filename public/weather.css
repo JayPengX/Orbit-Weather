@@ -2180,3 +2180,34 @@ button.ot-g {
 .wx-ask-chip { padding: 2px 8px; border-radius: 999px; background: var(--q-fill-3); color: var(--q-label-2); font: 500 13px/1.4 var(--q-font); }
 /* (The Orbit AI mark white on the kit's accent tile, as every app's: an accent mark on it was invisible, checklist 11-12.) */
 .wx-ask-spark svg { width: 18px; height: 18px; }
+
+/* ---------- Adaptive: the flat sky (Jay 12-17: "the weather app is ugly") ----------
+   The sky is one solid colour for the weather, never a sweep or a glow; the
+   temperature is heavy, not hairline; what sits on the sky is a flat tint. */
+html[data-app] .ot-hero {
+  padding: 18px 20px 20px;
+  background: var(--sky-flat, #2f7de1);
+}
+html[data-app] .ot-hero.is-wait { background: var(--nv-card, var(--q-grouped-2)); box-shadow: none; }
+html[data-app] .ot-hero.sky-clear.sky-day { --sky-flat: #2f7de1; }
+html[data-app] .ot-hero.sky-part.sky-day { --sky-flat: #4a73b4; }
+html[data-app] .ot-hero.sky-cloud.sky-day { --sky-flat: #5c6980; }
+html[data-app] .ot-hero.sky-rain { --sky-flat: #2b3d5a; }
+html[data-app] .ot-hero.sky-storm { --sky-flat: #35295e; }
+html[data-app] .ot-hero:is(.sky-clear, .sky-part).sky-night { --sky-flat: #18205a; }
+html[data-app] .ot-hero.sky-cloud.sky-night { --sky-flat: #20262f; }
+html[data-app] .ot-hero .wx-fx { display: none; }
+html[data-app] .ot-temp {
+  font-weight: 700;
+  font-size: 96px;
+  letter-spacing: -0.06em;
+}
+html[data-app] .ot-cond { font-weight: 700; font-size: 20px; }
+html[data-app] .wx-radar {
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+}
+html[data-app] .ot-dot { background: var(--sky-flat, #2b3d5a); }
+html[data-app] .ot-stop.is-now .ot-dot { box-shadow: none; }
+html[data-app] .ot-card { box-shadow: none; }
