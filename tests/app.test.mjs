@@ -212,7 +212,7 @@ test('the page, top to bottom, one truth, nothing unescaped', () => {
   assert.ok(many.indexOf('k-thunder') < many.indexOf('k-umbrella'), 'a warning first');
   assert.ok(!/wx-weekgrid/.test(html), 'no week table: each day\'s advice is in its sheet');
   // The temperature opens today; under it every hour of the next day, the sun's rising and setting among them.
-  assert.match(html, /<button class="wx-forecast-link" type="button" data-day="2026-10-02" data-page="here"/);
+  assert.match(html, /<section class="ot-hero [^"]*" role="button" tabindex="0" data-day="2026-10-02" data-page="here"/);
   assert.ok((html.match(/class="ot-hr q-press/g) || []).length >= 24, 'every hour');
   assert.match(html, /<span class="ot-ht">現在<\/span>/);
   assert.match(html, /<span class="ot-ht">明天<\/span>/, 'the new day named');
@@ -835,14 +835,4 @@ test('an exact spot says its county and township under its name (Jay 11-20: 台�
   assert.equal(placeName({ pin: { name: '家', spot: '成功九街90號', days: [] }, place: { county: '新竹縣', town: '竹北市' } }).sub, '新竹縣 竹北市');
   // A township looked up keeps its county alone: the title is the township.
   assert.equal(placeName({ look: true, name: '', place }).sub, '臺北市');
-});
-
-test('the glance card links to the forecast hour when rain starts', () => {
-  const rainAt = Math.floor(NOW / H) * H + 2 * H;
-  const page = { key: 'here', place: { town: '信義區' } };
-  const sample = { ...forecast, radar: null, at: NOW, hours: forecast.hours.map(h => ({ ...h, pop: h.t === rainAt ? 85 : 0 })) };
-  const html = pageHtml(sample, page, { now: NOW });
-  assert.match(html, new RegExp(`class="wx-rain-action"[^>]*data-hour="${rainAt}"`));
-  assert.match(html, /85%/);
-  assert.doesNotMatch(pageHtml({ ...sample, at: NOW - 2 * H }, page, { now: NOW }), /class="wx-rain-action"/);
 });

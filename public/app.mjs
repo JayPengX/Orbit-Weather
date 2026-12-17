@@ -1158,11 +1158,12 @@ document.addEventListener('click', ev => {
   if (day) return openDay(day.dataset.page, day.dataset.day, Number(day.dataset.hour));
 });
 
-// A place row also accepts Enter or Space. The forecast uses native buttons.
+// The sky's card and a place's row are role="button": Enter or space opens them too.
 document.addEventListener('keydown', ev => {
-  if ((ev.key !== 'Enter' && ev.key !== ' ') || !ev.target.matches?.('[data-go-key]')) return;
+  if ((ev.key !== 'Enter' && ev.key !== ' ') || !ev.target.matches?.('.ot-hero[data-day], [data-go-key]')) return;
   ev.preventDefault();
-  choose(ev.target.dataset.goKey);
+  if (ev.target.dataset.goKey) choose(ev.target.dataset.goKey);
+  else openDay(ev.target.dataset.page, ev.target.dataset.day, Number(ev.target.dataset.hour));
 });
 
 // While the app is on screen: every minute the 「更新於」 times move on, the

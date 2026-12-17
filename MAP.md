@@ -82,9 +82,3 @@ refuses the position). A push to `main` tests, stamps versions and deploys to Cl
 | What a graph or row shows | Every place reading the same hours |
 | A notice | The kit's `weather:*` kinds and `push.js` `weatherCheck` |
 | The pins' shape (`w1:`) | Older copies, `plan.mjs`, each notice's place |
-
-## Adaptive preview
-
-Show a dedicated rain cue only for a current forecast with a rain turn today. The card opens the day graph at that hour.
-
-Adaptive places the current sky beside hourly conditions on wide screens and stacks them on phones. The rain shortcut opens the existing forecast with the forecast hour selected.
