@@ -2218,7 +2218,11 @@ html[data-app] .ot-card { box-shadow: none; }
    hours is now plain numbers on flat blocks. Charts of a day's data (the
    day's sheet) stay charts. */
 
-/* 今日數據: two columns of flat tiles, the name small, the number big. */
+/* 今日數據 (Jay 12-17: the grey tiles were "ugly and a bit plain"): each reading a solid tile in
+   its own colour, every colour at one lightness so they sit together, white over it. UV and air
+   are coloured by their level (green low … purple extreme, read off their hidden track's colour),
+   the sun by day or night. The name small at the top, the glyph big in the corner, the number
+   heavy. A last tile alone on its row takes the whole row (no hole). */
 html[data-app] .ot-reads > .ot-card {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2227,31 +2231,49 @@ html[data-app] .ot-reads > .ot-card {
   background: none;
 }
 html[data-app] .ot-reads .ot-g {
-  grid-template-columns: 18px minmax(0, 1fr);
+  --tile: oklch(0.5 0.04 255);
+  grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: auto auto 1fr;
   align-items: start;
-  gap: 6px;
+  gap: 6px 8px;
   box-sizing: border-box;
   min-width: 0;
-  padding: 14px;
+  min-height: 128px;
+  padding: 14px 14px 16px;
   border: 0;
-  border-radius: 20px;
-  background: var(--nv-card, var(--q-grouped-2));
+  border-radius: 22px;
+  background: var(--tile);
+  color: #fff;
 }
-html[data-app] .ot-reads .ot-g:is(.k-rain, :only-child, :last-child:nth-child(odd)) { grid-column: 1 / -1; }
-html[data-app] .ot-reads .ot-g-ic { grid-row: 1; grid-column: 1; color: var(--q-label-2); }
-html[data-app] .ot-reads .ot-g-ic svg { width: 16px; height: 16px; }
-html[data-app] .ot-reads .ot-g-name { grid-row: 1; grid-column: 2; color: var(--q-label-2); font: 600 13px/18px var(--q-font); }
+html[data-app] .ot-reads .ot-g.k-rain { --tile: oklch(0.52 0.15 258); }
+html[data-app] .ot-reads .ot-g.k-humidity { --tile: oklch(0.54 0.11 220); }
+html[data-app] .ot-reads .ot-g.k-wind { --tile: oklch(0.54 0.1 178); }
+html[data-app] .ot-reads .ot-g.k-sun { --tile: oklch(0.6 0.16 58); }
+html[data-app] .ot-reads .ot-g.k-sun.is-night { --tile: oklch(0.45 0.13 282); }
+html[data-app] .ot-reads .ot-g.k-feels { --tile: oklch(0.56 0.16 32); }
+html[data-app] .ot-reads .ot-g.k-vis { --tile: oklch(0.5 0.04 255); }
+html[data-app] .ot-reads .ot-g:is(.k-uv, .k-air):has(.ot-gt[style*='q-green']) { --tile: oklch(0.54 0.14 150); }
+html[data-app] .ot-reads .ot-g:is(.k-uv, .k-air):has(.ot-gt[style*='q-yellow']) { --tile: oklch(0.58 0.13 88); }
+html[data-app] .ot-reads .ot-g:is(.k-uv, .k-air):has(.ot-gt[style*='q-orange']) { --tile: oklch(0.58 0.16 50); }
+html[data-app] .ot-reads .ot-g:is(.k-uv, .k-air):has(.ot-gt[style*='q-red']) { --tile: oklch(0.53 0.19 25); }
+html[data-app] .ot-reads .ot-g:is(.k-uv, .k-air):has(.ot-gt[style*='q-purple']) { --tile: oklch(0.5 0.18 300); }
+html[data-app] .ot-reads .ot-g:is(.k-rain, :only-child) { grid-column: 1 / -1; min-height: 0; }
+html[data-app] .ot-reads > .ot-card:has(> .k-rain) > .ot-g:last-child:nth-child(even),
+html[data-app] .ot-reads > .ot-card:not(:has(> .k-rain)) > .ot-g:last-child:nth-child(odd) { grid-column: 1 / -1; }
+html[data-app] .ot-reads .ot-g-ic { grid-row: 1 / span 2; grid-column: 2; align-self: start; color: rgba(255, 255, 255, 0.9); }
+html[data-app] .ot-reads .ot-g-ic svg { width: 30px; height: 30px; }
+html[data-app] .ot-reads .ot-g-name { grid-row: 1; grid-column: 1; color: rgba(255, 255, 255, 0.82); font: 700 13px/18px var(--q-font); }
 html[data-app] .ot-reads .ot-g-v {
   grid-row: 2;
   grid-column: 1 / -1;
   justify-content: flex-start;
-  font: 700 30px/34px var(--nv-display, var(--q-font));
-  letter-spacing: -0.03em;
+  color: #fff;
+  font: 800 40px/44px var(--nv-display, var(--q-font));
+  letter-spacing: -0.035em;
 }
-html[data-app] .ot-reads .ot-g.is-words .ot-g-v { font: 700 18px/24px var(--q-font); white-space: normal; }
-html[data-app] .ot-reads .ot-g-v small { font-weight: 600; letter-spacing: 0; }
-html[data-app] .ot-reads .ot-g-sub { grid-row: 3; grid-column: 1 / -1; font-size: 13px; line-height: 18px; white-space: normal; }
+html[data-app] .ot-reads .ot-g.is-words .ot-g-v { font: 800 22px/28px var(--q-font); letter-spacing: -0.01em; white-space: normal; }
+html[data-app] .ot-reads .ot-g-v small { color: rgba(255, 255, 255, 0.82); font: 700 15px/20px var(--q-font); letter-spacing: 0; }
+html[data-app] .ot-reads .ot-g-sub { grid-row: 3; grid-column: 1 / -1; align-self: end; color: rgba(255, 255, 255, 0.82); font: 600 13px/18px var(--q-font); white-space: normal; }
 html[data-app] .ot-reads :is(.ot-gt, .ot-gr) { display: none; }
 
 /* The sky card's next hours: flat blocks, no line through stops. */
