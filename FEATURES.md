@@ -20,7 +20,7 @@ To remove a feature on purpose, delete its line here in the same commit and say 
 - 天氣: today and the days ahead on one page (the hours, the readings, the advice, the ten days) — `public/lib/pages.mjs`: `nowHtml`, `readings`, `advice`, `days`
 - The sky in its card at the top: now, the high and low, the day's stops or turns on one track — `public/lib/pages.mjs`, `public/weather.css`: `ot-hero`, `skyClass`, `ot-day`
 - A swipe goes to the place beside, the title says which and opens 地點 — `public/app.mjs`, `public/lib/pages.mjs`: `daySwipe`, `data-act="places"`
-- 我的行程's ten days say where you'll be each day, a stretch of days a place (the hours' rail) — `public/lib/pages.mjs`: `ot-where is-days`
+- 我的行程's ten days say every place you'll be each day (a school day 學校·家, never 學校 alone: its numbers are both places'), a stretch of days a place (the hours' rail) — `public/lib/pages.mjs`: `ot-where is-days`
 - 我的行程's radar shower: each 5 minutes from the radar of where you'll be then, as on a city's page (Jay 2026-11-14) — `public/lib/plan.mjs`: `routeRadar`
 - 我的行程's radar, both places in one card: the axis marks when the bars go on to the next place, and rain at the route's other places is a line of its own, said while it's dry where you are (Jay 2026-11-24) — `public/lib/plan.mjs`, `public/lib/cards.mjs`: `moves`, `also`, `alsoSay`, `wx-radar-move`
 - A dry day's rain is one line saying when rain comes next (never an empty track); the sun's row is the day's peak still to come, after dark tomorrow's; a reading in words (06:50 起, 正在下, 三天內不太會下雨) is the size of its name, never the numerals' — `public/lib/pages.mjs`: `nextRain`, `is-words`, `uvDay`
