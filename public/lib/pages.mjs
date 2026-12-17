@@ -369,12 +369,12 @@ function readings(f, { now, key }) {
   const list = hoursFrom(f, now);
   const out = [];
   // The radar's shower coming or here: the reading says it as the sky card does (cards.mjs radarSay).
-  // A reading in words (06:50 起, 正在下, 三天內不太會下雨) is is-words: the name's size, not the numerals' (Jay 2026-12-14).
+  // A reading in words (06:50 起小雨, 正在下小雨: one phrase, as the notice says it, Jay 12-17; 三天內不太會下雨) is is-words: the name's size, not the numerals' (Jay 2026-12-14).
   const soon = rainSoon(f, now);
   if (list.length && soon?.radar && soon.kind !== 'stop') {
     const s = radarSay(soon, now, f.tz);
     const wetDay = list.slice(0, 24).some(h => (h.pop ?? 0) >= RAIN_MAYBE);
-    out.push(gauge({ kind: 'rain is-words', metric: 'rain', key, icon: 'umbrella', name: W('降雨', 'Rain'), sub: e(`${W('雷達', 'Radar')} · ${s.lasts}`), v: soon.kind === 'now' ? W('正在下', 'Now') : W(`${clock(soon.at, f.tz)} 起`, clock(soon.at, f.tz)), unit: W(s.word.zh, ` ${s.word.en.toLowerCase()}`), track: wetDay ? rainTrack(list) : '' }));
+    out.push(gauge({ kind: 'rain is-words', metric: 'rain', key, icon: 'umbrella', name: W('降雨', 'Rain'), sub: e(`${W('雷達', 'Radar')} · ${s.lasts}`), v: soon.kind === 'now' ? W(`正在下${s.word.zh}`, 'Now') : W(`${clock(soon.at, f.tz)} 起${s.word.zh}`, clock(soon.at, f.tz)), unit: W('', ` ${s.word.en.toLowerCase()}`), track: wetDay ? rainTrack(list) : '' }));
   } else if (list.length) {
     // Rain in the track's day: its hours lit. A dry day (most days) is one line
     // saying when rain comes next, never an empty track (Jay 2026-11-03).
