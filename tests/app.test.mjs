@@ -475,6 +475,10 @@ test('my route: each hour from where I am — school on weekdays 07–17, home o
   assert.ok(dayRail.length > 1 && dayRail.every(r => r.name), 'the ten days\' places: every stretch named, a weekend at home too');
   dayRail.slice(1).forEach((r, i) => assert.equal(r.from, dayRail[i].to, 'one stretch after another'));
   assert.match(html, /學校·家/, 'a day\'s places in the 10 days');
+  // Jay 12-17: a school day said 學校 alone, though its high, low and rain are both places' (home
+  // before and after): each day names every place it's at; a weekend at home, 家.
+  assert.equal(dayRail[0].name, '學校·家', 'a school day is school and home');
+  assert.ok(!dayRail.some(r => r.name === '學校'), 'never school alone');
   assert.equal(routeForecast(pins, () => null, at10), null, 'nothing until the place you\'re in has loaded');
 });
 
