@@ -437,13 +437,14 @@ const ORDER = ['thunder', 'umbrella', 'move', 'commute', 'wear', 'temp', 'sun', 
 // What needs doing first (a warning), then the usual order.
 const URGENT = { yes: 0, bad: 0, hot: 0, maybe: 1, good: 2, none: 3 };
 
-// One piece of advice, a row: its glyph on a colour tile, the name, what to
-// do, and a tag when the level asks for attention (or says go).
+// One piece of advice, a tile in its kind's colour as 今日數據's readings are (Jay 12-18: the
+// list under the tiles was "not coherent"): the name heavy, 留意 beside it when the level asks
+// for attention, the glyph in the corner, what to do under them.
 const KIND_COLOR = { umbrella: 'blue', commute: 'indigo', move: 'indigo', pe: 'green', wear: 'orange', temp: 'orange', sun: 'orange', run: 'green', laundry: 'teal', sleep: 'indigo', window: 'mint', mask: 'red', heat: 'red', wind: 'teal', thunder: 'purple', fog: 'cyan', diff: 'purple', weekend: 'pink', humid: 'cyan', carwash: 'blue' };
-const LEVEL_TAG = { yes: ['orange', W('留意', 'Heads up')], hot: ['orange', W('留意', 'Heads up')], bad: ['orange', W('留意', 'Heads up')] };
-const lifeTile = ({ kind, level, title, text }) => {
+const LEVEL_TAG = { yes: W('留意', 'Heads up'), hot: W('留意', 'Heads up'), bad: W('留意', 'Heads up') };
+const tipTile = ({ kind, level, title, text }) => {
   const tag = LEVEL_TAG[level];
-  return `<div class="q-ritem wx-life lv-${e(level)} k-${e(kind)}"><span class="q-tile wx-life-icon" style="--t:var(--q-${KIND_COLOR[kind] || 'indigo'})">${glyph(ADVICE_GLYPH[kind] || 'bulb', { size: 22 })}</span><span class="q-ritem-text"><span class="q-ritem-title">${e(title)}</span><small>${e(text)}</small></span>${tag ? `<span class="q-tag ${tag[0]}">${tag[1]}</span>` : ''}</div>`;
+  return `<div class="wx-tip t-${KIND_COLOR[kind] || 'indigo'} k-${e(kind)} lv-${e(level)}"><b class="wx-tip-name">${e(title)}${tag ? `<span class="wx-tip-flag">${tag}</span>` : ''}</b><span class="wx-tip-ic">${glyph(ADVICE_GLYPH[kind] || 'bulb', { size: 26 })}</span><small class="wx-tip-text">${e(text)}</small></div>`;
 };
 // The advice, most pressing first ({ list, tomorrow }): the proxy's words
 // (in English, what adviceEn can read), and whose day they are: today, or
@@ -459,12 +460,12 @@ function adviceList(f, now) {
   return { list, tomorrow: Boolean(first && now != null && first !== dateOf(now, f.tz)) };
 }
 const adviceTitle = tomorrow => (tomorrow ? W('明天的建議', "Tomorrow's advice") : W('今天的建議', "Today's advice"));
-const adviceRows = list => list.map(a => lifeTile({ kind: a.kind, level: a.level, title: LIFE[a.kind], text: a.text })).join('');
+const adviceTiles = list => `<div class="wx-tips">${list.map(a => tipTile({ kind: a.kind, level: a.level, title: LIFE[a.kind], text: a.text })).join('')}</div>`;
 
 // The sheet: every row.
 export function adviceSheet(f, { now } = {}) {
   const { list, tomorrow } = adviceList(f, now);
-  return `<div class="q-sheet-head"><h2>${adviceTitle(tomorrow)}</h2><button class="q-close" type="button" data-act="close" aria-label="${W('關閉', 'Close')}">×</button></div><div class="q-rowcard wx-lifegrid">${adviceRows(list)}</div>`;
+  return `<div class="q-sheet-head"><h2>${adviceTitle(tomorrow)}</h2><button class="q-close" type="button" data-act="close" aria-label="${W('關閉', 'Close')}">×</button></div>${adviceTiles(list)}`;
 }
 
 // ---- The days ------------------------------------------------------------------------------
@@ -583,7 +584,7 @@ export function daySheet(f, date, { now, lat, lon }) {
       <div class="wx-scrub" aria-live="polite" data-sum="1">${sum}</div>
       ${hours.filter(h => h.temp != null).length >= 4 ? `<div class="wx-dayg-plot" data-noswipe data-no-sheet-swipe>${dayCharts(hours, { tz: f.tz, now, date, day: d })}</div>` : `<p class="wx-foot">${W('沒有逐時預報', 'No hourly forecast')}</p>`}
     </div>
-    ${tips.length ? `<h3 class="q-sheet-h">${W('這天的建議', 'For this day')}</h3><div class="q-rowcard wx-lifegrid">${tips.map(t => lifeTile({ kind: t.k, level: t.lv, title: t.title, text: t.text })).join('')}</div>` : ''}
+    ${tips.length ? `<h3 class="q-sheet-h">${W('這天的建議', 'For this day')}</h3><div class="wx-tips">${tips.map(t => tipTile({ kind: t.k, level: t.lv, title: t.title, text: t.text })).join('')}</div>` : ''}
     <div class="wx-grid q-even">
       ${d?.day ? `<div class="wx-half">${conditionArt(d.day.condition?.code, d.day.condition?.text, true, { size: 40 })}<span>${W('白天', 'Day')}</span><b>${e(conditionText(d.day.condition?.code, d.day.condition?.text))}</b><small>${W('降雨', 'Rain')} ${pct(d.day.pop)}</small></div>` : ''}
       ${d?.night ? `<div class="wx-half">${conditionArt(d.night.condition?.code, d.night.condition?.text, false, { size: 40 })}<span>${W('晚上', 'Night')}</span><b>${e(conditionText(d.night.condition?.code, d.night.condition?.text))}</b><small>${W('降雨', 'Rain')} ${pct(d.night.pop)}</small></div>` : ''}
@@ -634,4 +635,4 @@ export function metricSheet(kind, f, opts) {
 }
 
 // (天氣's and 地點's pages read these too: lib/pages.mjs.)
-export { skyOf, fxHtml, adviceList, LIFE, KIND_COLOR, LEVEL_TAG, today as todayOf };
+export { skyOf, fxHtml, adviceList, adviceTiles, LIFE, today as todayOf };

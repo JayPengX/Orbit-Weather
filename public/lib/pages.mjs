@@ -17,7 +17,7 @@ import { escHtml as e } from '#kit/ui.mjs';
 import * as kitUI from '#kit/ui.mjs';
 import { clock, hourOf, dateOf, dayLabel, shortDate, weekday, deg, uvLevel, aqiLevel, windDir, beaufort, conditionText, staleText, RAIN_MAYBE } from './format.mjs';
 import { conditionArt, glyph, placeGlyph, sunArt, ADVICE_GLYPH } from './icons.mjs';
-import { placeName, skyOf, fxHtml, soonLine, radarSay, dayOffSec, hoursFrom, dayPop, rainSummary, uvDays, adviceList, LIFE, KIND_COLOR, LEVEL_TAG, todayOf } from './cards.mjs';
+import { placeName, skyOf, fxHtml, soonLine, radarSay, dayOffSec, hoursFrom, dayPop, rainSummary, uvDays, adviceList, adviceTiles, todayOf } from './cards.mjs';
 import { rainSoon, radarHours, rainWord, rainTurns } from './soon.mjs';
 import { OLD_MS } from './api.mjs';
 
@@ -423,13 +423,7 @@ const SHOWN = 4;
 function advice(f, { now, key }) {
   const { list, tomorrow } = adviceList(f, now);
   if (!list.length) return '';
-  const rows = list
-    .slice(0, SHOWN)
-    .map(a => {
-      const tag = LEVEL_TAG[a.level];
-      return `<div class="ot-tip k-${e(a.kind)} lv-${e(a.level)}"><span class="ot-tip-ic" style="--t:var(--q-${KIND_COLOR[a.kind] || 'indigo'})">${glyph(ADVICE_GLYPH[a.kind] || 'bulb', { size: 19 })}</span><span class="ot-tip-text"><b>${e(LIFE[a.kind])}</b><small>${e(a.text)}</small></span>${tag ? `<span class="ot-flag">${tag[1]}</span>` : ''}</div>`;
-    })
-    .join('');
+  const rows = adviceTiles(list.slice(0, SHOWN));
   const more = list.length > SHOWN ? `<button class="ot-more" type="button" data-act="advice" data-page="${e(key)}">${W('全部', 'All')}${glyph('chevR', { size: 14 })}</button>` : '';
   // (Framed by the Orbit AI mark, as every smart thing is (Jay 11-11).)
   const title = tomorrow ? W('明天的建議', "Tomorrow's advice") : W('今天的建議', "Today's advice");
