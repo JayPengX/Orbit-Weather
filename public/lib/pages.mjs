@@ -125,9 +125,9 @@ function hero(f, page, { now, visit = 0 }) {
   if (!f) return `<section class="ot-hero is-wait">${eyebrow}${page.error ? '' : '<div class="ot-now" aria-hidden="true"><i class="q-skel ot-sk-temp"></i></div><div class="ot-day-wait" aria-hidden="true"><i class="q-skel"></i></div>'}</section>`;
   // (A rain heads-up within two hours stays a line of its own; the track then says the rest.)
   const soon = old ? '' : soonLine(f, now, f.tz);
-  // A fresh rain cue on the card opens at that hour on the day's graph.
-  const wet = old ? null : rainTurns(f, now).turns.find(t => t.kind !== 'stop' && dateOf(t.t, f.tz) === date);
-  return `<section class="ot-hero ${sky}${old ? ' wx-old' : ''}"${open}${wet ? ` data-hour="${wet.t}"` : ''}>
+  // (The card opens the day as a whole: pinned at the hour rain was due, the
+  // graph stood fixed on an hour nobody chose, Jay 12-19 "why I am stuck".)
+  return `<section class="ot-hero ${sky}${old ? ' wx-old' : ''}"${open}>
     ${fxHtml(sky)}
     ${eyebrow}
     <div class="ot-now">

@@ -1056,7 +1056,8 @@ function openDay(key, date, hour) {
   show(date);
 }
 
-// On release, return to the hour selected on the overview, or the day summary.
+// The hour tapped on the overview shown first; on release, the day summary
+// (back to that hour each time, the graph stayed stuck there, Jay 12-19).
 function armScrub(d, f, date, hour) {
   const plot = d.querySelector('.wx-dayg-plot');
   const read = d.querySelector('.wx-scrub');
@@ -1088,7 +1089,6 @@ function armScrub(d, f, date, hour) {
   const start = hours.findIndex(h => h.t <= hour && hour < h.t + 3600000);
   if (start >= 0) put(start);
   const hide = () => {
-    if (start >= 0) return put(start);
     shown = -1;
     xh.hidden = true;
     dh.hidden = true;
