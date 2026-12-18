@@ -18,6 +18,7 @@ To remove a feature on purpose, delete its line here in the same commit and say 
 - 問天氣: a question in 搜尋地點 (明天竹北會下雨嗎) answered in one row from Orbit's forecast by code; a place not among the townships found by AI on a tap (Jay 2026-11-10) — `public/lib/ask.mjs`: `readAsk`, `answerOf`; `public/app.mjs`: `answerAsk`, `askAi`, `data-ask-ai`; Orbit-Core `weather-ask`
 - 版面 (what shows, in its order on 天氣) — `public/app.mjs`, `public/lib/pages.mjs`: `版面`, `shownCards`
 - 天氣: today and the days ahead on one page (the hours, the readings, the advice, the ten days) — `public/lib/pages.mjs`: `nowHtml`, `readings`, `advice`, `days`
+- The advice as solid tiles in their kind's colour, 留意 on the pressing ones, on the page (four, the rest behind 全部), in its sheet and a day's sheet — `public/lib/cards.mjs`: `tipTile`, `adviceTiles`, `wx-tip`
 - The sky in its card at the top: now, the high and low, the day's stops or turns on one track — `public/lib/pages.mjs`, `public/weather.css`: `ot-hero`, `skyClass`, `ot-day`
 - A swipe goes to the place beside, the title says which and opens 地點 — `public/app.mjs`, `public/lib/pages.mjs`: `daySwipe`, `data-act="places"`
 - 我的行程's ten days say every place you'll be each day (a school day 學校·家, never 學校 alone: its numbers are both places'), a stretch of days a place (the hours' rail) — `public/lib/pages.mjs`: `ot-where is-days`

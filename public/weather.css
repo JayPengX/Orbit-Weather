@@ -1866,47 +1866,84 @@ button.ot-g {
   box-shadow: var(--ot-glow);
 }
 
-/* ---------- What to do ---------- */
-.ot-tip {
+/* ---------- What to do ----------
+   Each piece of advice a solid tile in its kind's colour, at 今日數據's lightness so the two cards
+   read as one (Jay 12-18: the list under the tiles was "not coherent"): the name heavy and white,
+   留意 a white mark beside it, the glyph in the corner, what to do under them. Two to a row; a
+   last tile alone takes the row. */
+.ot-advice > .ot-card {
+  padding: 0;
+  background: none;
+}
+.wx-tips {
   display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 0;
-  border-top: 0.5px solid var(--q-sep);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
-.ot-tip:first-child {
-  padding-top: 0;
-  border-top: 0;
-}
-.ot-tip:last-child {
-  padding-bottom: 0;
-}
-.ot-tip-ic {
+.wx-tip {
+  --tile: oklch(0.48 0.14 275);
   display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--t) 18%, transparent);
-  color: var(--t);
-}
-.ot-tip-text {
-  display: grid;
-  gap: 2px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: 8px 8px;
+  box-sizing: border-box;
   min-width: 0;
+  min-height: 112px;
+  padding: 14px 14px 16px;
+  border-radius: 22px;
+  background: var(--tile);
+  color: #fff;
 }
-.ot-tip-text b {
-  font: 500 16px/21px var(--q-font);
+.wx-tip:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  min-height: 0;
 }
-.ot-tip-text small {
-  color: var(--q-label-2);
-  font: 400 14px/19px var(--q-font);
+.wx-tip.t-blue { --tile: oklch(0.52 0.15 258); }
+.wx-tip.t-indigo { --tile: oklch(0.48 0.14 275); }
+.wx-tip.t-purple { --tile: oklch(0.5 0.18 300); }
+.wx-tip.t-pink { --tile: oklch(0.55 0.17 350); }
+.wx-tip.t-red { --tile: oklch(0.53 0.19 25); }
+.wx-tip.t-orange { --tile: oklch(0.58 0.16 50); }
+.wx-tip.t-green { --tile: oklch(0.54 0.14 150); }
+.wx-tip.t-mint { --tile: oklch(0.54 0.1 165); }
+.wx-tip.t-teal { --tile: oklch(0.54 0.1 190); }
+.wx-tip.t-cyan { --tile: oklch(0.54 0.11 220); }
+.wx-tip-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+  font: 800 22px/28px var(--q-font);
+  letter-spacing: -0.01em;
 }
-.ot-flag {
-  color: var(--q-orange);
-  font: 600 14px/19px var(--q-font);
+.wx-tip-flag {
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--tile);
+  font: 800 13px/18px var(--q-font);
+  letter-spacing: 0;
   white-space: nowrap;
+}
+.wx-tip-ic {
+  grid-row: 1;
+  grid-column: 2;
+  line-height: 0;
+  color: rgba(255, 255, 255, 0.9);
+}
+.wx-tip-text {
+  grid-column: 1 / -1;
+  align-self: end;
+  color: rgba(255, 255, 255, 0.88);
+  font: 600 14px/19px var(--q-font);
+  overflow-wrap: anywhere;
+}
+/* (A sheet's tiles: the same, under the sheet's heading.) */
+.q-sheet-h + .wx-tips,
+.q-sheet-head + .wx-tips {
+  margin-top: 4px;
 }
 
 /* ---------- The typhoon's day off ---------- */
@@ -2360,7 +2397,13 @@ html[data-app] .ot-hr.is-sun::after { display: none; }
 html[data-app] .ot-hrs-in { height: 112px !important; }
 html[data-app] .ot-hrs-in:has(.ot-where) { height: 148px !important; }
 html[data-app] .ot-hv { top: 80px !important; }
-html[data-app] .ot-hr.is-now { border-radius: 14px; background: var(--q-fill-4); }
+/* Now (and today, in 10 天) a solid tile in 降雨's blue, white on it, as 今日數據's tiles are
+   (Jay 12-18: the grey block under the tiles was "not coherent"). */
+html[data-app] :is(.ot-hr.is-now, .ot-sk.is-today) { --ot-rain: #fff; border-radius: 16px; background: oklch(0.52 0.15 258); color: #fff; }
+html[data-app] :is(.ot-hr.is-now, .ot-sk.is-today) :is(.ot-ht, .ot-sk-d, .ot-sk-d small, .ot-sk-bar > b.ot-sk-lo) { color: #fff; }
+html[data-app] .ot-sk.is-today .ot-sk-bar > b.ot-sk-lo { color: rgba(255, 255, 255, 0.8); }
+html[data-app] .ot-hv { font: 700 17px/22px var(--q-font); }
+html[data-app] .ot-hp { font-weight: 700; }
 /* 我的行程 under the hours (and the days): a flat block a place, its name in it. */
 html[data-app] .ot-where:not(.is-days) { top: 116px; }
 html[data-app] .ot-where { height: 26px; }
@@ -2376,19 +2419,21 @@ html[data-app] .ot-where i {
 html[data-app] .ot-where.is-alt i { background: color-mix(in srgb, var(--q-accent) 10%, transparent); }
 html[data-app] .ot-where small { position: sticky; margin: 5px 0 0 10px; font-weight: 600; }
 
-/* 10 天: each day's high over its low, plain numbers, no lines or dots. */
-html[data-app] :is(.ot-sk-lines, .ot-sk-dot, .ot-sk-key i) { display: none; }
-html[data-app] .ot-sk { grid-template-rows: 40px 34px 20px auto auto; }
+/* 10 天: each day's high over its low, plain heavy numbers, no lines or dots; today a solid tile. */
+html[data-app] :is(.ot-sk-lines, .ot-sk-dot, .ot-sk-key) { display: none; }
+html[data-app] .ot-sks-in { grid-template-columns: repeat(var(--n), minmax(56px, 1fr)); min-width: calc(var(--n) * 56px); gap: 0 2px; }
+html[data-app] .ot-sk { grid-template-rows: 42px 34px 20px auto auto; padding: 8px 0 6px; border-radius: 16px; }
+html[data-app] .ot-sk-d { font: 700 15px/20px var(--q-font); }
+html[data-app] .ot-sk-p { font-weight: 700; }
 html[data-app] .ot-sk-bar {
   display: grid;
   justify-items: center;
   gap: 2px;
   height: auto !important;
-  padding: 4px 0;
+  padding: 4px 0 0;
 }
-html[data-app] .ot-sk-bar > b { position: static; font-size: 17px; line-height: 22px; }
-html[data-app] .ot-sk-bar > b.ot-sk-hi { font-weight: 700; }
-html[data-app] .ot-sk.is-today { background: var(--q-fill-4); }
+html[data-app] .ot-sk-bar > b { position: static; font: 600 16px/21px var(--q-font); }
+html[data-app] .ot-sk-bar > b.ot-sk-hi { font: 800 20px/24px var(--q-font); letter-spacing: -0.01em; }
 
 /* 地點 (Jay 12-17: the rows were dated, the rain a dashed track): each place its own card, the
    name and the temperature heavy, the next twelve hours of rain as bars that rise with the chance. */
