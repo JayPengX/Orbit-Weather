@@ -25,9 +25,8 @@ body {
   padding-inline: 0;
   scroll-padding-inline: 0;
 }
-/* A page: 16 px in. */
+/* A page: the page's margin in. */
 .wx-panel {
-  --q-margin: 16px;
   padding: 0 var(--q-margin) calc(var(--q-nav, 0px) + 32px);
 }
 :is(.wx-panel, .wx-col) > .q-section,
