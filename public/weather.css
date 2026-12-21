@@ -1160,7 +1160,7 @@ svg.ch {
 .ot-temp {
   position: relative;
   justify-self: start;
-  font: 200 90px/0.95 var(--nv-display, var(--q-font));
+  font: 600 90px/0.95 var(--nv-display, var(--q-font));
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.045em;
   white-space: nowrap;
