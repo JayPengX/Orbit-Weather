@@ -12,25 +12,16 @@ body {
   color: var(--q-label);
 }
 /* Every screen: on a wide one (a phone on its side, a tablet, a computer)
-   地點 in two columns, each a phone's, their tops in line; 天氣's cards in
-   the kit's flow columns (pages.mjs). */
+   地點 a board (below); 天氣's cards in the kit's flow columns (pages.mjs). */
 :root.q-wide {
   --q-page-max: var(--q-wide-max, 1180px);
-}
-:root.q-wide .wx-col > :first-child {
-  margin-top: 0;
-}
-:root.q-wide .wx-col .q-rail {
-  margin-inline: 0;
-  padding-inline: 0;
-  scroll-padding-inline: 0;
 }
 /* A page: the page's margin in. */
 .wx-panel {
   padding: 0 var(--q-margin) calc(var(--q-nav, 0px) + 32px);
 }
-:is(.wx-panel, .wx-col) > .q-section,
-:is(.wx-panel, .wx-col) > .q-rowcard + .q-section {
+.wx-panel > .q-section,
+.wx-panel > .q-rowcard + .q-section {
   margin-top: 28px;
 }
 .wx-panel .q-section-head {
@@ -312,22 +303,7 @@ body {
   grid-template-areas: 'tile title tag' 'tile text text';
 }
 
-/* ==== 地點: the places, the settings ==== */
-.wx-head-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-.wx-head-btn {
-  flex: none;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--q-text-2);
-  font: 500 15px/1 var(--q-font);
-  cursor: pointer;
-}
+/* ==== 地點's settings ==== */
 .wx-brief {
   cursor: default;
 }
@@ -932,13 +908,7 @@ svg.ch {
   color: var(--q-label-2);
   box-shadow: none;
 }
-.wx-quiet-tile.q-tile {
-  background: none;
-  color: var(--q-label-2);
-  box-shadow: none;
-}
-.wx-life > .q-tile.wx-life-icon svg,
-.wx-quiet-tile.q-tile svg {
+.wx-life > .q-tile.wx-life-icon svg {
   color: var(--q-label-2);
 }
 
@@ -1073,17 +1043,23 @@ svg.ch {
   border-radius: 10px;
 }
 
-/* ---------- Now: the sky in its card ---------- */
+/* ---------- Now: the sky in its card ----------
+   The kit's hero (.q-hero-card) in the sky's colour (cards.mjs skyColor, Jay
+   12-22 "rich hero + glow"; the glow at the top is the same colour), the sky's
+   moving layer over it (rain, cloud, stars, the sun: Jay 12-17 "I used to love
+   that animation"), laid out as Weather's own: a block, not the kit's grid.
+   地點's hero is the same card (.wx-phero). */
 .ot-hero {
-  --sky-glow: rgba(255, 255, 255, 0.24);
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: 16px 18px 18px;
+  padding: 18px 20px 20px;
   border-radius: var(--q-r-card, 20px);
-  color: #fff;
-  background: radial-gradient(110% 90% at 100% 0%, var(--sky-glow), transparent 62%), var(--sky);
   -webkit-tap-highlight-color: transparent;
+}
+.ot-hero.q-hero-card {
+  display: block;
+  padding: 18px 20px 20px;
 }
 .ot-hero[data-day] {
   cursor: pointer;
@@ -1092,7 +1068,6 @@ svg.ch {
 .ot-hero.is-wait {
   color: var(--q-label);
   background: var(--nv-card, var(--q-grouped-2));
-  box-shadow: inset 0 0 0 0.5px var(--nv-edge, rgba(0, 0, 0, 0.06)), var(--nv-lift, none);
 }
 .ot-hero.is-wait .ot-eyebrow {
   color: var(--q-label-2);
@@ -1104,32 +1079,6 @@ svg.ch {
 .ot-hero:focus-visible {
   outline: 2px solid var(--q-accent);
   outline-offset: 2px;
-}
-.ot-hero.sky-clear.sky-day {
-  --sky: linear-gradient(165deg, #174fb8 0%, #2c78e0 55%, #5aa2ee 100%);
-  --sky-glow: rgba(255, 226, 140, 0.5);
-}
-.ot-hero.sky-part.sky-day {
-  --sky: linear-gradient(165deg, #264e94 0%, #4676ba 55%, #7898c6 100%);
-}
-.ot-hero.sky-cloud.sky-day {
-  --sky: linear-gradient(165deg, #414d64 0%, #5e6b84 58%, #8090a8 100%);
-}
-.ot-hero.sky-rain {
-  --sky: linear-gradient(165deg, #172235 0%, #263a57 60%, #375377 100%);
-  --sky-glow: rgba(150, 180, 255, 0.22);
-}
-.ot-hero.sky-storm {
-  --sky: linear-gradient(165deg, #161126 0%, #2b224b 60%, #45367a 100%);
-  --sky-glow: rgba(150, 180, 255, 0.22);
-}
-.ot-hero:is(.sky-clear, .sky-part).sky-night {
-  --sky: linear-gradient(165deg, #060a22 0%, #131d52 62%, #2b2f78 100%);
-  --sky-glow: rgba(120, 130, 255, 0.28);
-}
-.ot-hero.sky-cloud.sky-night {
-  --sky: linear-gradient(165deg, #0f1218 0%, #1d232d 62%, #2d3441 100%);
-  --sky-glow: rgba(120, 130, 255, 0.2);
 }
 .ot-eyebrow {
   display: flex;
@@ -2008,83 +1957,229 @@ button.ot-g {
   }
 }
 
-/* ---------- 地點: each place, its next twelve hours of rain ---------- */
-.wx-place-row {
+/* ---------- 地點 (Jay 12-22 "rich hero + glow") ----------
+   The place on 天氣 as the hero (the same sky card), the others as small cards
+   in their sky's colour (two across on a phone, four when wide, rows kept
+   whole by the kit's .q-rows-even), 加入地點 the grid's last tile, the
+   settings a short list at the end. Wide: a board, the search, the hero and the
+   settings on one side, the cards on the other, read in the phone's order. */
+.wx-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 16px;
+}
+.wx-board > .q-section {
+  margin: 8px 0 0;
+}
+:root.q-wide .wx-board {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto auto auto 1fr;
+  grid-template-areas: 'find cards' 'hero cards' 'set cards' '. cards';
+  align-items: start;
+  column-gap: 24px;
+}
+:root.q-wide .wx-b-find { grid-area: find; }
+:root.q-wide .wx-b-hero { grid-area: hero; }
+:root.q-wide .wx-b-set { grid-area: set; }
+:root.q-wide .wx-b-cards { grid-area: cards; margin-top: 0; }
+.wx-phero,
+.wx-pcard {
   cursor: pointer;
 }
-.wx-place-row:active {
-  background: var(--q-fill-4);
-  transition-duration: 0s;
+.wx-phero .ot-eyebrow {
+  white-space: normal;
 }
-.wx-place-row .q-ritem-title {
+.wx-phero .ot-eyebrow > span {
+  overflow: visible;
+}
+.wx-phero .ot-eyebrow svg,
+.wx-pc-name svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.wx-ph-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 2px;
+}
+.wx-ph-name {
+  min-width: 0;
+  font: 700 28px/34px var(--q-font);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+/* (The sky and the day's range, each kept whole: on a 320 phone the range goes under.) */
+.wx-ph-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 0;
+  color: var(--q-hc-quiet, rgba(255, 255, 255, 0.88));
+  font: 500 15px/20px var(--q-font);
+  font-variant-numeric: tabular-nums;
+}
+.wx-ph-sub > span {
+  white-space: nowrap;
+}
+.wx-ph-now {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+.wx-ph-now b {
+  font: 700 56px/60px var(--q-font);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.05em;
+}
+.wx-phero.is-wait .wx-ph-name {
+  display: block;
+  margin-top: 4px;
+}
+.wx-ph-sk {
+  display: block;
+  width: 96px;
+  height: 56px;
+  margin-top: 12px;
+  border-radius: 14px;
+}
+/* Another place: the kit hero's sweep in its sky's colour (heroStyle's
+   --q-hc-*), its words white; before its forecast, the page's card. */
+.wx-pcard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: 116px;
+  padding: 14px;
+  border-radius: var(--q-r-card);
+  background: linear-gradient(155deg, var(--q-hc-b) 0%, var(--q-hc-b) 30%, var(--q-hc-a, var(--q-hc-b)) 100%);
+  color: var(--q-hc-on, #fff);
+  -webkit-tap-highlight-color: transparent;
+}
+.wx-pcard:active {
+  transform: scale(0.98);
+}
+.wx-pcard.is-wait {
+  background: var(--o2-card, var(--q-surface));
+  color: var(--q-label);
+}
+.wx-pc-name {
   display: flex;
   align-items: center;
   gap: 6px;
+  max-width: 100%;
+  font: 600 16px/21px var(--q-font);
 }
-.wx-on {
-  flex: none;
-  color: var(--q-accent);
-  stroke-width: 2.6;
+.wx-pc-name b {
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
-.wx-place-row.is-still {
-  cursor: default;
-  opacity: 0.45;
+.wx-pc-sub {
+  margin-top: 2px;
+  color: var(--q-hc-quiet, rgba(255, 255, 255, 0.88));
+  font: 500 13px/18px var(--q-font);
 }
-.ot-place-now {
-  display: grid;
-  grid-template-columns: auto auto;
+.wx-pc-now {
+  display: flex;
   align-items: center;
-  justify-items: end;
-  column-gap: 4px;
-  flex: none;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 10px;
 }
-.ot-place-now b {
-  min-width: 34px;
-  font: 400 22px/1 var(--nv-display, var(--q-font));
+.wx-pc-now b {
+  font: 700 36px/40px var(--q-font);
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  letter-spacing: -0.04em;
 }
-.ot-place-now small {
-  grid-column: 1 / -1;
-  margin-top: 3px;
-  color: var(--q-label-2);
-  font: 500 14px/19px var(--q-font);
+.wx-pc-range {
+  color: var(--q-hc-quiet, rgba(255, 255, 255, 0.88));
+  font: 600 14px/19px var(--q-font);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
+.wx-pc-sk {
+  display: block;
+  width: 64px;
+  height: 36px;
+  margin-top: auto;
+  border-radius: 10px;
+}
+/* 加入地點: a tile; alone on its row it lies on its side (the kit's lone tile). */
+.wx-pcards > .wx-add.q-span {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  column-gap: 14px;
+  min-height: 0;
+}
+.wx-pcards > .wx-add.q-span > .q-tile {
+  grid-row: span 2;
+  align-self: center;
+  margin: 0;
+}
+.wx-pcards > .wx-add.q-span > strong {
+  align-self: end;
+  margin-top: 0;
+}
+.wx-pcards > .wx-add.q-span > strong:last-child {
+  grid-row: span 2;
+  align-self: center;
+}
+.wx-pcards > .wx-add.q-span > small {
+  align-self: start;
+}
+.wx-add > small {
+  white-space: normal;
+  text-wrap: pretty;
+}
+/* A place's next twelve hours of rain on its card: bars that rise with the
+   chance, solid on the sky (the words' colour mixed into it), never a track. */
 .ot-pr {
-  --ot-rain: #4aa8ff;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 6px;
-  margin-top: 8px;
-  max-width: 220px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 8px;
+  width: 100%;
+  margin-top: 12px;
 }
 .ot-pr .ot-gr {
-  /* (On 現在's line: the reading tiles' rule put it on a third row of its own.) */
-  grid-column: 2;
+  grid-column: 1 / -1;
   grid-row: 1;
-  margin-top: 0;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  height: 5px;
+  align-items: end;
+  gap: 3px;
+  height: 26px;
+  margin-top: 0;
+}
+.ot-pr .ot-gr i {
+  height: calc(4px + var(--k) * 22px);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--q-hc-on, #fff) calc(24% + var(--k) * 76%), var(--q-hc-b, #2f4a6e));
 }
 .ot-pr .ot-gr b {
   display: none;
 }
 .ot-pr small {
-  grid-row: 1;
-  color: var(--q-label-2);
-  font: 500 12px/16px var(--q-font);
+  grid-row: 2;
+  color: var(--q-hc-quiet, rgba(255, 255, 255, 0.88));
+  font: 600 12px/16px var(--q-font);
   white-space: nowrap;
 }
 .ot-pr small:last-of-type {
-  grid-column: 3;
+  grid-column: 2;
+}
+/* 編輯: the places as rows, a pin opening its editor, the others still. */
+.wx-place-row.is-still {
+  cursor: default;
+  opacity: 0.45;
 }
 @media (max-width: 359px) {
-  .ot-place-now .wx-art-i {
-    display: none;
-  }
   /* (「明天 07:00」 whole in a quarter of a 320 card.) */
   .ot-hero {
     padding-inline: 16px;
@@ -2104,12 +2199,6 @@ button.ot-g {
   .ot-hilo,
   .ot-feel {
     font-size: 13.5px;
-  }
-  .ot-place-now b {
-    font-size: 20px;
-  }
-  .ot-place-now small {
-    font-size: 12px;
   }
   /* (A day sheet's 白天 / 晚上 side by side: 晴朗偶有雲 on one line.) */
   .wx-half {
@@ -2210,22 +2299,8 @@ button.ot-g {
 /* (The Orbit AI mark white on the kit's accent tile, as every app's: an accent mark on it was invisible, checklist 11-12.) */
 .wx-ask-spark svg { width: 18px; height: 18px; }
 
-/* ---------- Adaptive: the flat sky (Jay 12-17: "the weather app is ugly") ----------
-   The sky is one solid colour for the weather, never a sweep or a glow; the
-   temperature is heavy, not hairline; what sits on the sky is a flat tint. */
-html[data-app] .ot-hero {
-  padding: 18px 20px 20px;
-  background: var(--sky-flat, #2f7de1);
-}
-html[data-app] .ot-hero.is-wait { background: var(--nv-card, var(--q-grouped-2)); box-shadow: none; }
-html[data-app] .ot-hero.sky-clear.sky-day { --sky-flat: #2f7de1; }
-html[data-app] .ot-hero.sky-part.sky-day { --sky-flat: #4a73b4; }
-html[data-app] .ot-hero.sky-cloud.sky-day { --sky-flat: #5c6980; }
-html[data-app] .ot-hero.sky-rain { --sky-flat: #2b3d5a; }
-html[data-app] .ot-hero.sky-storm { --sky-flat: #35295e; }
-html[data-app] .ot-hero:is(.sky-clear, .sky-part).sky-night { --sky-flat: #18205a; }
-html[data-app] .ot-hero.sky-cloud.sky-night { --sky-flat: #20262f; }
-/* (The sky's moving layer stays over the flat colour: rain falling, clouds drifting, stars, the sun's glow. Jay 12-17: "I used to love that animation".) */
+/* ---------- The sky's words (Jay 12-17: "the weather app is ugly"): the
+   temperature heavy, not hairline; what sits on the sky a flat tint. ---------- */
 html[data-app] .ot-temp {
   font-weight: 700;
   font-size: 96px;
@@ -2237,8 +2312,6 @@ html[data-app] .wx-radar {
   background: rgba(255, 255, 255, 0.12);
   box-shadow: none;
 }
-html[data-app] .ot-dot { background: var(--sky-flat, #2b3d5a); }
-html[data-app] .ot-stop.is-now .ot-dot { box-shadow: none; }
 html[data-app] .ot-card { box-shadow: none; }
 
 /* ---------- Adaptive: no lines and dots (Jay 12-17: "abandon the line design or
@@ -2433,44 +2506,3 @@ html[data-app] .ot-sk-bar {
 }
 html[data-app] .ot-sk-bar > b { position: static; font: 600 16px/21px var(--q-font); }
 html[data-app] .ot-sk-bar > b.ot-sk-hi { font: 800 20px/24px var(--q-font); letter-spacing: -0.01em; }
-
-/* 地點 (Jay 12-17: the rows were dated, the rain a dashed track): each place its own card, the
-   name and the temperature heavy, the next twelve hours of rain as bars that rise with the chance. */
-html[data-app] .wx-places { gap: 10px; overflow: visible; border-radius: 0; background: none; box-shadow: none; }
-html[data-app] .wx-places > .q-ritem {
-  align-items: flex-start;
-  gap: 14px;
-  min-height: 0;
-  padding: 16px 16px 16px 14px;
-  border-radius: 22px;
-  background: var(--q-surface);
-}
-html[data-app] .wx-places > .q-ritem::before { display: none; }
-html[data-app] .wx-places > .wx-add { align-items: center; padding-block: 12px; }
-html[data-app] .wx-place-row:active { background: var(--q-fill-4); }
-html[data-app] .wx-place-row .q-ritem-title { font: 700 19px/24px var(--q-font); }
-html[data-app] .wx-place-row .q-ritem-text > small { margin-top: 2px; font: 500 14px/19px var(--q-font); }
-html[data-app] .ot-place-now { align-self: flex-start; }
-html[data-app] .ot-place-now b { font: 800 34px/38px var(--nv-display, var(--q-font)); letter-spacing: -0.03em; }
-html[data-app] .ot-place-now small { margin-top: 2px; font: 600 14px/19px var(--q-font); }
-html[data-app] .ot-pr {
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 4px 8px;
-  margin-top: 6px;
-  max-width: none;
-}
-html[data-app] .ot-pr .ot-gr {
-  grid-column: 1 / -1;
-  align-items: end;
-  gap: 3px;
-  height: 30px;
-}
-html[data-app] .ot-pr .ot-gr i {
-  height: calc(5px + var(--k) * 25px);
-  border-radius: 3px;
-  background: color-mix(in oklab, #2f86f0 calc(55% + var(--k) * 45%), var(--q-fill-3));
-}
-html[data-app] .ot-pr .ot-gr i[style='--k:0'] { background: var(--q-fill-3); }
-html[data-app] .ot-pr small { grid-row: 2; font: 600 13px/18px var(--q-font); }
-html[data-app] .ot-pr small:first-of-type { grid-column: 1; }
-html[data-app] .ot-pr small:last-of-type { grid-column: 2; }

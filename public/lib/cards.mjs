@@ -41,6 +41,15 @@ function skyOf(n) {
   const kind = /THUNDER/.test(c) || /雷/.test(t) ? 'storm' : /RAIN|SHOWER|DRIZZLE/.test(c) || /雨/.test(t) ? 'rain' : /PARTLY|MOSTLY_CLEAR|MOSTLY_SUNNY/.test(c) || /多雲/.test(t) ? 'part' : /CLOUDY|OVERCAST|FOG|HAZE/.test(c) || /陰|霧/.test(t) ? 'cloud' : 'clear';
   return `sky-${kind} ${n?.day === false ? 'sky-night' : 'sky-day'}`;
 }
+// The sky's colour (Jay 12-22 "rich hero + glow"): 天氣's card, each of
+// 地點's cards and the glow at the top, by the weather now, day or night.
+// Deep enough for white words (the kit's heroColors deepens one that isn't).
+const DAY_COLOR = { clear: '#2c78e0', part: '#4670b0', cloud: '#5b6880', rain: '#2f4a6e', storm: '#41317a' };
+const NIGHT_COLOR = { clear: '#1f2a6e', part: '#1f2a6e', cloud: '#2a313d' };
+export function skyColor(n) {
+  const [, kind, time] = /sky-(\w+) sky-(\w+)/.exec(skyOf(n));
+  return (time === 'night' && NIGHT_COLOR[kind]) || DAY_COLOR[kind];
+}
 
 // ---- The sky, and what's said at the top (lib/pages.mjs draws the page) ---------------------
 

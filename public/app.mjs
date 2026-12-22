@@ -24,7 +24,7 @@ const pinPlace = pin => (pin?.county ? { county: pin.county, town: pin.town || n
 // (A stop from later in the day leaves the morning's going there as it is.)
 const offAllDay = o => Boolean(o && (!o.from || o.from <= '08:00'));
 useHolidays((date, pin) => Boolean(twHoliday(date)) || Boolean(pin && offAllDay(dayOffOn(date, pinPlace(pin), pinNeed(pin)))));
-import { placeName, daySheet, sheetHours, keepPast, infoCard, adviceSheet, colsFor, rangeOf, metricSheet } from './lib/cards.mjs';
+import { placeName, skyColor, daySheet, sheetHours, keepPast, infoCard, adviceSheet, colsFor, rangeOf, metricSheet } from './lib/cards.mjs';
 import { readout, scrubHtml, colAt, colSpot, chartWidth, PLOT_BOTTOM } from './lib/graph.mjs';
 import { dateOf, staleText, hereNote } from './lib/format.mjs';
 import { readAsk, answerOf } from './lib/ask.mjs';
@@ -205,6 +205,9 @@ function render() {
   if (!page) return;
   const now = Date.now();
   notePlan(now);
+  // The glow at the top in the sky's colour: the place in view (天氣's hero, and 地點's).
+  const sky = forecastOf(page)?.now;
+  kitUI.setGlow?.(sky ? skyColor(sky) : null);
   const panel = $(`panel-${state.tab}`);
   // (更新中 on the sky while the place's forecast is asked.)
   panel.classList.toggle('is-loading', Boolean(page.loading));

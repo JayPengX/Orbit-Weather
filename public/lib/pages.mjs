@@ -17,7 +17,7 @@ import { escHtml as e } from '#kit/ui.mjs';
 import * as kitUI from '#kit/ui.mjs';
 import { clock, hourOf, dateOf, dayLabel, shortDate, weekday, deg, uvLevel, aqiLevel, windDir, beaufort, conditionText, staleText, RAIN_MAYBE } from './format.mjs';
 import { conditionArt, glyph, placeGlyph, sunArt, ADVICE_GLYPH } from './icons.mjs';
-import { placeName, skyOf, fxHtml, soonLine, radarSay, dayOffSec, hoursFrom, dayPop, rainSummary, uvDays, adviceList, adviceTiles, todayOf } from './cards.mjs';
+import { placeName, skyOf, skyColor, fxHtml, soonLine, radarSay, dayOffSec, hoursFrom, dayPop, rainSummary, uvDays, adviceList, adviceTiles, todayOf } from './cards.mjs';
 import { rainSoon, radarHours, rainWord, rainTurns } from './soon.mjs';
 import { OLD_MS } from './api.mjs';
 
@@ -31,11 +31,18 @@ const part = (cls, title, body, end = '') => `<section class="ot-part ${cls}"><d
 // The sky's classes for a forecast (a cloudy day while there's none yet).
 export const skyClass = f => (f?.now ? skyOf(f.now) : 'sky-cloud sky-day');
 
-// ---- The head: the place's name, which opens 地點 -----------------------------------------------
+// ---- The head: the place's name, which opens 地點; under it the day and its rain ----------------
 
-function head(page) {
+// (The line of facts under the title, DESIGN §1: today, and today's chance of
+// rain still to come, the number the lock screen's brief leads with.)
+function headLine(f, now) {
+  const date = dateOf(now, f.tz);
+  const pop = dayPop(f, todayOf(f, now), now);
+  return `${weekday(date)} ${shortDate(date)}${pop == null ? '' : W(` · 降雨 ${Math.round(pop)}%`, ` · Rain ${Math.round(pop)}%`)}`;
+}
+function head(page, f, now) {
   const { title } = placeName(page);
-  return `<header class="q-page-head wx-head"><h1><button class="wx-title" type="button" data-act="places" aria-label="${e(title)} · ${W('換地點', 'Change place')}"><span>${e(title)}</span>${glyph('chevD', { size: 20 })}</button></h1></header>`;
+  return `<header class="q-page-head wx-head"><h1><button class="wx-title" type="button" data-act="places" aria-label="${e(title)} · ${W('換地點', 'Change place')}"><span>${e(title)}</span>${glyph('chevD', { size: 20 })}</button></h1>${f ? `<p class="q-page-line">${e(headLine(f, now))}</p>` : ''}</header>`;
 }
 
 // ---- The day's track: where you'll be, or the day's turns --------------------------------------
@@ -127,7 +134,9 @@ function hero(f, page, { now, visit = 0 }) {
   const soon = old ? '' : soonLine(f, now, f.tz);
   // (The card opens the day as a whole: pinned at the hour rain was due, the
   // graph stood fixed on an hour nobody chose, Jay 12-19 "why I am stuck".)
-  return `<section class="ot-hero ${sky}${old ? ' wx-old' : ''}"${open}>
+  // (The kit's hero in the sky's colour, its words as the colour needs: heroStyle.)
+  const color = skyColor(n);
+  return `<section class="ot-hero q-hero-card ${sky}${old ? ' wx-old' : ''}"${open} style="${kitUI.heroStyle?.(color) || `--q-hc-b:${color}`}">
     ${fxHtml(sky)}
     ${eyebrow}
     <div class="ot-now">
@@ -443,7 +452,7 @@ const CARD = { metrics: readings, advice, days: skyline };
 const shownCards = (page, cards = ['metrics', 'advice', 'days', 'info'], hidden = []) => (page.plan ? ['metrics', 'advice', 'days'] : cards.filter(k => !hidden.includes(k)));
 // (`bare`: no head, for a place looked up, whose name is its sheet's title.)
 export function nowHtml(f, page, { now, cards, hidden, home = '', visit = 0, bare = false } = {}) {
-  const top = bare ? '' : head(page);
+  const top = bare ? '' : head(page, f, now);
   // Before the forecast: the cards' shapes, shimmering; a failure says so, with 再試一次.
   if (!f)
     return `<div class="ot">${top}${hero(null, page, { now })}${page.error ? kitUI.emptyHtml({ icon: 'cloud', title: page.error, action: { label: W('再試一次', 'Try again'), data: { act: 'retry', page: page.key } } }) : `<div class="ot-waiting" role="status" aria-label="${W('正在取得天氣', 'Getting the weather')}">${WAIT_CARDS}</div>`}</div>`;
@@ -454,35 +463,75 @@ export function nowHtml(f, page, { now, cards, hidden, home = '', visit = 0, bar
   return `<div class="ot">${top}<div class="q-flow ot-flow">${parts.join('')}</div></div>`;
 }
 
-// ---- 地點: each place, its next twelve hours of rain on a track ---------------------------------
+// ---- 地點: the place in view as the hero, the others as cards in their sky's colour --------------
+
+// A place's next twelve hours of rain as bars rising with the chance, only
+// where rain comes in them (a dry place is no empty row of bars).
+function placeRain(f, now) {
+  const list = f ? hoursFrom(f, now).slice(0, 12) : [];
+  if (list.length < 6 || !list.some(h => (h.pop ?? 0) >= RAIN_MAYBE)) return '';
+  return `<span class="ot-pr" aria-hidden="true">${rainTrack(list)}<small>${e(W('現在', 'Now'))}</small><small>${e(hh(hourOf(list[list.length - 1].t, f.tz)))}</small></span>`;
+}
+const skyStyle = color => kitUI.heroStyle?.(color) || `--q-hc-b:${color}`;
+const goAt = (r, label) => ` role="button" tabindex="0" data-go-key="${e(r.key)}" aria-label="${e(label)}"`;
+
+// The place on 天氣 (Jay 12-22 "rich hero + glow"): its sky as 天氣's card,
+// what it is, the temperature now, the day's range, its rain to come.
+function placeHero(r, now) {
+  const f = r.f;
+  const n = f?.now;
+  const eyebrow = `<p class="ot-eyebrow">${r.glyph}<span>${e(r.sub || '') || '&nbsp;'}</span></p>`;
+  if (!n) return `<div class="ot-hero is-wait wx-phero"${goAt(r, r.title)} aria-current="true">${eyebrow}<strong class="wx-ph-name">${e(r.title)}</strong><i class="q-skel wx-ph-sk" aria-hidden="true"></i></div>`;
+  const d = todayOf(f, now);
+  const sky = skyOf(n);
+  const cond = conditionText(n.condition?.code, n.condition?.text);
+  return `<div class="ot-hero q-hero-card ${sky} wx-phero"${goAt(r, `${r.title} ${deg(n.temp)} ${cond}`)} aria-current="true" style="${skyStyle(skyColor(n))}">${fxHtml(sky)}${eyebrow}<div class="wx-ph-main"><strong class="wx-ph-name">${e(r.title)}</strong><span class="wx-ph-now">${conditionArt(n.condition?.code, n.condition?.text, n.day ?? true, { size: 48 })}<b>${deg(n.temp)}</b></span></div><p class="wx-ph-sub"><span>${e(cond)}</span><span>${W('最高', 'H')} ${deg(d?.hi)}　${W('最低', 'L')} ${deg(d?.lo)}</span></p>${placeRain(f, now)}</div>`;
+}
+
+// Another place: a small card in its sky's colour, the temperature, the sky,
+// the range (我的行程 also where it has you now), its rain to come.
+function placeCard(r, now) {
+  const f = r.f;
+  const n = f?.now;
+  const name = `<span class="wx-pc-name">${r.glyph}<b>${e(r.title)}</b></span>${r.page?.plan && r.sub ? `<small class="wx-pc-sub">${e(r.sub)}</small>` : ''}`;
+  if (!n) return `<div class="wx-pcard is-wait"${goAt(r, r.title)}>${name}<i class="q-skel wx-pc-sk" aria-hidden="true"></i></div>`;
+  const d = todayOf(f, now);
+  const cond = conditionText(n.condition?.code, n.condition?.text);
+  return `<div class="wx-pcard"${goAt(r, `${r.title} ${deg(n.temp)} ${cond}`)} style="${skyStyle(skyColor(n))}">${name}<span class="wx-pc-now"><b>${deg(n.temp)}</b>${conditionArt(n.condition?.code, n.condition?.text, n.day ?? true, { size: 34 })}</span>${d?.hi != null ? `<small class="wx-pc-range">${deg(d.lo)} / ${deg(d.hi)}</small>` : ''}${placeRain(f, now)}</div>`;
+}
 
 // rows: placeRows' plus { page, f } (the place's page and forecast).
 export function placesHtml(rows, { brief, editing = false, now = Date.now() } = {}) {
-  const row = r => {
-    const f = r.f;
-    const d = f ? todayOf(f, now) : null;
-    const list = f ? hoursFrom(f, now).slice(0, 12) : [];
-    // (Its rain track only where rain comes in the twelve hours: a dry place is no empty track.)
-    const track = list.length >= 6 && list.some(h => (h.pop ?? 0) >= RAIN_MAYBE) ? `<span class="ot-pr" aria-hidden="true">${rainTrack(list)}<small>${e(W('現在', 'Now'))}</small><small>${e(hh(hourOf(list[list.length - 1].t, f.tz)))}</small></span>` : '';
-    const tile = `<span class="q-tile" style="--t:var(--q-${r.color})">${r.glyph}</span>`;
-    const text = `<span class="q-ritem-text"><span class="q-ritem-title">${e(r.title)}${r.on && !editing ? glyph('check', { size: 16, cls: 'wx-on' }) : ''}</span>${r.sub ? `<small>${e(r.sub)}</small>` : ''}${editing ? '' : track}</span>`;
-    if (editing && r.pin) return `<button class="q-ritem chevron wx-place-row" type="button" data-act="edit-pin" data-pin="${e(r.pin)}" aria-label="${W(`編輯「${e(r.title)}」`, `Edit “${e(r.title)}”`)}">${tile}${text}</button>`;
-    const nowCell = r.temp != null && !editing ? `<span class="ot-place-now">${r.art || ''}<b>${deg(r.temp)}</b>${d?.hi != null ? `<small>${deg(d.lo)} / ${deg(d.hi)}</small>` : ''}</span>` : '';
-    return `<div class="q-ritem wx-place-row${r.on ? ' is-on' : ''}${editing ? ' is-still' : ''}"${editing ? '' : ` role="button" tabindex="0" data-go-key="${e(r.key)}"`} aria-current="${r.on ? 'true' : 'false'}">${tile}${text}${nowCell}</div>`;
-  };
   const pins = rows.some(r => r.pin);
-  // 加入地點 at the list's end, never only the search field (Jay 2026-12-07: a new
-  // account couldn't see how to add a place or 行程): with none yet, what one is for.
-  const add = editing
-    ? ''
-    : `<button class="q-ritem chevron wx-place-row wx-add" type="button" data-act="find"><span class="q-tile" style="--t:var(--q-blue)">${glyph('pin')}</span><span class="q-ritem-text"><span class="q-ritem-title">${W('加入地點', 'Add a place')}</span>${pins ? '' : `<small>${W('家、學校或公司，設好時間就有「我的行程」', 'Home, school or work: set when you’re there for “My day”')}</small>`}</span></button>`;
+  const places = rows.filter(r => !r.page?.plan);
+  // The line of facts: how many places, how many may see rain today (the hours still to come, dayPop).
+  const wet = places.filter(r => r.f && (dayPop(r.f, todayOf(r.f, now), now) ?? 0) >= RAIN_MAYBE).length;
+  const line = W(`${places.length} 個地點${wet ? ` · 今天 ${wet} 個可能下雨` : ''}`, `${places.length} ${places.length === 1 ? 'place' : 'places'}${wet ? ` · rain likely in ${wet} today` : ''}`);
+  const act = pins ? { label: editing ? W('完成', 'Done') : W('編輯', 'Edit'), icon: editing ? 'check' : 'pencil', data: { act: 'edit-places' } } : null;
+  const head = `<header class="q-page-head wx-head">${kitUI.navTitleHtml(W('地點', 'Places'), { line, act })}</header>`;
+  // 編輯: the places as rows, each pin opening its editor (the others can't be edited).
+  if (editing) {
+    const row = r => {
+      const tile = `<span class="q-tile" style="--t:var(--q-${r.color})">${r.glyph}</span>`;
+      const text = `<span class="q-ritem-text"><span class="q-ritem-title">${e(r.title)}</span>${r.sub ? `<small>${e(r.sub)}</small>` : ''}</span>`;
+      return r.pin
+        ? `<button class="q-ritem chevron wx-place-row" type="button" data-act="edit-pin" data-pin="${e(r.pin)}" aria-label="${W(`編輯「${e(r.title)}」`, `Edit “${e(r.title)}”`)}">${tile}${text}</button>`
+        : `<div class="q-ritem wx-place-row is-still">${tile}${text}</div>`;
+    };
+    return `${head}<div class="q-rowcard wx-places">${rows.map(row).join('')}</div>`;
+  }
   // A place looked up (Jay 2026-11-06: tomorrow somewhere, one look, nothing saved):
   // the search field opens 搜尋地點; a result shows its weather, 加入 keeps it.
   const find = `<button class="q-search wx-find" type="button" data-act="find"><span>${W('搜尋地點', 'Search a place')}</span></button>`;
-  const settings = `<div class="q-rowcard">
-      <label class="q-ritem wx-brief"><span class="wx-quiet-tile q-tile">${glyph('bell')}</span><span class="q-ritem-text"><span class="q-ritem-title">${W('早晨天氣', 'Morning weather')}</span></span><input id="brief-time" class="wx-time" type="time" value="${e(brief)}"></label>
-      <button class="q-ritem chevron" type="button" data-act="layout"><span class="wx-quiet-tile q-tile">${glyph('layout')}</span><span class="q-ritem-text"><span class="q-ritem-title">${W('版面', 'Layout')}</span></span></button>
-    </div>`;
-  const headRow = `<header class="q-page-head wx-head wx-head-row">${kitUI.navTitleHtml(W('地點', 'Places'))}${pins ? `<button class="wx-head-btn" type="button" data-act="edit-places" aria-pressed="${editing}">${editing ? W('完成', 'Done') : W('編輯', 'Edit')}</button>` : ''}</header>`;
-  return `${headRow}<div class="q-cols wx-cols"><div class="wx-col">${find}<div class="q-rowcard wx-places">${rows.map(row).join('')}${add}</div></div><div class="wx-col"><section class="q-section wx-section wx-settings"><div class="q-section-head q-shd"><h2>${W('設定', 'Settings')}</h2></div>${settings}</section></div></div>`;
+  const on = rows.find(r => r.on);
+  const others = rows.filter(r => r !== on);
+  // 加入地點 the grid's last tile, never only the search field (Jay 2026-12-07: a new
+  // account couldn't see how to add a place or 行程): with none yet, what one is for.
+  const add = `<button class="q-tcard wx-add" type="button" data-act="find"><span class="q-tile lg" style="--t:var(--q-blue)">${glyph('pin', { size: 26 })}</span><strong>${W('加入地點', 'Add a place')}</strong>${pins ? '' : `<small>${W('家、學校或公司，設好時間就有「我的行程」', 'Home, school or work: set when you’re there for “My day”')}</small>`}</button>`;
+  const cards = `<section class="q-section wx-b-cards">${others.length ? `<div class="q-section-head q-shd"><h2>${W('其他地點', 'Other places')}</h2></div>` : ''}<div class="q-tiles q-rows-full q-rows-even wx-pcards">${others.map(r => placeCard(r, now)).join('')}${add}</div></section>`;
+  const settings = `<section class="q-section wx-b-set"><div class="q-section-head q-shd"><h2>${W('設定', 'Settings')}</h2></div><div class="q-rowcard">
+      <label class="q-ritem wx-brief"><span class="q-tile" style="--t:var(--q-orange)">${glyph('bell')}</span><span class="q-ritem-text"><span class="q-ritem-title">${W('早晨天氣', 'Morning weather')}</span></span><input id="brief-time" class="wx-time" type="time" value="${e(brief)}"></label>
+      <button class="q-ritem chevron" type="button" data-act="layout"><span class="q-tile" style="--t:var(--q-indigo)">${glyph('layout')}</span><span class="q-ritem-text"><span class="q-ritem-title">${W('版面', 'Layout')}</span></span></button>
+    </div></section>`;
+  return `${head}<div class="wx-board"><div class="wx-b-find">${find}</div>${on ? `<div class="wx-b-hero">${placeHero(on, now)}</div>` : ''}${cards}${settings}</div>`;
 }
