@@ -71,7 +71,10 @@ function stopsOf(f, page, now) {
       out.push({ t: list[i].t, label: when(list[i].placeFrom ?? list[i].t), v: deg(list[i].temp), name: cur, wet: wet >= RAIN_MAYBE ? wet : null, place: true, sky: list[i] });
     }
   }
-  if (out.length >= 3) return out;
+  // (At most three blocks: a quarter of a phone's card cut 「明天 04:00」, 12-23. Outside a plan
+  // the now block steps aside when three turns fill the row: the card's big number already says now.)
+  const fit = all => (all.length > 3 && !page.plan ? all.slice(1, 4) : all.slice(0, 3));
+  if (out.length >= 3) return fit(out);
   // The day's turns, in time order, after any places.
   const turns = [];
   // (Rain coming: that hour's sky and temperature, the chance under it once: 「70%」 and 「☂ 70%」 both said it, 11-12;
@@ -92,7 +95,7 @@ function stopsOf(f, page, now) {
       // (Its time is the label: the temperature then, not the time again, 11-12.)
       if (t && t > now && t < now + 20 * HOUR && !turns.some(x => x.sun)) turns.push({ t, label: when(t), v: deg(list.find(h => h.t <= t && t < h.t + HOUR)?.temp), name: kind === 'sunset' ? W('日落', 'Sunset') : W('日出', 'Sunrise'), icon: kind, sun: true });
   const placesEnd = out[out.length - 1].t;
-  return [...out, ...turns.filter(x => x.t > placesEnd).sort((a, b) => a.t - b.t)].slice(0, 4);
+  return fit([...out, ...turns.filter(x => x.t > placesEnd).sort((a, b) => a.t - b.t)]);
 }
 
 function dayTrack(f, page, now) {
@@ -373,6 +376,10 @@ function nextRain(f, list, now) {
   if (wet) return { v: W(`${dayLabel(wet.date, now, tz)}可能下雨`, `Rain likely ${dayLabel(wet.date, now, tz)}`), unit: `${wet.pop}%` };
   return { v: days.length >= RAIN_DAYS ? W('三天內不太會下雨', 'Dry for 3 days') : W('兩天內不太會下雨', 'Dry for 2 days') };
 }
+
+// A tile's line of parts breaks only between them, each part whole (with keep-all on its tile):
+// 「東風 10 km/h · 陣 / 風 21」 at 320, 12-23.
+const parts = (...xs) => xs.filter(Boolean).map(x => String(x).replace(/ /g, '\u00a0')).join(' · ');
 function readings(f, { now, key }) {
   const n = f.now || {};
   const list = hoursFrom(f, now);
@@ -399,7 +406,7 @@ function readings(f, { now, key }) {
     const day = uvDay.date === dateOf(now, f.tz) ? '' : dayLabel(uvDay.date, now, f.tz);
     out.push(gauge({ kind: 'uv', metric: 'uv', key, icon: 'sun', name: W('紫外線', 'UV'), sub: e(W(`${day ? `${day} ` : ''}${hourOf(peak.t, f.tz)}時最高`, `${day ? `${day}, ` : ''}peak ${hourOf(peak.t, f.tz)}:00`)), v: `${peak.uv}`, unit: uvLevel(peak.uv) || '', track: fill((peak.uv / 11) * 100, UV_C(peak.uv)) }));
   }
-  if (f.air) out.push(gauge({ kind: 'air', metric: 'air', key, icon: 'air', name: W('空氣', 'Air'), sub: e([aqiLevel(f.air.level), `PM2.5 ${f.air.pm25 ?? '–'}`].filter(Boolean).join(' · ')), v: `${f.air.aqi ?? '–'}`, track: fill(((f.air.aqi ?? 0) / 200) * 100, AQI_C(f.air.aqi ?? 0)) }));
+  if (f.air) out.push(gauge({ kind: 'air', metric: 'air', key, icon: 'air', name: W('空氣', 'Air'), sub: e(parts(aqiLevel(f.air.level), `PM2.5 ${f.air.pm25 ?? '–'}`)), v: `${f.air.aqi ?? '–'}`, track: fill(((f.air.aqi ?? 0) / 200) * 100, AQI_C(f.air.aqi ?? 0)) }));
   const hum = n.humidity ?? list[0]?.humidity;
   if (hum != null) {
     const dew = n.dew ?? list[0]?.dew;
@@ -408,7 +415,7 @@ function readings(f, { now, key }) {
   const w = n.wind || {};
   if (w.speed != null) {
     const bf = beaufort(w.speed);
-    out.push(gauge({ kind: 'wind', icon: 'wind', name: W('風', 'Wind'), sub: e(`${windDir(w.dir)} ${Math.round(w.speed)} km/h${w.gust ? ` · ${W(`陣風 ${Math.round(w.gust)}`, `gusts ${Math.round(w.gust)}`)}` : ''}`), v: `${bf}`, unit: W('級', 'Bft'), track: fill((bf / 12) * 100, 'var(--q-teal)') }));
+    out.push(gauge({ kind: 'wind', icon: 'wind', name: W('風', 'Wind'), sub: e(parts(`${windDir(w.dir)} ${Math.round(w.speed)} km/h`, w.gust ? W(`陣風 ${Math.round(w.gust)}`, `gusts ${Math.round(w.gust)}`) : '')), v: `${bf}`, unit: W('級', 'Bft'), track: fill((bf / 12) * 100, 'var(--q-teal)') }));
   }
   // The sun: the day's light from sunrise to sunset, the dot where it is now.
   const d = todayOf(f, now);

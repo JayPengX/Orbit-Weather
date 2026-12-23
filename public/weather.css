@@ -1336,14 +1336,13 @@ svg.ch {
 }
 .ot-stop > span {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 2px;
   min-width: 0;
-  overflow: hidden;
   color: rgba(255, 255, 255, 0.88);
   font: 500 12.5px/17px var(--q-font);
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere; /* (a long place's name wraps, never 「…」) */
 }
 .ot-stop.is-wet > span:not(:has(+ .ot-wet)),
 .ot-stop > .ot-wet {
@@ -2381,6 +2380,8 @@ html[data-app] .ot-reads .ot-g.is-words .ot-g-v small { margin-left: 0.25em; col
 html[data-app] .ot-reads .ot-g.k-rain .ot-g-sub { font: 600 15px/20px var(--q-font); }
 html[data-app] .ot-reads .ot-g-v small { color: rgba(255, 255, 255, 0.82); font: 700 15px/20px var(--q-font); letter-spacing: 0; }
 html[data-app] .ot-reads .ot-g-sub { grid-row: 3; grid-column: 1 / -1; align-self: end; color: rgba(255, 255, 255, 0.82); font: 600 13px/18px var(--q-font); white-space: normal; }
+/* (Wind's and air's lines are parts, each kept whole: pages.mjs parts.) */
+html[data-app] .ot-reads :is(.k-wind, .k-air) .ot-g-sub { word-break: keep-all; }
 html[data-app] .ot-reads :is(.ot-gt, .ot-gr) { display: none; }
 
 /* The sheets (Jay 12-17: "ugly outdated sheet"): a metric's head and the day's numbers are tiles
