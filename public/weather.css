@@ -1814,10 +1814,10 @@ button.ot-g {
 }
 
 /* ---------- What to do ----------
-   Each piece of advice a solid tile in its kind's colour, at 今日數據's lightness so the two cards
-   read as one (Jay 12-18: the list under the tiles was "not coherent"): the name heavy and white,
-   留意 a white mark beside it, the glyph in the corner, what to do under them. Two to a row; a
-   last tile alone takes the row. */
+   Each piece of advice a card washed with its kind's colour, as 今日數據's are, so the two read as
+   one (Jay 12-18: "not coherent"; 12-23: solid slabs "ugly outdated"): the name heavy, 留意 a mark
+   in the colour beside it, the glyph on a badge of the colour, what to do under them. Two to a
+   row; a last tile alone takes the row. */
 .ot-advice > .ot-card {
   padding: 0;
   background: none;
@@ -1839,8 +1839,10 @@ button.ot-g {
   min-height: 112px;
   padding: 14px 14px 16px;
   border-radius: 22px;
-  background: var(--tile);
-  color: #fff;
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in oklab, var(--tile) 34%, transparent), transparent 70%),
+    color-mix(in oklab, var(--tile) 9%, var(--o2-card, var(--q-surface)));
+  color: var(--q-label);
 }
 .wx-tip:last-child:nth-child(odd) {
   grid-column: 1 / -1;
@@ -1862,14 +1864,14 @@ button.ot-g {
   align-items: center;
   gap: 4px 8px;
   min-width: 0;
-  font: 800 22px/28px var(--q-font);
+  font: 700 20px/26px var(--q-font);
   letter-spacing: -0.01em;
 }
 .wx-tip-flag {
   padding: 2px 8px;
   border-radius: 8px;
-  background: #fff;
-  color: var(--tile);
+  background: var(--tile);
+  color: #fff;
   font: 800 13px/18px var(--q-font);
   letter-spacing: 0;
   white-space: nowrap;
@@ -1877,14 +1879,24 @@ button.ot-g {
 .wx-tip-ic {
   grid-row: 1;
   grid-column: 2;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--tile);
   line-height: 0;
-  color: rgba(255, 255, 255, 0.9);
+  color: #fff;
+}
+.wx-tip-ic svg {
+  width: 22px;
+  height: 22px;
 }
 .wx-tip-text {
   grid-column: 1 / -1;
   align-self: end;
-  color: rgba(255, 255, 255, 0.88);
-  font: 600 14px/19px var(--q-font);
+  color: var(--q-label-2);
+  font: 500 14px/19px var(--q-font);
   overflow-wrap: anywhere;
 }
 /* (A sheet's tiles: the same, under the sheet's heading.) */
@@ -2319,11 +2331,11 @@ html[data-app] .ot-card { box-shadow: none; }
    hours is now plain numbers on flat blocks. Charts of a day's data (the
    day's sheet) stay charts. */
 
-/* 今日數據 (Jay 12-17: the grey tiles were "ugly and a bit plain"): each reading a solid tile in
-   its own colour, every colour at one lightness so they sit together, white over it. UV and air
-   are coloured by their level (green low … purple extreme, read off their hidden track's colour),
-   the sun by day or night. The name small at the top, the glyph big in the corner, the number
-   heavy. A last tile alone on its row takes the whole row (no hole). */
+/* 今日數據 (Jay 12-17: the grey tiles were "ugly and a bit plain"; 12-23: the solid colour slabs
+   "ugly outdated"): each reading a card washed with its own colour from the corner, its glyph on a
+   solid badge of that colour, the number in the page's own words. UV and air are coloured by their
+   level (green low … purple extreme, read off their hidden track's colour), the sun by day or night.
+   A last tile alone on its row takes the whole row (no hole). */
 html[data-app] .ot-reads > .ot-card {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2343,8 +2355,10 @@ html[data-app] .ot-reads .ot-g {
   padding: 14px 14px 16px;
   border: 0;
   border-radius: 22px;
-  background: var(--tile);
-  color: #fff;
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in oklab, var(--tile) 34%, transparent), transparent 70%),
+    color-mix(in oklab, var(--tile) 9%, var(--o2-card, var(--q-surface)));
+  color: var(--q-label);
 }
 html[data-app] .ot-reads .ot-g.k-rain { --tile: oklch(0.52 0.15 258); }
 html[data-app] .ot-reads .ot-g.k-humidity { --tile: oklch(0.54 0.11 220); }
@@ -2361,25 +2375,25 @@ html[data-app] .ot-reads .ot-g:is(.k-uv, .k-air):has(.ot-gt[style*='q-purple']) 
 html[data-app] .ot-reads .ot-g:is(.k-rain, :only-child) { grid-column: 1 / -1; min-height: 0; }
 html[data-app] .ot-reads > .ot-card:has(> .k-rain) > .ot-g:last-child:nth-child(even),
 html[data-app] .ot-reads > .ot-card:not(:has(> .k-rain)) > .ot-g:last-child:nth-child(odd) { grid-column: 1 / -1; }
-html[data-app] .ot-reads .ot-g-ic { grid-row: 1 / span 2; grid-column: 2; align-self: start; color: rgba(255, 255, 255, 0.9); }
-html[data-app] .ot-reads .ot-g-ic svg { width: 30px; height: 30px; }
-html[data-app] .ot-reads .ot-g-name { grid-row: 1; grid-column: 1; color: rgba(255, 255, 255, 0.82); font: 700 13px/18px var(--q-font); }
+html[data-app] .ot-reads .ot-g-ic { grid-row: 1 / span 2; grid-column: 2; align-self: start; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--tile); color: #fff; }
+html[data-app] .ot-reads .ot-g-ic svg { width: 22px; height: 22px; }
+html[data-app] .ot-reads .ot-g-name { grid-row: 1; grid-column: 1; color: var(--q-label-2); font: 600 14px/19px var(--q-font); }
 html[data-app] .ot-reads .ot-g-v {
   grid-row: 2;
   grid-column: 1 / -1;
   justify-content: flex-start;
-  color: #fff;
-  font: 800 40px/44px var(--nv-display, var(--q-font));
+  color: var(--q-label);
+  font: 700 38px/44px var(--nv-display, var(--q-font));
   letter-spacing: -0.035em;
 }
 /* A reading in words (正在下 小雨, 16:50 起 大雨, 三天內不太會下雨) takes the row: the icon beside the name,
    the words one size and weight across the tile, its line under them at reading size (Jay 12-17: "small text"). */
 html[data-app] .ot-reads .ot-g.is-words .ot-g-ic { grid-row: 1; }
-html[data-app] .ot-reads .ot-g.is-words .ot-g-v { font: 800 30px/36px var(--q-font); letter-spacing: -0.01em; white-space: normal; }
-html[data-app] .ot-reads .ot-g.is-words .ot-g-v small { margin-left: 0.25em; color: #fff; font: inherit; letter-spacing: inherit; }
+html[data-app] .ot-reads .ot-g.is-words .ot-g-v { font: 700 30px/36px var(--q-font); letter-spacing: -0.01em; white-space: normal; }
+html[data-app] .ot-reads .ot-g.is-words .ot-g-v small { margin-left: 0.25em; color: var(--q-label); font: inherit; letter-spacing: inherit; }
 html[data-app] .ot-reads .ot-g.k-rain .ot-g-sub { font: 600 15px/20px var(--q-font); }
-html[data-app] .ot-reads .ot-g-v small { color: rgba(255, 255, 255, 0.82); font: 700 15px/20px var(--q-font); letter-spacing: 0; }
-html[data-app] .ot-reads .ot-g-sub { grid-row: 3; grid-column: 1 / -1; align-self: end; color: rgba(255, 255, 255, 0.82); font: 600 13px/18px var(--q-font); white-space: normal; }
+html[data-app] .ot-reads .ot-g-v small { color: var(--q-label-2); font: 600 15px/20px var(--q-font); letter-spacing: 0; }
+html[data-app] .ot-reads .ot-g-sub { grid-row: 3; grid-column: 1 / -1; align-self: end; color: var(--q-label-2); font: 500 14px/19px var(--q-font); white-space: normal; }
 /* (Wind's and air's lines are parts, each kept whole: pages.mjs parts.) */
 html[data-app] .ot-reads :is(.k-wind, .k-air) .ot-g-sub { word-break: keep-all; }
 html[data-app] .ot-reads :is(.ot-gt, .ot-gr) { display: none; }
