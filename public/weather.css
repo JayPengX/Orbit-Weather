@@ -629,7 +629,7 @@ body {
   min-height: 60px;
 }
 .wx-order-row > .q-tile {
-  transition: opacity 0.2s;
+  transition: opacity var(--q-dur-quick, 0.18s);
 }
 .wx-order-name small {
   overflow: hidden;
