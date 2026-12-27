@@ -399,6 +399,20 @@ test('the day sheet: its read-out (the days around it are the app’s strip)', (
   assert.ok(shape(html).includes(shape(hour)), 'the hour in the day\'s own shape');
 });
 
+test('我的行程\'s day graph: a line a stay, each place named; never one curve across a move (Jay 2026-12-28)', () => {
+  const start = tpe('2026-10-02T00:00:00');
+  const day = place => Array.from({ length: 24 }, (_, i) => ({ t: start + i * H, temp: i < 8 || i >= 18 ? 12 : 9 + i / 4, feels: 10, pop: 0, mm: 0, uv: 0, place: place(i) }));
+  const lines = svg => (svg.match(/class="ch-tline" d="([^"]*)"/)[1].match(/M/g) || []).length;
+  const route = dayCharts(day(i => (i < 8 || i >= 18 ? '示範家' : '示範高中')), { tz: 'Asia/Taipei' });
+  assert.equal(lines(route), 3, 'home, school, home');
+  assert.deepEqual([...route.matchAll(/class="ch-stay-t"[^>]*>([^<]*)</g)].map(m => m[1]), ['示範家', '示範高中', '示範家']);
+  const one = dayCharts(day(() => undefined), { tz: 'Asia/Taipei' });
+  assert.equal(lines(one), 1);
+  assert.doesNotMatch(one, /ch-stay/);
+  // A stay too short for its name: its block, no words cut.
+  assert.equal((dayCharts(day(i => (i === 9 ? '示範公園' : '示範家')), { tz: 'Asia/Taipei' }).match(/class="ch-stay-t"/g) || []).length, 2);
+});
+
 test('the day sheet\'s graph: the low\'s words never across the line at now, no chart of 10%s (Jay 2026-12-28)', () => {
   const start = tpe('2026-10-02T00:00:00');
   const at = low => Array.from({ length: 24 }, (_, i) => ({ t: start + i * H, temp: i === low ? 9 : 12 + Math.min(i, 7), feels: i === low ? 8 : 11 + Math.min(i, 7), pop: 10, mm: 0, uv: 0 }));

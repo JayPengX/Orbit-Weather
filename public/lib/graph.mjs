@@ -255,6 +255,16 @@ const LOW_ROOM = 16;
 // Temperature's colours, cold to hot (the line and its fill).
 const TEMP_STOPS = [[8, '#5ac8fa'], [16, '#4fd1c5'], [21, '#9be15d'], [25, '#ffd43b'], [29, '#ff9f0a'], [33, '#ff453a'], [37, '#d0367a']];
 
+// The hours as stays, one place each ([[0, 1, …], …]): one for a place's own forecast.
+export function staysOf(hours) {
+  const out = [];
+  hours.forEach((h, i) => (i && (h.place || '') === (hours[i - 1].place || '') ? out[out.length - 1].push(i) : out.push([i])));
+  return out;
+}
+const STAY_H = 20;
+// (About how wide words are at a stay's 11 px: a Chinese character whole, a letter over half.)
+const wordsW = t => [...String(t)].reduce((a, c) => a + (c.charCodeAt(0) > 0x2e80 ? 11 : 6.5), 0);
+
 // A mark's words beside the line at now, never across it: moved to the side their hour is on.
 const WORDS_HALF = 34;
 export const offNow = (x, nowX) => (nowX == null || Math.abs(x - nowX) >= WORDS_HALF ? x : x < nowX ? nowX - WORDS_HALF : nowX + WORDS_HALF);
@@ -288,6 +298,7 @@ export function dayCharts(hours, { tz, now = null, date = null, day = null } = {
   for (const [i, t] of [...marks.filter(([i]) => i === ni), ...marks.filter(([i]) => i !== ni)]) if (!axis.some(([j]) => Math.abs(x(j) - x(i)) < 30)) axis.push([i, t]);
   axis.sort((a, b) => a[0] - b[0]);
   const word = new Map(axis);
+  const stays = staysOf(hours);
   const nowX = ni > 0 ? r1(ni * w) : null;
   // (The past's veil over a chart: from the left edge to now's hour.)
   const fade = (svg, top, bottom) => (ni > 0 ? svg.replace(/<\/svg>$/, `<rect class="ch-past" x="0" y="${top}" width="${r1(ni * w)}" height="${r1(bottom - top)}"/><line class="ch-now" x1="${r1(ni * w)}" x2="${r1(ni * w)}" y1="${top}" y2="${bottom}"/></svg>`) : svg);
@@ -306,11 +317,10 @@ export function dayCharts(hours, { tz, now = null, date = null, day = null } = {
   const stepT = hi - lo > 9 ? 5 : 2;
   for (let v = Math.ceil(lo / stepT) * stepT; v <= hi; v += stepT) out.push(`<line class="ch-grid" x1="0" x2="${PLOT_W}" y1="${y(v)}" y2="${y(v)}"/><text class="ch-ax" x="${CHART_W}" y="${r1(y(v) + 3.5)}">${v}°</text>`);
   out.push(`<line class="ch-base" x1="0" x2="${PLOT_W}" y1="${base}" y2="${base}"/>`);
-  const pts = key => hours.map((h, i) => (h[key] == null ? null : [x(i), y(h[key])])).filter(Boolean);
-  const tp = pts('temp');
-  const tl = smooth(tp, DAY_TOP - 12, base);
-  if (tp.length > 1) out.push(`<path d="${tl}L${tp[tp.length - 1][0]},${base}L${tp[0][0]},${base}Z" fill="url(#${gid})" mask="url(#${gid}m)"/>`);
-  out.push(`<path class="ch-fline" d="${smooth(pts('feels'), DAY_TOP - 12, base)}"/><path class="ch-tline" d="${tl}" stroke="url(#${gid})"/>`);
+  // (我的行程: a line a stay. Joined across a move, a warm place to a colder one an hour
+  // later drew as the weather falling, Jay 12-28.)
+  const line = key => stays.map(st => smooth(st.map(i => (hours[i][key] == null ? null : [x(i), y(hours[i][key])])).filter(Boolean), DAY_TOP - 12, base)).join('');
+  out.push(`<path class="ch-fline" d="${line('feels')}"/><path class="ch-tline" d="${line('temp')}" stroke="url(#${gid})"/>`);
   // The high and low: a dot, the words just above (the high) or under (the
   // low), the other way when there's no room; a halo where they cross a line.
   const ofDay = h => h.temp != null && (!date || dateOf(h.t, tz) === date);
@@ -331,7 +341,16 @@ export function dayCharts(hours, { tz, now = null, date = null, day = null } = {
     out.push(`<circle class="ch-hl" cx="${x(i)}" cy="${yd}" r="4.5"/>${valText(offNow(x(i), nowX), up ? yd - 11 : under, `${word} ${Math.round(hours[i].temp)}°`, 'ch-val ch-big')}`);
   }
   for (const [i, t] of axis) out.push(`<text class="ch-t${i === ni ? ' ch-strong' : ''}" x="${r1(Math.min(PLOT_W - 12, Math.max(12, x(i))))}" y="${base + 17}">${t}</text>`);
-  const temp = fade(`<svg class="ch ch-daytemp" data-graph="day" data-n="${n}" data-pw="${PLOT_W}" data-ys="${hours.map(h => (h.temp == null ? '' : y(h.temp))).join(',')}" viewBox="0 0 ${CHART_W} ${base + 24}" role="img" aria-label="${W('這一天的溫度與體感', 'Temperature and feels-like this day')}" xmlns="http://www.w3.org/2000/svg">${out.join('')}</svg>`, DAY_TOP - 12, base);
+  // Each stay's place under its hours, a flat block with its name, as 每小時's.
+  if (stays.length > 1) {
+    for (const st of stays) {
+      const [x1, x2, name] = [st[0] * w + 1, (st[st.length - 1] + 1) * w - 1, hours[st[0]].place];
+      if (!name) continue;
+      out.push(`<rect class="ch-stay" x="${r1(x1)}" y="${base + 26}" width="${r1(x2 - x1)}" height="${STAY_H}" rx="6"/>`);
+      if (wordsW(name) + 8 <= x2 - x1) out.push(`<text class="ch-stay-t" x="${r1((x1 + x2) / 2)}" y="${base + 26 + STAY_H / 2 + 4}">${e(name)}</text>`);
+    }
+  }
+  const temp = fade(`<svg class="ch ch-daytemp" data-graph="day" data-n="${n}" data-pw="${PLOT_W}" data-ys="${hours.map(h => (h.temp == null ? '' : y(h.temp))).join(',')}" viewBox="0 0 ${CHART_W} ${base + 24 + (stays.length > 1 ? STAY_H + 6 : 0)}" role="img" aria-label="${W('這一天的溫度與體感', 'Temperature and feels-like this day')}" xmlns="http://www.w3.org/2000/svg">${out.join('')}</svg>`, DAY_TOP - 12, base);
 
   const dry = !rainShows(hours);
   const wet = hours.some(h => h.mm >= 0.1);

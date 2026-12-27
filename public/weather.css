@@ -774,6 +774,15 @@ svg.ch {
   font-size: 13px;
   font-weight: 750;
 }
+.ch-stay {
+  fill: color-mix(in srgb, var(--q-accent) 18%, transparent);
+}
+.ch .ch-stay-t {
+  fill: var(--q-label);
+  font-size: 11px;
+  font-weight: 600;
+  text-anchor: middle;
+}
 .ch-now {
   stroke: var(--q-accent);
   stroke-width: 1.5;
