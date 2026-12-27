@@ -17,7 +17,7 @@ import { escHtml as e } from '#kit/ui.mjs';
 import * as kitUI from '#kit/ui.mjs';
 import { clock, hourOf, dateOf, dayLabel, shortDate, weekday, deg, uvLevel, aqiLevel, windDir, beaufort, conditionText, staleText, RAIN_MAYBE } from './format.mjs';
 import { conditionArt, glyph, placeGlyph, sunArt, ADVICE_GLYPH } from './icons.mjs';
-import { placeName, skyOf, skyColor, fxHtml, soonLine, radarSay, dayOffSec, hoursFrom, dayPop, rainSummary, uvDays, adviceList, adviceTiles, todayOf } from './cards.mjs';
+import { placeName, skyOf, skyColor, skyStyle, fxHtml, soonLine, radarSay, dayOffSec, hoursFrom, dayPop, rainSummary, uvDays, adviceList, adviceTiles, todayOf } from './cards.mjs';
 import { rainSoon, radarHours, rainWord, rainTurns } from './soon.mjs';
 import { OLD_MS } from './api.mjs';
 
@@ -139,7 +139,7 @@ function hero(f, page, { now, visit = 0 }) {
   // graph stood fixed on an hour nobody chose, Jay 12-19 "why I am stuck".)
   // (The kit's hero in the sky's colour, its words as the colour needs: heroStyle.)
   const color = skyColor(n);
-  return `<section class="ot-hero q-hero-card ${sky}${old ? ' wx-old' : ''}"${open} style="${kitUI.heroStyle?.(color) || `--q-hc-b:${color}`}">
+  return `<section class="ot-hero q-hero-card ${sky}${old ? ' wx-old' : ''}"${open} style="${skyStyle(color)}">
     ${fxHtml(sky)}
     ${eyebrow}
     <div class="ot-now">
@@ -479,7 +479,6 @@ function placeRain(f, now) {
   if (list.length < 6 || !list.some(h => (h.pop ?? 0) >= RAIN_MAYBE)) return '';
   return `<span class="ot-pr" aria-hidden="true">${rainTrack(list)}<small>${e(W('現在', 'Now'))}</small><small>${e(hh(hourOf(list[list.length - 1].t, f.tz)))}</small></span>`;
 }
-const skyStyle = color => kitUI.heroStyle?.(color) || `--q-hc-b:${color}`;
 const goAt = (r, label) => ` role="button" tabindex="0" data-go-key="${e(r.key)}" aria-label="${e(label)}"`;
 
 // The place on 天氣 (Jay 12-22 "rich hero + glow"): its sky as 天氣's card,

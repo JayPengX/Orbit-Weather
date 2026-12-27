@@ -11,6 +11,7 @@ import { rainSoon, rainWord } from './soon.mjs';
 // An hour, as each language says it: 15時, 15:00.
 const hh = n => W(`${n}時`, `${n}:00`);
 import { conditionArt, glyph, sunArt, ADVICE_GLYPH } from './icons.mjs';
+import * as kitUI from '#kit/ui.mjs';
 import { segHtml, escHtml as e } from '#kit/ui.mjs';
 import { uvGraph, rainGraph, airGraph, dayCharts, mmKey } from './graph.mjs';
 import { sunTimes, goldenHours } from './sun.mjs';
@@ -50,6 +51,8 @@ export function skyColor(n) {
   const [, kind, time] = /sky-(\w+) sky-(\w+)/.exec(skyOf(n));
   return (time === 'night' && NIGHT_COLOR[kind]) || DAY_COLOR[kind];
 }
+// The kit's hero in it, its words as the colour needs.
+export const skyStyle = color => kitUI.heroStyle?.(color) || `--q-hc-b:${color}`;
 
 // ---- The sky, and what's said at the top (lib/pages.mjs draws the page) ---------------------
 
@@ -566,31 +569,64 @@ export function keepPast(old, f, now) {
   return byT.size ? { ...f, past: [...byT.values()].sort((a, b) => a.t - b.t) } : f;
 }
 
-// The sheet for one day: its numbers, its charts (a finger on them reads
-// each hour), and what to do that day (the days around it: the app's strip).
+// What a day's sheet reads on its hero, one shape for the whole day and for
+// the hour under a finger (so it holds its height as the finger moves): when
+// and where, the temperature beside the sky, a line, three figures.
+const heroRead = ({ when, where, big, c, day = true, line, figures }) => `<p class="wx-dh-when"><b>${e(when)}</b><span>${e(where)}</span></p>
+  <div class="wx-dh-main"><strong class="wx-dh-big">${big}</strong><span class="wx-dh-sky">${conditionArt(c?.code, c?.text, day, { size: 52 })}<b>${e(conditionText(c?.code, c?.text) || '')}</b></span></div>
+  <p class="wx-dh-line">${line.filter(Boolean).map(x => `<span>${e(x)}</span>`).join('')}</p>
+  <div class="wx-dh-figs">${figures.map(([k, v, note]) => `<div><span>${k}</span><b>${v ?? '–'}</b><small>${e(note || '') || '&nbsp;'}</small></div>`).join('')}</div>`;
+const mmText = mm => (mm == null ? '' : `${mm >= 0.1 ? mm : 0} mm`);
+
+function dayRead(f, d, now) {
+  const air = f.air?.forecast?.days?.find(x => x.date === d?.date);
+  return heroRead({
+    when: W('全天', 'All day'),
+    where: d?.places?.length ? d.places.join(' → ') : '',
+    big: `${deg(d?.hi)}<i>${deg(d?.lo)}</i>`,
+    c: d?.day?.condition,
+    line: [`${W('體感', 'Feels')} ${deg(d?.feelsHi)} / ${deg(d?.feelsLo)}`],
+    figures: [
+      [W('降雨', 'Rain'), pct(dayPop(f, d, now)), mmText(d?.mm)],
+      [W('紫外線最高', 'UV high'), d?.uvMax, uvLevel(d?.uvMax)],
+      [W('空氣最高', 'Air high'), air?.aqi, air && aqiLevel(air.level)]
+    ]
+  });
+}
+export function hourRead(h, tz) {
+  if (!h) return '';
+  return heroRead({
+    when: clock(h.t, tz),
+    where: h.place || '',
+    big: deg(h.temp),
+    c: h.condition,
+    day: h.day ?? true,
+    line: [`${W('體感', 'Feels')} ${deg(h.feels)}`, h.humidity == null ? '' : `${W('濕度', 'Humidity')} ${h.humidity}%`],
+    figures: [
+      [W('降雨', 'Rain'), pct(h.pop), mmText(h.mm)],
+      [W('紫外線', 'UV'), h.uv, uvLevel(h.uv)],
+      [W('風', 'Wind'), h.wind?.speed == null ? null : Math.round(h.wind.speed), 'km/h']
+    ]
+  });
+}
+
+// The sheet for one day: its hero in the day's sky's colour (a finger on the
+// charts reads each hour on it), its charts, and what to do that day (the
+// days around it: the app's strip).
 export function daySheet(f, date, { now, lat, lon }) {
   const d = f.days?.find(x => x.date === date);
   const hours = sheetHours(f, date, now);
   const s = d?.sunrise ? { sunrise: d.sunrise, sunset: d.sunset } : lat != null ? sunTimes(date, lat, lon) : null;
-  const fc = f.air?.forecast?.days?.find(x => x.date === date);
-  const c = d?.day?.condition || {};
   const tips = dayTips(f, date, now);
-  const places = d?.places?.length ? d.places.join(' → ') : '';
-  const sum = `<div class="wx-scrub-time"><b>${W('全天', 'All day')}</b><span>${e(places || conditionText(c.code, c.text) || '')}</span></div>
-    <div class="wx-scrub-vals is-sum">
-      <div data-tone="temp"><span>${W('最高 / 最低', 'High / low')}</span><b>${deg(d?.hi)} / ${deg(d?.lo)}</b><small>${W('體感', 'Feels')} ${deg(d?.feelsHi)} / ${deg(d?.feelsLo)}</small></div>
-      <div data-tone="rain"><span>${W('降雨', 'Rain')}</span><b>${pct(dayPop(f, d, now))}</b><small>${d?.mm ? `${d.mm} mm` : '&nbsp;'}</small></div>
-      <div data-tone="${d?.uvMax == null ? 'gray' : toneOf(uvColor(d.uvMax))}"><span>${W('紫外線最高', 'UV high')}</span><b>${d?.uvMax ?? '–'}</b><small>${e(uvLevel(d?.uvMax) || '') || '&nbsp;'}</small></div>
-      <div data-tone="${fc?.aqi == null ? 'gray' : toneOf(aqiColor(fc.aqi))}"><span>${W('空氣最高', 'Air high')}</span><b>${fc?.aqi ?? '–'}</b><small>${fc ? e(aqiLevel(fc.level)) || '&nbsp;' : '&nbsp;'}</small></div>
-    </div>`;
+  const sky = { condition: d?.day?.condition };
   return `
     <div class="q-sheet-head">
       <span></span>
-      <h2><span class="wx-day-icon">${conditionArt(c.code, c.text, true, { size: 30 })}</span><span>${dayLabel(date, now, f.tz) === weekday(date) ? '' : `${e(dayLabel(date, now, f.tz))} `}${shortDate(date)} ${weekday(date)}</span></h2>
+      <h2><span>${dayLabel(date, now, f.tz) === weekday(date) ? '' : `${e(dayLabel(date, now, f.tz))} `}${shortDate(date)} ${weekday(date)}</span></h2>
       <button class="q-close" type="button" data-act="close" aria-label="${W('關閉', 'Close')}">×</button>
     </div>
+    <section class="ot-hero q-hero-card ${skyOf(sky)} wx-dhero" style="${skyStyle(skyColor(sky))}">${fxHtml(skyOf(sky))}<div class="wx-dh-read" aria-live="polite">${dayRead(f, d, now)}</div></section>
     <div class="wx-dayg">
-      <div class="wx-scrub" aria-live="polite" data-sum="1">${sum}</div>
       ${hours.filter(h => h.temp != null).length >= 4 ? `<div class="wx-dayg-plot" data-noswipe data-no-sheet-swipe>${dayCharts(hours, { tz: f.tz, now, date, day: d })}</div>` : `<p class="wx-foot">${W('沒有逐時預報', 'No hourly forecast')}</p>`}
     </div>
     ${tips.length ? `<h3 class="q-sheet-h">${W('這天的建議', 'For this day')}</h3><div class="wx-tips">${tips.map(t => tipTile({ kind: t.k, level: t.lv, title: t.title, text: t.text })).join('')}</div>` : ''}

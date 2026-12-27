@@ -10,7 +10,7 @@
 // and down) — and shows the column's numbers above.
 
 import { glyph } from './icons.mjs';
-import { clock, hourOf, dateOf, shortDate, weekday, conditionText, aqiName, uvColor, aqiColor, toneOf } from './format.mjs';
+import { clock, hourOf, dateOf, shortDate, weekday, aqiName } from './format.mjs';
 import { escHtml as e } from '#kit/ui.mjs';
 import { W } from '#kit/lang.mjs';
 
@@ -217,7 +217,7 @@ export function uvGraph(cols, { tz, now = Date.now(), daily = false } = {}) {
 // 10%, no amount) get no graph, only the words (`dryNote`).
 const RAIN_TICKS = [[50, '50%'], [100, '100%']];
 // The key to rain's colours: light to heavy, under one word.
-export const mmKey = `<span class="l-mm">${W('雨量', 'Amount')}</span>`;
+export const mmKey = `<span class="wx-dch-key l-mm">${W('雨量', 'Amount')}</span>`;
 const isDry = hours => !hours.some(h => h.pop >= 10 || h.mm >= 0.1);
 const dryNote = hours => {
   const top = Math.max(0, ...hours.map(h => h.pop ?? 0));
@@ -251,8 +251,19 @@ export function airGraph(cols, { tz, daily = true, fromNow = true } = {}) {
 // says so. The crosshair over all three is the app's, shown only while a
 // finger is on them.
 const DAY_TOP = 20;
+const LOW_ROOM = 16;
 // Temperature's colours, cold to hot (the line and its fill).
 const TEMP_STOPS = [[8, '#5ac8fa'], [16, '#4fd1c5'], [21, '#9be15d'], [25, '#ffd43b'], [29, '#ff9f0a'], [33, '#ff453a'], [37, '#d0367a']];
+
+// A mark's words beside the line at now, never across it: moved to the side their hour is on.
+const WORDS_HALF = 34;
+export const offNow = (x, nowX) => (nowX == null || Math.abs(x - nowX) >= WORDS_HALF ? x : x < nowX ? nowX - WORDS_HALF : nowX + WORDS_HALF);
+
+// Rain worth a chart on the day's sheet: an hour at 30% or 0.5 mm. Under that
+// the row says the most it gets: a chart of 10%s is an empty chart.
+const rainShows = hours => hours.some(h => h.pop >= 30 || h.mm >= 0.5);
+// The sun's hours alone: no line drawn along the base all night.
+const sunUv = (hours, i) => (hours[i].uv > 0 || hours[i - 1]?.uv > 0 || hours[i + 1]?.uv > 0 ? hours[i].uv : null);
 
 // `now`: the hours before it (today's kept earlier hours) faded, a line at
 // now; `date`: the sheet's day (its high and low are that day's; an hour of
@@ -277,6 +288,7 @@ export function dayCharts(hours, { tz, now = null, date = null, day = null } = {
   for (const [i, t] of [...marks.filter(([i]) => i === ni), ...marks.filter(([i]) => i !== ni)]) if (!axis.some(([j]) => Math.abs(x(j) - x(i)) < 30)) axis.push([i, t]);
   axis.sort((a, b) => a[0] - b[0]);
   const word = new Map(axis);
+  const nowX = ni > 0 ? r1(ni * w) : null;
   // (The past's veil over a chart: from the left edge to now's hour.)
   const fade = (svg, top, bottom) => (ni > 0 ? svg.replace(/<\/svg>$/, `<rect class="ch-past" x="0" y="${top}" width="${r1(ni * w)}" height="${r1(bottom - top)}"/><line class="ch-now" x1="${r1(ni * w)}" x2="${r1(ni * w)}" y1="${top}" y2="${bottom}"/></svg>`) : svg);
 
@@ -287,11 +299,12 @@ export function dayCharts(hours, { tz, now = null, date = null, day = null } = {
   if (hi - lo < 8) [lo, hi] = [Math.floor((hi + lo) / 2 - 4), Math.ceil((hi + lo) / 2 + 4)];
   const ph = 136;
   const base = DAY_TOP + ph;
-  const y = v => r1(base - ((v - lo) / (hi - lo)) * ph);
+  // (The curve stands LOW_ROOM off the base: the low's words go under it, never across it.)
+  const y = v => r1(base - LOW_ROOM - ((v - lo) / (hi - lo)) * (ph - LOW_ROOM));
   const gid = `dt${id}`;
   const out = [`<defs>${linePaint(gid, TEMP_STOPS, lo, hi, DAY_TOP, base)}</defs>`];
-  const stepT = hi - lo > 14 ? 5 : 2;
-  for (let v = Math.ceil(lo / stepT) * stepT; v < hi; v += stepT) out.push(`<line class="ch-grid" x1="0" x2="${PLOT_W}" y1="${y(v)}" y2="${y(v)}"/><text class="ch-ax" x="${CHART_W}" y="${r1(y(v) + 3.5)}">${v}°</text>`);
+  const stepT = hi - lo > 9 ? 5 : 2;
+  for (let v = Math.ceil(lo / stepT) * stepT; v <= hi; v += stepT) out.push(`<line class="ch-grid" x1="0" x2="${PLOT_W}" y1="${y(v)}" y2="${y(v)}"/><text class="ch-ax" x="${CHART_W}" y="${r1(y(v) + 3.5)}">${v}°</text>`);
   out.push(`<line class="ch-base" x1="0" x2="${PLOT_W}" y1="${base}" y2="${base}"/>`);
   const pts = key => hours.map((h, i) => (h[key] == null ? null : [x(i), y(h[key])])).filter(Boolean);
   const tp = pts('temp');
@@ -312,38 +325,26 @@ export function dayCharts(hours, { tz, now = null, date = null, day = null } = {
     const own = above ? day?.hi : day?.lo;
     if (own != null && Math.round(own) !== Math.round(hours[i].temp)) continue;
     const yd = y(hours[i].temp);
-    const up = above ? yd - 11 >= 12 : yd + 21 > base - 2;
-    out.push(`<circle class="ch-hl" cx="${x(i)}" cy="${yd}" r="4.5"/>${valText(x(i), up ? yd - 11 : yd + 21, `${word} ${Math.round(hours[i].temp)}°`, 'ch-val ch-big')}`);
+    // (The low's words clear 體感's line too, when it runs just under.)
+    const under = Math.max(yd, hours[i].feels == null ? 0 : Math.min(y(hours[i].feels), yd + 12)) + 19;
+    const up = above ? yd - 11 >= 12 : under > base - 3;
+    out.push(`<circle class="ch-hl" cx="${x(i)}" cy="${yd}" r="4.5"/>${valText(offNow(x(i), nowX), up ? yd - 11 : under, `${word} ${Math.round(hours[i].temp)}°`, 'ch-val ch-big')}`);
   }
   for (const [i, t] of axis) out.push(`<text class="ch-t${i === ni ? ' ch-strong' : ''}" x="${r1(Math.min(PLOT_W - 12, Math.max(12, x(i))))}" y="${base + 17}">${t}</text>`);
   const temp = fade(`<svg class="ch ch-daytemp" data-graph="day" data-n="${n}" data-pw="${PLOT_W}" data-ys="${hours.map(h => (h.temp == null ? '' : y(h.temp))).join(',')}" viewBox="0 0 ${CHART_W} ${base + 24}" role="img" aria-label="${W('這一天的溫度與體感', 'Temperature and feels-like this day')}" xmlns="http://www.w3.org/2000/svg">${out.join('')}</svg>`, DAY_TOP - 12, base);
 
-  const dry = isDry(hours);
+  const dry = !rainShows(hours);
   const wet = hours.some(h => h.mm >= 0.1);
+  // (Said of the hours ahead, as the sheet's own chance of rain is: dayPop.)
+  const ahead = now == null ? [] : hours.filter(h => h.t + HOUR > now);
   const rain = dry ? '' : fade(chart('day-rain', hours.map((h, i) => ({ t: h.t, v: h.pop, fill: mmColour(h.mm), under: word.get(i) || '', strong: i === ni })), { max: 100, stops: RAIN_STOPS, tz, label: W('這一天的降雨機率', 'Chance of rain this day'), bars: true, ticks: RAIN_TICKS, minLabel: 10, fmt: v => `${Math.round(v)}%`, height: 70, dates: false }), TOP, TOP + 70);
-  const uv = hours.some(h => h.uv > 0) ? fade(chart('day-uv', hours.map((h, i) => ({ t: h.t, v: h.uv, under: word.get(i) || '', strong: i === ni })), { max: Math.max(11, ...hours.map(h => h.uv ?? 0)), stops: UV_STOPS, tz, label: W('這一天的紫外線', 'UV this day'), ticks: UV_TICKS, minLabel: 1, height: 56, dates: false }), TOP, TOP + 56) : '';
-  const rainNote = dry ? `<span class="wx-dch-note">${dryNote(hours)}</span>` : wet ? mmKey : '';
-  return `<div class="wx-dch"><p class="wx-dch-h">${glyph('thermo', { size: 16 })}${W('溫度', 'Temperature')}<span class="l-feels">${W('體感', 'Feels')}</span></p>${temp}</div>
-    <div class="wx-dch${dry ? ' is-dry' : ''}"><p class="wx-dch-h">${glyph('umbrella', { size: 16 })}${W('降雨機率', 'Chance of rain')} ${rainNote}</p>${rain}</div>
-    ${uv ? `<div class="wx-dch"><p class="wx-dch-h">${glyph('sun', { size: 16 })}${W('紫外線', 'UV')}</p>${uv}</div>` : ''}
+  const uv = hours.some(h => h.uv > 0) ? fade(chart('day-uv', hours.map((h, i) => ({ t: h.t, v: sunUv(hours, i), under: word.get(i) || '', strong: i === ni })), { max: Math.max(8, ...hours.map(h => h.uv ?? 0)), stops: UV_STOPS, tz, label: W('這一天的紫外線', 'UV this day'), ticks: UV_TICKS, minLabel: 1, height: 56, dates: false }), TOP, TOP + 56) : '';
+  const rainNote = dry ? `<span class="wx-dch-note">${dryNote(ahead.length ? ahead : hours)}</span>` : wet ? mmKey : '';
+  const head = (icon, color, name, more = '') => `<p class="wx-dch-h"><span class="q-tile sm" style="--t:var(--q-${color})">${glyph(icon, { size: 18 })}</span><b>${name}</b>${more}</p>`;
+  return `<div class="wx-dch">${head('thermo', 'red', W('溫度', 'Temperature'), `<span class="wx-dch-key l-feels">${W('體感', 'Feels like')}</span>`)}${temp}</div>
+    <div class="wx-dch${dry ? ' is-dry' : ''}">${head('umbrella', 'blue', W('降雨機率', 'Chance of rain'), rainNote)}${rain}</div>
+    ${uv ? `<div class="wx-dch">${head('sun', 'orange', W('紫外線', 'UV index'))}${uv}</div>` : ''}
     <i class="ch-xh" hidden></i><i class="ch-dh" hidden></i>`;
-}
-
-// What the crosshair reads at one hour of the day sheet: the time, then
-// every number for it.
-export function scrubHtml(h, { tz, aqi = null } = {}) {
-  if (!h) return '';
-  // (Every cell keeps its line under, so the read-out holds its height as the finger moves.)
-  const cell = (k, v, sub = '', tone = 'gray') => `<div data-tone="${tone}"><span>${k}</span><b>${v}</b><small>${sub || '&nbsp;'}</small></div>`;
-  const deg = v => (v == null ? '–' : `${Math.round(v)}°`);
-  const w = h.wind || {};
-  return `<div class="wx-scrub-time"><b>${clock(h.t, tz)}</b><span>${h.place ? `${e(h.place)} · ` : ''}${e(conditionText(h.condition?.code, h.condition?.text))}</span></div>
-    <div class="wx-scrub-vals">
-      ${cell(W('溫度', 'Temp'), deg(h.temp), `${W('體感', 'Feels')} ${deg(h.feels)}`, 'temp')}
-      ${cell(W('降雨', 'Rain'), h.pop == null ? '–' : `${h.pop}%`, h.mm >= 0.1 ? `${h.mm} mm` : '', 'rain')}
-      ${cell(W('紫外線', 'UV'), h.uv ?? '–', h.uv >= 3 ? W('要防曬', 'cover up') : '', h.uv == null ? 'gray' : toneOf(uvColor(h.uv)))}
-      ${aqi ? cell(W('空氣', 'Air'), String(aqi.aqi), aqi.pm25 != null ? `PM2.5 ${aqi.pm25}` : '', toneOf(aqiColor(aqi.aqi))) : cell(W('濕度', 'Humidity'), h.humidity == null ? '–' : `${h.humidity}%`, w.speed != null ? `${W('風', 'Wind')} ${Math.round(w.speed)} km/h` : '', 'humidity')}
-    </div>`;
 }
 
 // The read-out for a picked column: "10/3 週六 13:00 · 學校 · …", or a day's.

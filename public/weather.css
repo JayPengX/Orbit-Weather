@@ -343,61 +343,123 @@ body {
   gap: 6px;
   font-size: 17px;
 }
-.wx-day-icon {
-  line-height: 0;
-}
 .wx-dayg {
-  margin-top: 8px;
+  margin-top: 16px;
   padding: 12px 14px 14px;
   border-radius: var(--q-r-card, 22px);
   background: var(--q-surface);
 }
-.wx-scrub {
-  display: grid;
-  gap: 10px;
-  padding: 4px 2px 12px;
-  border-bottom: 0.5px solid var(--q-sep);
+/* The day's hero: when and where, the high (the low quieter beside it) and the
+   sky, 體感, then three figures on the card's own wells. An hour under a finger
+   reads in the same places. */
+.ot-hero.wx-dhero {
+  margin-top: 12px;
+  padding: 16px 18px 18px;
 }
-.wx-scrub-time {
+.wx-dh-when {
   display: flex;
   align-items: baseline;
   gap: 8px;
-}
-.wx-scrub-time b {
-  font: 600 20px/1.1 var(--q-font-rounded, var(--q-font));
-  font-variant-numeric: tabular-nums;
-}
-.wx-scrub-time span {
-  color: var(--q-label-2);
-  font-size: 14px;
-}
-/* The read-out: four numbers as an even two-by-two, a label over its number over
-   its line, no boxes; the same shape for the whole day and for an hour. */
-.wx-scrub-vals,
-.wx-scrub-vals.is-sum {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px 16px;
-}
-.wx-scrub-vals div {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-.wx-scrub-vals span,
-.wx-scrub-vals small {
-  overflow: hidden;
-  color: var(--q-label-2);
-  font: 400 13px/18px var(--q-font);
+  margin: 0;
+  color: var(--q-hc-quiet);
+  font: 500 15px/20px var(--q-font);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+.wx-dh-when b {
+  color: var(--q-hc-on);
+  font-weight: 700;
+}
+.wx-dh-when span {
+  overflow: hidden;
+  min-width: 0;
   text-overflow: ellipsis;
 }
-.wx-scrub-vals b {
-  font: 400 21px/26px var(--nv-display, var(--q-font));
+.wx-dh-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
+}
+.wx-dh-big {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font: 700 60px/64px var(--nv-display, var(--q-font));
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.045em;
   white-space: nowrap;
+}
+.wx-dh-big i {
+  color: var(--q-hc-quiet);
+  font-size: 34px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.wx-dh-sky {
+  display: grid;
+  justify-items: end;
+  min-width: 0;
+  text-align: right;
+}
+.wx-dh-sky b {
+  font: 700 17px/22px var(--q-font);
+}
+.wx-dh-line {
+  display: flex;
+  gap: 14px;
+  margin: 2px 0 0;
+  color: var(--q-hc-quiet);
+  font: 500 15px/20px var(--q-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.wx-dh-figs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+.wx-dh-figs > div {
+  display: grid;
+  min-width: 0;
+  padding: 9px 12px 10px;
+  border-radius: var(--q-r-cell, 12px);
+  background: var(--q-hc-well);
+}
+.wx-dh-figs :is(span, small) {
+  color: var(--q-hc-quiet);
+  font: 500 13px/18px var(--q-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.wx-dh-figs b {
+  font: 700 22px/27px var(--nv-display, var(--q-font));
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+@media (max-width: 359px) {
+  .wx-dh-big {
+    font-size: 52px;
+  }
+  .wx-dh-figs {
+    gap: 6px;
+  }
+  .wx-dh-figs > div {
+    padding-inline: 9px 6px;
+  }
+  .wx-dh-figs :is(span, small) {
+    font-size: 12px;
+  }
+  .wx-dh-main {
+    gap: 8px;
+  }
+  .wx-dh-sky b {
+    font-size: 15px;
+  }
 }
 .wx-dayg-plot {
   position: relative;
@@ -406,57 +468,53 @@ body {
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-.wx-dch {
-  margin-top: 12px;
+.wx-dch + .wx-dch {
+  margin-top: 20px;
 }
 .wx-dch-h {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 4px 2px 0;
-  font: 600 15px/20px var(--q-font);
+  margin: 0;
 }
-.wx-dch-h span {
+.wx-dch-h > b {
+  font: 600 17px/22px var(--q-font);
+  white-space: nowrap;
+}
+.wx-dch-h > :last-child:not(b) {
+  margin-left: auto;
+}
+.wx-dch-key {
   color: var(--q-label-2);
-  font-size: 13px;
-  font-weight: 500;
+  font: 500 13px/18px var(--q-font);
 }
-.wx-dch-h span::before {
+.wx-dch-key::before {
   content: '';
   display: inline-block;
   width: 14px;
   height: 3px;
-  margin-right: 4px;
+  margin-right: 5px;
   vertical-align: middle;
   border-radius: 2px;
 }
-.wx-dch-h > span:first-of-type {
-  margin-left: auto;
-}
-.wx-dch-h .l-feels::before {
+.wx-dch-key.l-feels::before {
   background: repeating-linear-gradient(90deg, var(--q-label-3) 0 4px, transparent 4px 7px);
 }
-.wx-dch-h .l-mm::before {
+.wx-dch-key.l-mm::before {
   width: 26px;
   height: 8px;
   border-radius: 4px;
-  background: linear-gradient(90deg, #a9d3fb, #3b8cea 45%, #1f5fd6 75%, #5b3fd6);
 }
-.wx-dch-h .wx-dch-note {
-  color: var(--q-label);
-  font-size: 15px;
-  font-weight: 600;
+.wx-dch-note {
+  font: 600 17px/22px var(--q-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
-.wx-dch-h .wx-dch-note::before {
-  display: none;
-}
-.wx-dch.is-dry {
-  margin-top: 10px;
-  padding: 10px 2px 2px;
-  border-top: 0.5px solid var(--q-sep);
-}
-.wx-dch.is-dry .wx-dch-h {
-  margin: 0;
+@media (max-width: 359px) {
+  .wx-dch-h > b,
+  .wx-dch-note {
+    font-size: 15px;
+  }
 }
 .wx-grid {
   display: grid;
@@ -1899,6 +1957,26 @@ button.ot-g {
   font: 500 14px/19px var(--q-font);
   overflow-wrap: anywhere;
 }
+/* (Umbrella, Clothes ran under their badge on a 320 phone.) */
+@media (max-width: 359px) {
+  .wx-tip {
+    column-gap: 6px;
+    padding-inline: 12px;
+  }
+  .wx-tip-name {
+    font-size: 16px;
+    line-height: 22px;
+  }
+  .wx-tip-ic {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+  .wx-tip-ic svg {
+    width: 19px;
+    height: 19px;
+  }
+}
 /* (A sheet's tiles: the same, under the sheet's heading.) */
 .q-sheet-h + .wx-tips,
 .q-sheet-head + .wx-tips {
@@ -2222,9 +2300,6 @@ button.ot-g {
   .wx-half b {
     font-size: 14px;
   }
-  .wx-scrub-vals {
-    column-gap: 12px;
-  }
 }
 /* (版面 on a 320 phone: the card's name alone, its line would be cut.) */
 @media (max-width: 359px) {
@@ -2318,6 +2393,11 @@ html[data-app] .ot-temp {
   letter-spacing: -0.06em;
 }
 html[data-app] .ot-cond { font-weight: 700; font-size: 20px; }
+/* (Partly cloudy ran over the number on a 320 phone.) */
+@media (max-width: 359px) {
+  html[data-app] .ot-temp { font-size: 72px; }
+  html[data-app] .ot-cond { font-size: 16px; }
+}
 html[data-app] .wx-radar {
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.12);
@@ -2398,13 +2478,11 @@ html[data-app] .ot-reads .ot-g-sub { grid-row: 3; grid-column: 1 / -1; align-sel
 html[data-app] .ot-reads :is(.k-wind, .k-air) .ot-g-sub { word-break: keep-all; }
 html[data-app] .ot-reads :is(.ot-gt, .ot-gr) { display: none; }
 
-/* The sheets (Jay 12-17: "ugly outdated sheet"): a metric's head and the day's numbers are tiles
-   in their level's colour, as 今日數據's are, white on them, the number heavy. A graph sits on its
-   card flat: no faded area under a line, no blended key. */
+/* A metric's sheet opens on the card tapped in 今日數據: the surface washed with its level's
+   colour, its glyph on a badge of it, words in the page's own (12-28: the solid slabs went here
+   too). A graph sits on its card flat: no faded area under a line, no blended key. */
 html[data-app] [data-tone] { --tile: oklch(0.5 0.04 255); }
 html[data-app] [data-tone='rain'] { --tile: oklch(0.52 0.15 258); }
-html[data-app] [data-tone='temp'] { --tile: oklch(0.56 0.16 32); }
-html[data-app] [data-tone='humidity'] { --tile: oklch(0.54 0.11 220); }
 html[data-app] [data-tone='green'] { --tile: oklch(0.54 0.14 150); }
 html[data-app] [data-tone='yellow'] { --tile: oklch(0.58 0.13 88); }
 html[data-app] [data-tone='orange'] { --tile: oklch(0.58 0.16 50); }
@@ -2419,18 +2497,20 @@ html[data-app] .wx-card-head {
   gap: 6px 12px;
   padding: 16px 18px 18px;
   border-radius: 22px;
-  background: var(--tile);
-  color: #fff;
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in oklab, var(--tile) 34%, transparent), transparent 70%),
+    color-mix(in oklab, var(--tile) 9%, var(--o2-card, var(--q-surface)));
+  color: var(--q-label);
 }
-html[data-app] .wx-card-head .wx-ic { display: block; grid-area: ic; color: rgba(255, 255, 255, 0.9); line-height: 0; }
-html[data-app] .wx-card-head .wx-ic svg { width: 32px; height: 32px; }
+html[data-app] .wx-card-head .wx-ic { display: grid; grid-area: ic; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--tile); color: #fff; line-height: 0; }
+html[data-app] .wx-card-head .wx-ic svg { width: 26px; height: 26px; }
 html[data-app] .wx-card-title { grid-area: sum; min-width: 0; }
-html[data-app] .wx-card-title p { color: rgba(255, 255, 255, 0.85); font: 600 15px/20px var(--q-font); }
-html[data-app] .wx-card-title p.is-on { color: #fff; font-weight: 700; }
+html[data-app] .wx-card-title p { color: var(--q-label-2); font: 600 15px/20px var(--q-font); }
+html[data-app] .wx-card-title p.is-on { color: var(--q-label); font-weight: 700; }
 html[data-app] .wx-big,
 html[data-app] .wx-rain-big {
   grid-area: big;
-  color: #fff;
+  color: var(--q-label);
   font: 800 56px/60px var(--nv-display, var(--q-font));
   letter-spacing: -0.035em;
   text-align: left;
@@ -2439,31 +2519,14 @@ html[data-app] .wx-big small,
 html[data-app] .wx-air .wx-big small {
   display: inline;
   margin: 0 0 0 8px;
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--q-label-2);
   font: 700 20px/1 var(--q-font);
   letter-spacing: 0;
 }
 html[data-app] .wx-rain-big small { margin-left: 2px; }
 
-html[data-app] .wx-scrub { gap: 12px; padding: 2px 0 14px; border-bottom: 0; }
-html[data-app] .wx-scrub-time b { font: 800 22px/26px var(--q-font); }
-html[data-app] .wx-scrub-vals,
-html[data-app] .wx-scrub-vals.is-sum { gap: 8px; }
-html[data-app] .wx-scrub-vals div {
-  gap: 2px;
-  padding: 10px 12px 11px;
-  border-radius: 16px;
-  background: var(--tile);
-  color: #fff;
-}
-html[data-app] .wx-scrub-vals span { color: rgba(255, 255, 255, 0.82); font: 700 13px/18px var(--q-font); }
-html[data-app] .wx-scrub-vals small { color: rgba(255, 255, 255, 0.82); font: 600 13px/18px var(--q-font); }
-html[data-app] .wx-scrub-vals b { font: 800 26px/30px var(--nv-display, var(--q-font)); letter-spacing: -0.02em; }
-@media (max-width: 359px) { html[data-app] .wx-scrub-vals b { font-size: 22px; } }
-
 html[data-app] svg.ch path[mask] { display: none; }
-html[data-app] .l-mm::before,
-html[data-app] .wx-dch-h .l-mm::before {
+html[data-app] .l-mm::before {
   background: linear-gradient(90deg, #a9d3fb 0 25%, #3b8cea 25% 50%, #1f5fd6 50% 75%, #5b3fd6 75%);
 }
 

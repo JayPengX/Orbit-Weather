@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanPin, pinActiveAt, activePin, scheduleText, encodeData, decodeData, mergeData, emptyData, planNotices, taipeiClock, newPinId, offPlan, sameSquare } from '../public/lib/pins.mjs';
 import { uvGraph, rainGraph, airGraph, dayCharts, readout, CHART_W } from '../public/lib/graph.mjs';
-import { adviceSheet, airCols, airCard, rainCard, rainSummary, daySheet, sheetHours, keepPast, dayTips, hoursFrom, colsFor, uvCols, uvDays, daysCols, metricSheet, offGroups, dayOffSec, placeName } from '../public/lib/cards.mjs';
+import { adviceSheet, hourRead, airCols, airCard, rainCard, rainSummary, daySheet, sheetHours, keepPast, dayTips, hoursFrom, colsFor, uvCols, uvDays, daysCols, metricSheet, offGroups, dayOffSec, placeName } from '../public/lib/cards.mjs';
 import { nowHtml as skyPage } from '../public/lib/pages.mjs';
 import { cellOf, loadLocal, saveLocal, isFresh, fetchForecast, fetchWhere, searchSpots, spotAt, placeLines, getPosition, FRESH_MS, RECHECK_MS, dataAge } from '../public/lib/api.mjs';
 import { clock, dateOf, dayLabel, weekday, uvLevel, windDir, conditionKind } from '../public/lib/format.mjs';
@@ -390,7 +390,28 @@ test('the cards: the owner\'s order and the hidden ones, kept on the pass, the n
 
 test('the day sheet: its read-out (the days around it are the app’s strip)', () => {
   const html = daySheet(forecast, '2026-10-03', { now: NOW, lat: 25.03, lon: 121.57 });
-  assert.match(html, /class="wx-scrub"/);
+  // One hero, in the day's sky's colour; the hour under a finger reads in the same shape (it holds its height).
+  assert.equal((html.match(/q-hero-card/g) || []).length, 1);
+  const day = forecast.days.find(d => d.date === '2026-10-03');
+  assert.ok(html.includes(`${Math.round(day.hi)}°<i>${Math.round(day.lo)}°</i>`), 'the high and the low');
+  const shape = x => [...x.matchAll(/<(p|strong|small|div)\b/g)].map(m => m[1]).join();
+  const hour = hourRead(forecast.hours[3], forecast.tz);
+  assert.ok(shape(html).includes(shape(hour)), 'the hour in the day\'s own shape');
+});
+
+test('the day sheet\'s graph: the low\'s words never across the line at now, no chart of 10%s (Jay 2026-12-28)', () => {
+  const start = tpe('2026-10-02T00:00:00');
+  const at = low => Array.from({ length: 24 }, (_, i) => ({ t: start + i * H, temp: i === low ? 9 : 12 + Math.min(i, 7), feels: i === low ? 8 : 11 + Math.min(i, 7), pop: 10, mm: 0, uv: 0 }));
+  for (const low of [6, 7, 8, 9]) {
+    const svg = dayCharts(at(low), { tz: 'Asia/Taipei', now: start + 7.2 * H, date: '2026-10-02' });
+    const nowX = Number(svg.match(/class="ch-now" x1="([\d.]+)"/)[1]);
+    const x = Number(svg.match(/class="ch-val ch-big" x="([\d.]+)"[^>]*>最低/)[1]);
+    assert.ok(Math.abs(x - nowX) >= 30, `the low at ${low}時: its words ${Math.abs(x - nowX)} from now`);
+  }
+  const rain = pops => dayCharts(at(8).map((h, i) => ({ ...h, pop: pops(i) })), { tz: 'Asia/Taipei', now: start + 7.2 * H, date: '2026-10-02' });
+  assert.doesNotMatch(rain(() => 10), /data-graph="day-rain"/, '10% all day: the words, not a chart');
+  assert.match(rain(i => (i < 5 ? 20 : 10)), /最高 10%/, 'said of the hours ahead, as the number above says');
+  assert.match(rain(i => (i === 15 ? 40 : 10)), /data-graph="day-rain"/);
 });
 
 // ---- 我的行程 ----

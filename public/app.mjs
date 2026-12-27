@@ -24,8 +24,8 @@ const pinPlace = pin => (pin?.county ? { county: pin.county, town: pin.town || n
 // (A stop from later in the day leaves the morning's going there as it is.)
 const offAllDay = o => Boolean(o && (!o.from || o.from <= '08:00'));
 useHolidays((date, pin) => Boolean(twHoliday(date)) || Boolean(pin && offAllDay(dayOffOn(date, pinPlace(pin), pinNeed(pin)))));
-import { placeName, daySheet, sheetHours, keepPast, infoCard, adviceSheet, colsFor, rangeOf, metricSheet } from './lib/cards.mjs';
-import { readout, scrubHtml, colAt, colSpot, chartWidth, PLOT_BOTTOM } from './lib/graph.mjs';
+import { placeName, daySheet, hourRead, sheetHours, keepPast, infoCard, adviceSheet, colsFor, rangeOf, metricSheet } from './lib/cards.mjs';
+import { readout, colAt, colSpot, chartWidth, PLOT_BOTTOM } from './lib/graph.mjs';
 import { dateOf, staleText, hereNote } from './lib/format.mjs';
 import { readAsk, answerOf } from './lib/ask.mjs';
 import { testForecast } from './lib/testing.mjs';
@@ -1060,7 +1060,7 @@ function openDay(key, date, hour) {
 // (back to that hour each time, the graph stayed stuck there, Jay 12-19).
 function armScrub(d, f, date, hour) {
   const plot = d.querySelector('.wx-dayg-plot');
-  const read = d.querySelector('.wx-scrub');
+  const read = d.querySelector('.wx-dh-read');
   if (!plot || !read) return;
   const summary = read.innerHTML;
   const hours = sheetHours(f, date, Date.now());
@@ -1073,7 +1073,7 @@ function armScrub(d, f, date, hour) {
   const put = i => {
     if (i === shown) return;
     shown = i;
-    read.innerHTML = scrubHtml(hours[i], { tz: f.tz });
+    read.innerHTML = hourRead(hours[i], f.tz);
     const b = plot.getBoundingClientRect();
     const r = temp.getBoundingClientRect();
     const last = svgs[svgs.length - 1].getBoundingClientRect();
