@@ -57,14 +57,43 @@ export const skyStyle = color => kitUI.heroStyle?.(color) || `--q-hc-b:${color}`
 // ---- The sky, and what's said at the top (lib/pages.mjs draws the page) ---------------------
 
 // The sky's moving layer (rain, stars, drifting cloud), behind the words.
+// The layer names its own sky (weather.css draws by it), so a day's sheet can
+// lay one hour's sky over the day's and fade between them (fxTo).
 const FX = { clear: 3, part: 3, cloud: 3, rain: 14, storm: 14 };
 const fxHtml = sky => {
   const kind = /sky-(\w+)/.exec(sky)?.[1] || 'cloud';
-  const n = /sky-night/.test(sky) && (kind === 'clear' || kind === 'part') ? 12 : FX[kind] || 3;
+  const night = /sky-night/.test(sky);
+  const n = night && (kind === 'clear' || kind === 'part') ? 12 : FX[kind] || 3;
+  const cls = `sky-${kind} ${night ? 'sky-night' : 'sky-day'}`;
   // Scattered the same way every time (no flicker on a redraw).
   const i = k => `<i style="--x:${(k * 37 + 11) % 100};--y:${(k * 53 + 7) % 64};--d:${-((k * 0.37) % 1).toFixed(2)};--s:${(0.6 + ((k * 29) % 10) / 20).toFixed(2)}"></i>`;
-  return `<div class="wx-fx" aria-hidden="true">${Array.from({ length: n }, (_, k) => i(k)).join('')}</div>`;
+  return `<div class="wx-fx ${cls}" data-sky="${cls}" aria-hidden="true">${Array.from({ length: n }, (_, k) => i(k)).join('')}</div>`;
 };
+// The hour under a finger on a day's sheet moves its own sky (Jay 12-28: rain
+// falling behind a dry 08:00 陰 read as rain): the same rule as the word and
+// the picture it reads (skyOf: the hour's condition), day or night.
+export const hourSky = h => skyOf({ condition: h?.condition, day: h?.day ?? true });
+// Fade a card's moving layer to another sky, or none when it already shows it.
+// (The CSS fades it; with reduced motion it simply swaps.)
+export function fxTo(card, sky, doc = globalThis.document) {
+  if (!card || !doc) return;
+  const want = /sky-(\w+) sky-(\w+)/.exec(sky)?.[0] || sky;
+  const cur = [...card.querySelectorAll('.wx-fx')].filter(x => !x.classList.contains('is-out')).pop();
+  if (cur?.dataset.sky === want) return;
+  const t = doc.createElement('template');
+  t.innerHTML = fxHtml(want);
+  const next = t.content.firstElementChild;
+  next.classList.add('is-in');
+  if (cur) cur.after(next);
+  else card.prepend(next);
+  if (cur) {
+    cur.classList.add('is-out');
+    setTimeout(() => cur.remove(), 450);
+  }
+  // (Two frames: the new layer is laid out at 0 before it fades in.)
+  const raf = globalThis.requestAnimationFrame || (f => setTimeout(f, 16));
+  raf(() => raf(() => next.classList.remove('is-in')));
+}
 
 // The heads-up under the numbers: rain starting (or easing) within 2 hours.
 // The radar's shower is its own panel (Jay 2026-11-10: a small pill was easy

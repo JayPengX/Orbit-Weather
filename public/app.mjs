@@ -24,7 +24,7 @@ const pinPlace = pin => (pin?.county ? { county: pin.county, town: pin.town || n
 // (A stop from later in the day leaves the morning's going there as it is.)
 const offAllDay = o => Boolean(o && (!o.from || o.from <= '08:00'));
 useHolidays((date, pin) => Boolean(twHoliday(date)) || Boolean(pin && offAllDay(dayOffOn(date, pinPlace(pin), pinNeed(pin)))));
-import { placeName, daySheet, hourRead, sheetHours, keepPast, infoCard, adviceSheet, colsFor, rangeOf, metricSheet } from './lib/cards.mjs';
+import { placeName, daySheet, hourRead, hourSky, fxTo, sheetHours, keepPast, infoCard, adviceSheet, colsFor, rangeOf, metricSheet } from './lib/cards.mjs';
 import { readout, colAt, colSpot, chartWidth, PLOT_BOTTOM } from './lib/graph.mjs';
 import { dateOf, staleText, hereNote } from './lib/format.mjs';
 import { readAsk, answerOf } from './lib/ask.mjs';
@@ -1063,6 +1063,10 @@ function armScrub(d, f, date, hour) {
   const read = d.querySelector('.wx-dh-read');
   if (!plot || !read) return;
   const summary = read.innerHTML;
+  // (The hero's moving layer follows the hour too: rain only behind a rainy
+  // hour, Jay 12-28; back to the day's sky on release.)
+  const card = read.closest('.wx-dhero');
+  const daySky = card?.querySelector('.wx-fx')?.dataset.sky;
   const hours = sheetHours(f, date, Date.now());
   const temp = plot.querySelector('svg.ch-daytemp');
   const xh = plot.querySelector('.ch-xh');
@@ -1074,6 +1078,7 @@ function armScrub(d, f, date, hour) {
     if (i === shown) return;
     shown = i;
     read.innerHTML = hourRead(hours[i], f.tz);
+    fxTo(card, hourSky(hours[i]));
     const b = plot.getBoundingClientRect();
     const r = temp.getBoundingClientRect();
     const last = svgs[svgs.length - 1].getBoundingClientRect();
@@ -1093,6 +1098,7 @@ function armScrub(d, f, date, hour) {
     xh.hidden = true;
     dh.hidden = true;
     read.innerHTML = summary;
+    if (daySky) fxTo(card, daySky);
   };
   let down = false;
   let want = null;

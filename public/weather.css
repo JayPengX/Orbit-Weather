@@ -52,7 +52,15 @@ body {
   position: absolute;
   display: block;
 }
-.sky-clear.sky-day .wx-fx i:first-child {
+/* (A day's sheet fading from one hour's sky to another's: fxTo.) */
+.wx-fx {
+  transition: opacity 0.4s ease;
+}
+.wx-fx.is-in,
+.wx-fx.is-out {
+  opacity: 0;
+}
+.wx-fx.sky-clear.sky-day i:first-child {
   top: -90px;
   right: -80px;
   width: 300px;
@@ -61,9 +69,9 @@ body {
   background: radial-gradient(closest-side, rgba(255, 232, 150, 0.6), rgba(255, 205, 100, 0.18) 55%, transparent);
   animation: wx-glow 7s ease-in-out infinite alternate;
 }
-.sky-part .wx-fx i,
-.sky-cloud .wx-fx i,
-.sky-clear.sky-day .wx-fx i:not(:first-child) {
+.wx-fx.sky-part i,
+.wx-fx.sky-cloud i,
+.wx-fx.sky-clear.sky-day i:not(:first-child) {
   top: calc(var(--y) * 1%);
   left: -40%;
   width: 70%;
@@ -73,11 +81,11 @@ body {
   animation: wx-drift calc(var(--s) * 40s) linear infinite;
   animation-delay: calc(var(--d) * 12s);
 }
-.sky-clear.sky-day .wx-fx i:not(:first-child) {
+.wx-fx.sky-clear.sky-day i:not(:first-child) {
   opacity: 0.5;
 }
-.sky-night.sky-clear .wx-fx i,
-.sky-night.sky-part .wx-fx i {
+.wx-fx.sky-night.sky-clear i,
+.wx-fx.sky-night.sky-part i {
   top: calc(var(--y) * 1%);
   left: calc(var(--x) * 1%);
   width: 2px;
@@ -88,8 +96,8 @@ body {
   animation: wx-twinkle calc(var(--s) * 3s) ease-in-out infinite;
   animation-delay: calc(var(--d) * 3s);
 }
-.sky-rain .wx-fx i,
-.sky-storm .wx-fx i {
+.wx-fx.sky-rain i,
+.wx-fx.sky-storm i {
   top: -30px;
   left: calc(var(--x) * 1%);
   width: 1.5px;
@@ -99,7 +107,7 @@ body {
   animation: wx-radar calc(0.7s + var(--s) * 0.5s) linear infinite;
   animation-delay: calc(var(--d) * 1s);
 }
-.sky-storm .wx-fx::after {
+.wx-fx.sky-storm::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -961,6 +969,9 @@ svg.ch {
   .wx-fx::after,
   .wx-day-sheet > * {
     animation: none !important;
+  }
+  .wx-fx {
+    transition: none;
   }
 }
 
