@@ -399,15 +399,29 @@ test('the day sheet: its read-out (the days around it are the app’s strip)', (
   assert.ok(shape(html).includes(shape(hour)), 'the hour in the day\'s own shape');
 });
 
-test('我的行程\'s day graph: a line a stay, each place named; never one curve across a move (Jay 2026-12-28)', () => {
+test('我的行程\'s day graph: one unbroken line across each move, each place named under its hours (Jay 2026-12-28: "Fix this")', () => {
   const start = tpe('2026-10-02T00:00:00');
-  const day = place => Array.from({ length: 24 }, (_, i) => ({ t: start + i * H, temp: i < 8 || i >= 18 ? 12 : 9 + i / 4, feels: 10, pop: 0, mm: 0, uv: 0, place: place(i) }));
-  const lines = svg => (svg.match(/class="ch-tline" d="([^"]*)"/)[1].match(/M/g) || []).length;
-  const route = dayCharts(day(i => (i < 8 || i >= 18 ? '示範家' : '示範高中')), { tz: 'Asia/Taipei' });
-  assert.equal(lines(route), 3, 'home, school, home');
+  // (A colder school than home: the step at each move is where a line a stay broke.)
+  const temp = i => (i < 8 || i >= 17 ? 15 + (i % 3) / 10 : i === 8 ? 14.6 : 16 + Math.min(i - 8, 4));
+  const day = place => Array.from({ length: 24 }, (_, i) => ({ t: start + i * H, temp: temp(i), feels: temp(i) - 0.5, pop: 0, mm: 0, uv: 0, place: place(i) }));
+  const path = (svg, cls) => svg.match(new RegExp(`class="${cls}" d="([^"]*)"`))[1];
+  const moves = d => (d.match(/M/g) || []).length;
+  const route = dayCharts(day(i => (i < 8 || i >= 17 ? '示範家' : '示範高中')), { tz: 'Asia/Taipei' });
+  assert.equal(moves(path(route, 'ch-tline')), 1, 'the temperature: one line, no gap at a move');
+  assert.equal(moves(path(route, 'ch-fline')), 1, '體感: one line too');
+  // (It runs the whole day: from the first hour's x to the last's.)
+  const ends = d => [Number(d.match(/^M([\d.]+),/)[1]), Number(d.match(/([\d.]+),[\d.]+$/)[1])];
+  const xs = [...route.matchAll(/class="ch-stay" x="([\d.]+)"[^>]*width="([\d.]+)"/g)].map(m => [Number(m[1]), Number(m[1]) + Number(m[2])]);
+  const [a, z] = ends(path(route, 'ch-tline'));
+  assert.ok(a > xs[0][0] && a < xs[0][1] && z > xs[2][0] && z < xs[2][1], 'from the first stay\'s first hour to the last stay\'s last');
   assert.deepEqual([...route.matchAll(/class="ch-stay-t"[^>]*>([^<]*)</g)].map(m => m[1]), ['示範家', '示範高中', '示範家']);
+  // The high and low are the day's own, wherever they fall (a move's hour too, when it really is the coldest).
+  assert.match(route, />最高 20°</);
+  assert.match(route, />最低 15°</);
+  // The finger reads every hour, across the moves.
+  assert.equal(route.match(/data-ys="([^"]*)"/)[1].split(',').filter(Boolean).length, 24);
   const one = dayCharts(day(() => undefined), { tz: 'Asia/Taipei' });
-  assert.equal(lines(one), 1);
+  assert.equal(moves(path(one, 'ch-tline')), 1);
   assert.doesNotMatch(one, /ch-stay/);
   // A stay too short for its name: its block, no words cut.
   assert.equal((dayCharts(day(i => (i === 9 ? '示範公園' : '示範家')), { tz: 'Asia/Taipei' }).match(/class="ch-stay-t"/g) || []).length, 2);

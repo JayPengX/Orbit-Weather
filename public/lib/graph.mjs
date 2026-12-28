@@ -317,9 +317,10 @@ export function dayCharts(hours, { tz, now = null, date = null, day = null } = {
   const stepT = hi - lo > 9 ? 5 : 2;
   for (let v = Math.ceil(lo / stepT) * stepT; v <= hi; v += stepT) out.push(`<line class="ch-grid" x1="0" x2="${PLOT_W}" y1="${y(v)}" y2="${y(v)}"/><text class="ch-ax" x="${CHART_W}" y="${r1(y(v) + 3.5)}">${v}°</text>`);
   out.push(`<line class="ch-base" x1="0" x2="${PLOT_W}" y1="${base}" y2="${base}"/>`);
-  // (我的行程: a line a stay. Joined across a move, a warm place to a colder one an hour
-  // later drew as the weather falling, Jay 12-28.)
-  const line = key => stays.map(st => smooth(st.map(i => (hours[i][key] == null ? null : [x(i), y(hours[i][key])])).filter(Boolean), DAY_TOP - 12, base)).join('');
+  // (我的行程: one line through the whole day, across each move too, the place named on its
+  // block under its hours. A line a stay broke the day into pieces with a gap and a cliff at
+  // each move, Jay 12-28: "Fix this".)
+  const line = key => smooth(hours.map((h, i) => (h[key] == null ? null : [x(i), y(h[key])])).filter(Boolean), DAY_TOP - 12, base);
   out.push(`<path class="ch-fline" d="${line('feels')}"/><path class="ch-tline" d="${line('temp')}" stroke="url(#${gid})"/>`);
   // The high and low: a dot, the words just above (the high) or under (the
   // low), the other way when there's no room; a halo where they cross a line.
