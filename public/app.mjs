@@ -616,8 +616,7 @@ async function placeOfRow(row, session) {
 
 // 問天氣 (Jay 11-10, code first): a question typed in the search (明天竹北會下雨嗎,
 // 週六合歡山會下雪嗎) read by code (lib/ask.mjs) and answered from the forecast
-// by code; a place it can't find is asked of the AI door on a tap (weather-ask:
-// where it is, nothing more). The answer opens the place's 天氣.
+// by code. The answer opens the place's 天氣.
 async function forecastAt(lat, lon, day) {
   const kept = cachedForecast(state.local, cellOf(lat, lon));
   if (kept && isFresh(kept) && kept.f?.days?.some(d => d.date === day)) return kept.f;
@@ -634,9 +633,6 @@ const askRowHtml = (place, a) =>
   a.verdict == null
     ? `<button class="q-cell wx-ask-row" type="button" data-find-place="${askPlaceAttr(place)}"><span class="q-cell-text"><small>${e(a.head)}</small><span>${e(a.line)}</span></span></button>`
     : `<button class="q-cell wx-ask-row wx-ask-a" type="button" data-find-place="${askPlaceAttr(place)}" aria-label="${e(`${a.head}：${a.line}`)}"><span class="wx-ask-art" aria-hidden="true">${conditionArt(a.code, a.codeText, true, { size: 44 })}</span><span class="q-cell-text" aria-hidden="true"><small>${e(a.head)}</small><b class="wx-ask-verdict">${e(a.verdict)}</b><span class="wx-ask-facts">${a.hi != null ? `<span class="wx-ask-temp num">${a.lo}°<i>–</i>${a.hi}°</span>` : ''}${a.chips.map(c => `<span class="wx-ask-chip">${e(c)}</span>`).join('')}</span></span></button>`;
-// While the AI finds the place: the answer's own shape shimmering, under the Orbit AI mark (Jay 11-11).
-const askWaitHtml = text =>
-  `<div class="q-cell wx-ask-row wx-ask-a wx-ask-wait" aria-busy="true" role="status"><span class="wx-ask-art q-skel" aria-hidden="true"></span><span class="q-cell-text"><small class="wx-ask-doing"><span class="q-ai-mark" aria-hidden="true">${kitUI.icons?.ai || ''}</span>${e(text)}</small><i class="q-skel wx-sk-verdict" aria-hidden="true"></i><i class="q-skel wx-sk-facts" aria-hidden="true"></i></span></div>`;
 const askNoteHtml = (text, attr = '') => `<div class="q-cell wx-ask-row"${attr}><span class="q-cell-text"><span class="wx-ask-note">${e(text)}</span></span></div>`;
 async function answerAsk(ask, place, name) {
   const f = await forecastAt(place.lat, place.lon, ask.day).catch(() => null);
@@ -657,7 +653,6 @@ function findSheet() {
   // Nothing typed: where the phone is, to add as a place (what 用目前位置 did).
   const start = () => (here?.lat != null && here.place?.town ? `${placeRowHtml([here.place.county || '', here.place.town, here.lat, here.lon], W('目前位置', 'Current location'))}` : '');
   let asked = 0;
-  let lastAsk = null;
   const session = spotSession();
   const fill = async () => {
     const text = input.value;
@@ -667,12 +662,11 @@ function findSheet() {
     const ask = readAsk(text, townships, { today: dateOf(Date.now()), here });
     if (n !== asked) return;
     if (ask) {
-      lastAsk = { ask, text };
       const place = ask.place || (ask.here && here?.lat != null ? { county: here.place?.county || '', town: here.place?.town || '', lat: here.lat, lon: here.lon } : null);
       if (!place) {
-        // (A place code can't find: asked of the AI only on a tap.)
+        // (A place not among the townships: a landmark's forecast is one tap away, the place itself searched.)
         list.innerHTML = ask.unknown
-          ? `<button class="q-cell wx-ask-row" type="button" data-ask-ai data-ai-tap><span class="q-cell-icon wx-ask-spark" aria-hidden="true">${kitUI.icons?.ai || kitUI.icons?.spark || ''}</span><span class="q-cell-text"><span>${e(W(`問問「${ask.unknown}」的天氣`, `Ask about ${ask.unknown}`))}</span><small>${e(W('用 AI 找出這個地方在哪，天氣照 Orbit 的預報', 'AI finds where it is; the weather is Orbit’s forecast'))}</small></span></button>`
+          ? askNoteHtml(W(`找不到「${ask.unknown}」，說它在哪個鄉鎮就行。`, `Couldn’t find ${ask.unknown}. Try its district.`))
           : askNoteHtml(W('說個地方，例如：明天竹北會下雨嗎', 'Name a place, e.g. Will it rain in Zhubei tomorrow?'));
         return;
       }
@@ -694,32 +688,11 @@ function findSheet() {
   input.focus();
   d.addEventListener('click', ev => {
     if (ev.target.closest('[data-find="clear"]')) return void ((input.value = ''), fill(), input.focus());
-    if (ev.target.closest('[data-ask-ai]') && lastAsk) return void askAi(lastAsk, list, () => asked, ++asked);
-    const option = ev.target.closest('[data-ask-option]')?.dataset.askOption;
-    if (option && lastAsk) return void askAi({ ...lastAsk, ask: { ...lastAsk.ask, unknown: option } }, list, () => asked, ++asked);
     const row = ev.target.closest('[data-find-place], [data-find-spot]');
     if (!row) return;
     input.blur();
     placeOfRow(row, session).then(p => p && d.isConnected && lookAt(p, d));
   });
-}
-
-// The AI's part of 問天氣: where a place is (weather-ask), then code's answer.
-async function askAi({ ask, text }, list, now, n) {
-  const ai = await import('#kit/ai.mjs').catch(() => null);
-  if (!ai?.aiCall) return void (list.innerHTML = askNoteHtml(W('這個版本還不能問，請重新打開 App。', 'Not available in this version. Reopen the app.')));
-  const finding = W(`找「${ask.unknown}」在哪…`, `Finding ${ask.unknown}…`);
-  list.innerHTML = askWaitHtml(finding);
-  const r = await ai.aiCall('weather-ask', { question: text, place: ask.unknown });
-  if (now() !== n) return;
-  if (r.error || !r.out) return void (list.innerHTML = askNoteHtml(ai.aiSays?.(r.error, r.left) || W('暫時問不了，請稍後再試。', 'Can’t ask right now. Try again shortly.')));
-  // (A name several places share: the AI's choices, each asked on a tap.)
-  const options = !r.out.name && Array.isArray(r.out.options) ? r.out.options.filter(o => typeof o === 'string' && o.trim()).slice(0, 4) : [];
-  if (options.length) return void (list.innerHTML = askNoteHtml(W('是哪一個？', 'Which one?')) + options.map(o => `<button class="q-cell wx-ask-row" type="button" data-ask-option="${e(o)}"><span class="q-cell-text"><span>${e(o)}</span></span></button>`).join(''));
-  if (!r.out.name) return void (list.innerHTML = askNoteHtml(W(`找不到「${ask.unknown}」，換個說法或說它在哪個鄉鎮。`, `Couldn’t find ${ask.unknown}. Try its district.`)));
-  const place = { county: r.out.county || '', town: r.out.name, lat: r.out.lat, lon: r.out.lon };
-  const html = await answerAsk(ask, place, r.out.name);
-  if (now() === n) list.innerHTML = html;
 }
 
 // The place's 天氣 in a sheet over the search: ✕ goes back to it, 加入 keeps the place.

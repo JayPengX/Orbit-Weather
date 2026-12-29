@@ -16,7 +16,7 @@ test('問天氣: the day a question means', () => {
   assert.equal(dayOf('會下雨嗎', today).day, today);
 });
 
-test('問天氣: the place, the day and what is asked; a place code can’t find left for the AI', () => {
+test('問天氣: the place, the day and what is asked; a place code can’t find named as not found', () => {
   const a = readAsk('明天竹北會下雨嗎', towns, { today });
   assert.equal(a.place.town, '竹北市');
   assert.equal(a.what, 'rain');
@@ -49,7 +49,7 @@ test('問天氣 in English: the same question read on a phone in English', () =>
   assert.equal(readAsk('Hsinchu weather', towns, { today }).place.county, '新竹縣');
 });
 
-test('問天氣: the sky\'s words are neither a day nor a place (sunscreen was Sunday, 出太陽 a place to ask the AI about)', () => {
+test('問天氣: the sky\'s words are neither a day nor a place (sunscreen was Sunday, 出太陽 a place not found)', () => {
   const tue = '2026-11-17';
   assert.equal(dayOf('Do I need sunscreen today?', tue).day, tue);
   assert.equal(dayOf('Will there be thunderstorms today?', tue).day, tue);

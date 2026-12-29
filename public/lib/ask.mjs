@@ -1,8 +1,7 @@
-// 問天氣 (the family's AI plan, Jay 11-10; code first): a question typed in
-// 搜尋地點 (明天竹北會下雨嗎, 週六合歡山會下雪嗎) read into a day, a place and
-// what's asked; the answer is code's, from Orbit's own forecast. Only a place
-// code can't find among Taiwan's townships (a mountain, a school) is asked of
-// the AI door (weather-ask), and only on a tap.
+// 問天氣 (Jay 11-10): a question typed in 搜尋地點 (明天竹北會下雨嗎, 週六竹東會冷嗎)
+// read into a day, a place and what's asked; the answer is code's, from
+// Orbit's own forecast. No AI (12-29): a place not among Taiwan's townships
+// (a mountain, a school) is said not found, and the search itself finds it.
 import { W, placeEn } from '#kit/lang.mjs';
 import { conditionKind, conditionText, rainLevel, wearFor, outFeel, shortDate, weekday, dateOf } from './format.mjs';
 import { dayPop } from './cards.mjs';
@@ -86,7 +85,7 @@ export const whatOf = text => WHAT.find(([, re]) => re.test(text))?.[0] || 'day'
 export const asking = text => /\b(?:will|is|does|should|do i|weather|forecast|rain\w*|snow\w*|umbrella|cold|hot|today|tonight|tomorrow|weekend)\b/i.test(text) || /[嗎呢?？]|會不會|要不要|天氣|怎樣|如何|好不好|冷不冷|熱不熱|幾度|下雨|下雪|帶傘/.test(text) || /明[天日]|後天|週|周|星期|禮拜/.test(text);
 
 // The words that are neither the place nor the day (what's left is the place's name).
-// (The sky's own words too, 出太陽, 晴天, 打雷, 風大: never a place's name to ask the AI about.)
+// (The sky's own words too, 出太陽, 晴天, 打雷, 風大: never a place's name.)
 const FILLER = /出太陽|太陽|晴天|晴朗|放晴|陰天|多雲|打雷|閃電|颱風|起霧|濃霧|有霧|風很大|風大|大風|颳風|悶熱|很悶|潮濕|很曬|曬|請問|我想知道|想知道|會不會|會|要不要|要|嗎|呢|吧|天氣|怎樣|如何|好不好|冷不冷|熱不熱|幾度|溫度|氣溫|下雨|下雪|雨|雪|帶傘|帶|傘|冷|熱|穿什麼|穿|適合|出門|去|到|在|的|有沒有|有|可能|早上|中午|下午|晚上|白天|今晚|晚|早|會|和|跟|玩|爬|看|[\s?？!！。，、,.]/g;
 const HERE = /這裡|這邊|我這|附近|這附近|外面|\b(?:here|near me|nearby|outside)\b/i;
 const FILLER_EN = /\b(?:will|would|it|be|is|are|am|i|do|does|need|should|going|to|get|a|an|the|in|at|on|for|of|near|around|me|my|weather|forecast|like|how|what|whats|rain\w*|snow\w*|umbrella|take|bring|cold|chilly|hot|warm|wear|jacket|coat|temperature|degrees|uv|morning|afternoon|evening|night|day|this|next|go|out|there|any|chance|much|today|tonight|tomorrow|now|later|very|so|sunny|sunshine|sunscreen|cloudy|clouds?|clear|windy|wind|storm\w*|thunder\w*|lightning|typhoons?|fog|foggy|misty|humid|humidity|hail)\b/gi;

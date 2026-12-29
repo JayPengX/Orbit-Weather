@@ -48,7 +48,7 @@ One forecast for where you are and the places you pin, down to the township. Par
 
 ## Features
 
-- **問天氣:** ask in the search (明天竹北會下雨嗎) and code answers from the forecast, drawn as the day's sky, the verdict, low–high and chips; only a place code can't find goes to AI. A shower the radar tracks is a panel on the sky card saying when and where.
+- **問天氣:** ask in the search (明天竹北會下雨嗎) and code answers from the forecast, drawn as the day's sky, the verdict, low–high and chips. A shower the radar tracks is a panel on the sky card saying when and where.
 - **With the family:** rain due at your places is told to Orbit Transit (下雨改搭車); a place that follows your timetable times its umbrella notices by Orbit Class's hours, with 體育課 rain or heat in its advice.
 - **One answer:** Google Weather, CWA 中央氣象署, MOENV 環境部 and real station readings blended into one value per thing; the app never names a source.
 - **Today:** the sky now, the next 24 hours and what to wear or bring.
