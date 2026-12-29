@@ -32,7 +32,7 @@ import { testForecast } from './lib/testing.mjs';
 import { W, en, lang } from '#kit/lang.mjs';
 import { ICON_DEFS, glyph, placeGlyph, conditionArt } from './lib/icons.mjs';
 import { routeForecast } from './lib/plan.mjs';
-import { nowHtml as skyPage, placesHtml as placesPage } from './lib/pages.mjs';
+import { nowHtml as skyPage, nowBoard, placesHtml as placesPage } from './lib/pages.mjs';
 
 const $ = id => document.getElementById(id);
 const VERSION = document.querySelector('meta[name="build-version"]')?.content || 'dev';
@@ -214,11 +214,10 @@ function render() {
   if (state.tab === 'places') return void ((panel.innerHTML = placesPage(placeRows(page).map((r, i) => ({ ...r, page: shownPages()[i], f: forecastOf(shownPages()[i]) })), { brief: state.data.brief, editing: state.editing && state.data.pins.length > 0, now })), kitUI.wireNavTitles(panel));
   if (page.key !== shownKey) ((shownKey = page.key), visit++);
   panel.innerHTML = skyPage(forecastOf(page), page, { now, visit, cards: state.data.cards, hidden: state.data.hidden, home: state.data.pins.find(p => p.home)?.name || '' });
-  // (The owner's cards in columns on a wide screen, in the phone's order.)
-  kitUI.flowColumns(panel);
+  nowBoard(panel);
 }
 kitCore.onScreen(() => {
-  if (state.tab === 'now') kitUI.flowColumns($('panel-now'));
+  if (state.tab === 'now') nowBoard($('panel-now'));
   if (state.look?.box?.isConnected) kitUI.flowColumns(state.look.box);
 });
 

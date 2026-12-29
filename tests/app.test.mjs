@@ -203,11 +203,13 @@ test('the page, top to bottom, one truth, nothing unescaped', () => {
   // Advice: the day's (tomorrow's in the evening), four at most, the rest behind 全部.
   assert.match(html, /明天的建議/, 'in the evening, the advice is for tomorrow');
   assert.match(html, /wx-tip t-blue k-umbrella[^]*?雨傘[^]*?13:00 降雨機率 41%/);
-  assert.ok((html.match(/class="wx-tip /g) || []).length <= 4, 'four at most, the rest behind 全部');
+  // (A tile past the fourth is a wide screen's alone: .q-extra.)
+  const tiles = page => (page.match(/class="wx-tip [^"]*"/g) || []).filter(c => !c.includes('q-extra')).length;
+  assert.ok(tiles(html) <= 4, 'four at most on a phone, the rest behind 全部');
   const seven = Array.from({ length: 7 }, (_, i) => ({ kind: ['umbrella', 'wear', 'sun', 'run', 'laundry', 'sleep', 'thunder'][i], level: i === 6 ? 'yes' : 'none', text: `x：${i}` }));
   const many = pageHtml({ ...forecast, advice: seven }, page, { now: NOW });
   assert.match(many, /data-act="advice"[^>]*>全部/, 'the rest behind 全部');
-  assert.equal((many.match(/class="wx-tip /g) || []).length, 4);
+  assert.equal(tiles(many), 4);
   assert.equal((adviceSheet({ ...forecast, advice: seven.map(a => ({ ...a, level: 'none' })) }, { now: NOW }).match(/class="wx-tip /g) || []).length, 7, 'every one in its sheet');
   assert.ok(many.indexOf('k-thunder') < many.indexOf('k-umbrella'), 'a warning first');
   assert.equal((many.match(/留意/g) || []).length, 1, 'only the warning says 留意');

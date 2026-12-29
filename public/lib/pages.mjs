@@ -330,8 +330,25 @@ function skyline(f, { now, key, page, home = '' }) {
   const rail = segs.length && segs.some(s => s.place)
     ? segs.map((s, i) => `<span class="ot-where is-days${i ? ' is-move' : ' is-first'}${i % 2 ? ' is-alt' : ''}${i === segs.length - 1 ? ' is-last' : ''}" style="grid-column:${s.from + 1} / ${s.to + 1}"><i></i><small>${e(s.place)}</small></span>`).join('')
     : '';
+  // In a wide screen's column: a row a day, its low to high on the ten days' one scale.
+  const at = t => r1(((t - lo) / Math.max(1, hi - lo)) * 100);
+  const rows = list
+    .map((d, i) => {
+      const c = d.day?.condition || {};
+      const pop = dayPop(f, d, now);
+      const name = d.date === today ? W('今天', 'Today') : en ? weekday(d.date) : dayLabel(d.date, now, f.tz);
+      return `<button class="ot-dr q-press${d.date === today ? ' is-today' : ''}" type="button" data-day="${e(d.date)}" data-page="${e(key)}">
+        <span class="ot-dr-d"><b>${e(name)}</b><small>${e(days[i] || shortDate(d.date))}</small></span>
+        <span class="ot-dr-i">${conditionArt(c.code, c.text, true, { size: 26 })}</span>
+        <span class="ot-dr-p">${pop >= 20 ? `${pop}%` : ''}</span>
+        <span class="ot-dr-lo">${deg(d.lo)}</span>
+        <span class="ot-dr-t" aria-hidden="true">${d.lo == null || d.hi == null ? '' : `<i style="left:${at(d.lo)}%;right:${r1(100 - at(d.hi))}%"></i>`}</span>
+        <b class="ot-dr-hi">${deg(d.hi)}</b>
+      </button>`;
+    })
+    .join('');
   const key2 = `<span class="ot-sk-key" aria-hidden="true"><i class="is-hi"></i>${W('最高', 'High')}<i class="is-lo"></i>${W('最低', 'Low')}</span>`;
-  return part('ot-days', W(`${n} 天`, `${n} days`), `<div class="ot-sks"><div class="ot-sks-in" style="--n:${n}">${lines}${cols}${rail}</div></div>`, key2);
+  return part('ot-days', W(`${n} 天`, `${n} days`), `<div class="ot-sks"><div class="ot-sks-in" style="--n:${n}">${lines}${cols}${rail}</div></div><div class="ot-drs">${rows}</div>`, key2);
 }
 
 // ---- The readings: each on its own track, its dot where it is now -----------------------------
@@ -439,7 +456,7 @@ const SHOWN = 4;
 function advice(f, { now, key }) {
   const { list, tomorrow } = adviceList(f, now);
   if (!list.length) return '';
-  const rows = adviceTiles(list.slice(0, SHOWN));
+  const rows = kitUI.board ? adviceTiles(list, SHOWN) : adviceTiles(list.slice(0, SHOWN));
   const more = list.length > SHOWN ? `<button class="ot-more" type="button" data-act="advice" data-page="${e(key)}">${W('全部', 'All')}${glyph('chevR', { size: 14 })}</button>` : '';
   // (Framed by the Orbit AI mark, as every smart thing is (Jay 11-11).)
   const title = tomorrow ? W('明天的建議', "Tomorrow's advice") : W('今天的建議', "Today's advice");
@@ -465,9 +482,29 @@ export function nowHtml(f, page, { now, cards, hidden, home = '', visit = 0, bar
     return `<div class="ot">${top}${hero(null, page, { now })}${page.error ? kitUI.emptyHtml({ icon: 'cloud', title: page.error, action: { label: W('再試一次', 'Try again'), data: { act: 'retry', page: page.key } } }) : `<div class="ot-waiting" role="status" aria-label="${W('正在取得天氣', 'Getting the weather')}">${WAIT_CARDS}</div>`}</div>`;
   const opts = { now, key: page.key, page, home, visit };
   const off = dayOffSec(f, now);
-  // (The cards in columns on a wide screen, read in the phone's order: kit flowColumns.)
+  // (A looked-up place is a sheet: its cards in the kit's flow. The page: nowBoard places them.)
   const parts = [hero(f, page, opts), off ? `<div class="ot-card ot-off">${off}</div>` : '', hourTrack(f, opts), ...shownCards(page, cards, hidden).filter(k => CARD[k]).map(k => CARD[k](f, opts))].filter(Boolean);
-  return `<div class="ot">${top}<div class="q-flow ot-flow">${parts.join('')}</div></div>`;
+  return `<div class="ot">${top}<div class="${bare || !kitUI.board ? 'q-flow ' : ''}ot-flow">${parts.join('')}</div></div>`;
+}
+// 天氣 on a wide screen: now and the ten days on the left, the hours across the
+// rest over the other cards, in the owner's order; on two columns now and the
+// hours run across, the ten days and the advice beside the readings.
+export function nowBoard(box) {
+  const flow = box?.querySelector('.ot-flow');
+  if (!flow || flow.matches('.q-flow')) return kitUI.flowColumns(box);
+  if (flow.__qSpec) return;
+  const phone = [...flow.children];
+  const its = sel => phone.filter(x => x.matches(sel));
+  const now = its('.ot-hero, .ot-off');
+  const hours = its('.ot-hours');
+  const days = its('.ot-days');
+  const cards = phone.filter(x => ![...now, ...hours, ...days].includes(x));
+  // (版面 hid the ten days: the first card stands under now.)
+  const left = days.length || !cards.length ? days : [cards[0]];
+  const rest = cards.filter(x => !left.includes(x)).map(x => [x]);
+  const reads = its('.ot-reads');
+  const others = [...days, ...cards.filter(x => !reads.includes(x))];
+  kitUI.board({ phone, cols3: [[...now, ...left], { span: 2, parts: hours, cols: rest }], cols2: [{ span: 2, parts: [...now, ...hours], cols: [others, reads] }] }, flow);
 }
 
 // ---- 地點: the place in view as the hero, the others as cards in their sky's colour --------------

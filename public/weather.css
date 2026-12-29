@@ -318,6 +318,12 @@ body {
 .wx-brief .q-ritem-text {
   flex: none;
 }
+:root.q-float .wx-brief .q-ritem-text {
+  flex: 1 1 0;
+}
+:root.q-float .wx-brief .q-ritem-title {
+  white-space: normal;
+}
 .wx-brief .wx-time {
   min-width: 0;
   margin-left: auto;
@@ -1075,7 +1081,7 @@ svg.ch {
   font: 500 15px/20px var(--q-font);
 }
 /* (Laid in columns on a wide screen, each column's top in line with the first's.) */
-.ot-flow > .q-flow-col {
+.ot-flow > :is(.q-flow-col, .q-board-col) {
   margin-top: 0;
 }
 .ot-more {
@@ -2087,10 +2093,31 @@ button.ot-g {
   align-items: start;
   column-gap: 24px;
 }
+:root.q-float .wx-board {
+  column-gap: 16px;
+}
 :root.q-wide .wx-b-find { grid-area: find; }
 :root.q-wide .wx-b-hero { grid-area: hero; }
 :root.q-wide .wx-b-set { grid-area: set; }
 :root.q-wide .wx-b-cards { grid-area: cards; margin-top: 0; }
+/* Three columns: the cards take two, as tall as what's beside them. */
+:root.q-w3 .wx-board {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas: 'find cards cards' 'hero cards cards' 'set cards cards' '. cards cards';
+}
+:root.q-w3 .wx-b-cards {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+}
+:root.q-w3 .wx-b-cards > .wx-pcards {
+  flex: 1;
+  grid-auto-rows: minmax(180px, 1fr);
+}
+/* (Up to six two across, each about a phone's width: four across stood tall and thin.) */
+:root.q-w3 .wx-b-cards > .wx-pcards:not(:has(> :nth-child(7))) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 .wx-phero,
 .wx-pcard {
   cursor: pointer;
@@ -2597,3 +2624,85 @@ html[data-app] .ot-sk-bar {
 }
 html[data-app] .ot-sk-bar > b { position: static; font: 600 16px/21px var(--q-font); }
 html[data-app] .ot-sk-bar > b.ot-sk-hi { font: 800 20px/24px var(--q-font); letter-spacing: -0.01em; }
+
+/* ---------- The ten days as rows, in a wide screen's column ----------
+   The day, its sky, its rain, then low to high on the ten days' one scale. */
+.ot-drs {
+  display: none;
+}
+:is(.q-board-laid, :root.q-float .q-flow-laid) .ot-drs {
+  display: grid;
+}
+:is(.q-board-laid, :root.q-float .q-flow-laid) :is(.ot-sks, .ot-sk-key) {
+  display: none;
+}
+:is(.q-board-laid, :root.q-float .q-flow-laid) .ot-days.ot-days.ot-days > .ot-card {
+  padding: 6px;
+}
+.ot-dr {
+  display: grid;
+  grid-template-columns: minmax(74px, auto) 26px 36px 30px minmax(0, 1fr) 30px;
+  align-items: center;
+  column-gap: 6px;
+  width: 100%;
+  min-height: 46px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: inherit;
+  font: 600 16px/21px var(--q-font);
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ot-dr.is-today {
+  background: var(--q-fill-4);
+}
+.ot-dr-d {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 6px;
+}
+.ot-dr-d b {
+  font-weight: 700;
+}
+.ot-dr-d small {
+  color: var(--q-label-2);
+  font: 500 13px/18px var(--q-font);
+}
+.ot-dr-i {
+  display: grid;
+  place-items: center;
+}
+.ot-dr-p {
+  color: var(--ot-rain);
+  font: 700 13px/18px var(--q-font);
+}
+.ot-dr-lo {
+  color: var(--q-label-2);
+  text-align: end;
+}
+.ot-dr-hi {
+  font-weight: 700;
+  text-align: end;
+}
+.ot-dr-t {
+  position: relative;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--q-fill-4);
+}
+.ot-dr-t i {
+  position: absolute;
+  inset-block: 0;
+  min-width: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--ot-lo), var(--ot-hi));
+}
+/* (A time beside its badge: in a column narrower than a phone's card it ran into it.) */
+html[data-app] .q-board-laid .ot-reads .ot-g.k-sun .ot-g-v {
+  font-size: 32px;
+}

@@ -16,6 +16,7 @@ To remove a feature on purpose, delete its line here in the same commit and say 
 - 目前位置 only when you aren't where 我的行程 has you (the same radar square), and the app opens on it then, else on 我的行程 (Jay 2026-11-20) — `public/app.mjs`, `public/lib/pins.mjs`: `shownPages`, `hereAtPlace`, `offPlan`, `sameSquare`, `openKey`
 - An exact spot: 搜尋地點 and 編輯地點 › 換地點 (a sheet of its own) find addresses and landmarks (竹北高中) under the townships, kept at their exact position, named after the spot (Jay 2026-11-20) — `public/app.mjs`, `public/lib/api.mjs`: `searchSpots`, `spotAt`, `data-find-spot`, `placePicker`, `pinnedNear`
 - 問天氣: a question in 搜尋地點 (明天竹北會下雨嗎) answered in one row from Orbit's forecast by code; a place not among the townships said not found (Jay 2026-11-10; no AI since 12-29) — `public/lib/ask.mjs`: `readAsk`, `answerOf`; `public/app.mjs`: `answerAsk`, `askAi`, `data-ask-ai`; Orbit-Core `weather-ask`
+- 天氣 on a wide screen: now, the ten days as rows, the hours across, the readings and more of the advice in columns that end together — `public/lib/pages.mjs`: `nowBoard`, `ot-drs`
 - 版面 (what shows, in its order on 天氣) — `public/app.mjs`, `public/lib/pages.mjs`: `版面`, `shownCards`
 - 天氣: today and the days ahead on one page (the hours, the readings, the advice, the ten days) — `public/lib/pages.mjs`: `nowHtml`, `readings`, `advice`, `days`
 - The advice as solid tiles in their kind's colour, 留意 on the pressing ones, on the page (four, the rest behind 全部), in its sheet and a day's sheet — `public/lib/cards.mjs`: `tipTile`, `adviceTiles`, `wx-tip`

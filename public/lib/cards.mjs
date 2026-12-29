@@ -483,9 +483,9 @@ const URGENT = { yes: 0, bad: 0, hot: 0, maybe: 1, good: 2, none: 3 };
 // for attention, the glyph in the corner, what to do under them.
 const KIND_COLOR = { umbrella: 'blue', commute: 'indigo', move: 'indigo', pe: 'green', wear: 'orange', temp: 'orange', sun: 'orange', run: 'green', laundry: 'teal', sleep: 'indigo', window: 'mint', mask: 'red', heat: 'red', wind: 'teal', thunder: 'purple', fog: 'cyan', diff: 'purple', weekend: 'pink', humid: 'cyan', carwash: 'blue' };
 const LEVEL_TAG = { yes: W('留意', 'Heads up'), hot: W('留意', 'Heads up'), bad: W('留意', 'Heads up') };
-const tipTile = ({ kind, level, title, text }) => {
+const tipTile = ({ kind, level, title, text, extra = false }) => {
   const tag = LEVEL_TAG[level];
-  return `<div class="wx-tip t-${KIND_COLOR[kind] || 'indigo'} k-${e(kind)} lv-${e(level)}"><b class="wx-tip-name">${e(title)}${tag ? `<span class="wx-tip-flag">${tag}</span>` : ''}</b><span class="wx-tip-ic">${glyph(ADVICE_GLYPH[kind] || 'bulb', { size: 26 })}</span><small class="wx-tip-text">${e(text)}</small></div>`;
+  return `<div class="wx-tip t-${KIND_COLOR[kind] || 'indigo'} k-${e(kind)} lv-${e(level)}${extra ? ' q-extra' : ''}"><b class="wx-tip-name">${e(title)}${tag ? `<span class="wx-tip-flag">${tag}</span>` : ''}</b><span class="wx-tip-ic">${glyph(ADVICE_GLYPH[kind] || 'bulb', { size: 26 })}</span><small class="wx-tip-text">${e(text)}</small></div>`;
 };
 // The advice, most pressing first ({ list, tomorrow }): the proxy's words
 // (in English, what adviceEn can read), and whose day they are: today, or
@@ -501,7 +501,8 @@ function adviceList(f, now) {
   return { list, tomorrow: Boolean(first && now != null && first !== dateOf(now, f.tz)) };
 }
 const adviceTitle = tomorrow => (tomorrow ? W('明天的建議', "Tomorrow's advice") : W('今天的建議', "Today's advice"));
-const adviceTiles = list => `<div class="wx-tips">${list.map(a => tipTile({ kind: a.kind, level: a.level, title: LIFE[a.kind], text: a.text })).join('')}</div>`;
+// (Past `shown`, tiles only a wide screen's column has room for: the kit's board.)
+const adviceTiles = (list, shown = Infinity) => `<div class="wx-tips">${list.map((a, i) => tipTile({ kind: a.kind, level: a.level, title: LIFE[a.kind], text: a.text, extra: i >= shown })).join('')}</div>`;
 
 // The sheet: every row.
 export function adviceSheet(f, { now } = {}) {
