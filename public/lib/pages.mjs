@@ -488,7 +488,8 @@ export function nowHtml(f, page, { now, cards, hidden, home = '', visit = 0, bar
 }
 // 天氣 on a wide screen: now and the ten days on the left, the hours across the
 // rest over the other cards, in the owner's order; on two columns now and the
-// hours run across, the ten days and the advice beside the readings.
+// hours run across, the ten days and the advice beside the readings; a phone on
+// its side: now over the ten days, the hours over the readings.
 export function nowBoard(box) {
   const flow = box?.querySelector('.ot-flow');
   if (!flow || flow.matches('.q-flow')) return kitUI.flowColumns(box);
@@ -504,7 +505,7 @@ export function nowBoard(box) {
   const rest = cards.filter(x => !left.includes(x)).map(x => [x]);
   const reads = its('.ot-reads');
   const others = [...days, ...cards.filter(x => !reads.includes(x))];
-  kitUI.board({ phone, cols3: [[...now, ...left], { span: 2, parts: hours, cols: rest }], cols2: [{ span: 2, parts: [...now, ...hours], cols: [others, reads] }] }, flow);
+  kitUI.board({ phone, cols3: [[...now, ...left], { span: 2, parts: hours, cols: rest }], cols2: [{ span: 2, parts: [...now, ...hours], cols: [others, reads] }], side: [[...now, ...others], [...hours, ...reads]] }, flow);
 }
 
 // ---- 地點: the place in view as the hero, the others as cards in their sky's colour --------------
@@ -544,14 +545,15 @@ function placeCard(r, now) {
 }
 
 // rows: placeRows' plus { page, f } (the place's page and forecast).
-export function placesHtml(rows, { brief, editing = false, now = Date.now() } = {}) {
+// side: a phone on its side, the search in the title's row.
+export function placesHtml(rows, { brief, editing = false, now = Date.now(), side = false } = {}) {
   const pins = rows.some(r => r.pin);
   const places = rows.filter(r => !r.page?.plan);
   // The line of facts: how many places, how many may see rain today (the hours still to come, dayPop).
   const wet = places.filter(r => r.f && (dayPop(r.f, todayOf(r.f, now), now) ?? 0) >= RAIN_MAYBE).length;
   const line = W(`${places.length} 個地點${wet ? ` · 今天 ${wet} 個可能下雨` : ''}`, `${places.length} ${places.length === 1 ? 'place' : 'places'}${wet ? ` · rain likely in ${wet} today` : ''}`);
   const act = pins ? { label: editing ? W('完成', 'Done') : W('編輯', 'Edit'), icon: editing ? 'check' : 'pencil', data: { act: 'edit-places' } } : null;
-  const head = `<header class="q-page-head wx-head">${kitUI.navTitleHtml(W('地點', 'Places'), { line, act })}</header>`;
+  const head = `<header class="q-page-head wx-head q-slim">${kitUI.navTitleHtml(W('地點', 'Places'), { line, act })}</header>`;
   // 編輯: the places as rows, each pin opening its editor (the others can't be edited).
   if (editing) {
     const row = r => {
@@ -576,5 +578,5 @@ export function placesHtml(rows, { brief, editing = false, now = Date.now() } = 
       <label class="q-ritem wx-brief"><span class="q-tile" style="--t:var(--q-orange)">${glyph('bell')}</span><span class="q-ritem-text"><span class="q-ritem-title">${W('早晨天氣', 'Morning weather')}</span></span><input id="brief-time" class="wx-time" type="time" value="${e(brief)}"></label>
       <button class="q-ritem chevron" type="button" data-act="layout"><span class="q-tile" style="--t:var(--q-indigo)">${glyph('layout')}</span><span class="q-ritem-text"><span class="q-ritem-title">${W('版面', 'Layout')}</span></span></button>
     </div></section>`;
-  return `${head}<div class="wx-board"><div class="wx-b-find">${find}</div>${on ? `<div class="wx-b-hero">${placeHero(on, now)}</div>` : ''}${cards}${settings}</div>`;
+  return `${head}${side ? `<div class="q-slim-rest">${find}</div>` : ''}<div class="wx-board">${side ? '' : `<div class="wx-b-find">${find}</div>`}${on ? `<div class="wx-b-hero">${placeHero(on, now)}</div>` : ''}${cards}${settings}</div>`;
 }

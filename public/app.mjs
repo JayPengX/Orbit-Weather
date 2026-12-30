@@ -185,7 +185,7 @@ const pageSig = page =>
     ? `${state.pages.filter(p => !p.plan).map(p => forecastSig(forecastOf(p))).join()}|${liveRoute() ? 'here' : ''}`
     : `${forecastOf(page) ? forecastSig(forecastOf(page)) : page.error || 0}|${page.lat ?? ''},${page.lon ?? ''}|${page.place?.town || ''}|${page.note || ''}|${page.askable ? 1 : 0}|${page.error || ''}`;
 const viewSig = page => {
-  const base = `${state.tab}|${page.key}|${Math.floor(Date.now() / 3_600_000)}|${state.data.t}`;
+  const base = `${state.tab}|${kitCore.screenFit().side}|${page.key}|${Math.floor(Date.now() / 3_600_000)}|${state.data.t}`;
   return state.tab === 'places' ? `${base}|${state.data.brief}|${state.editing}|${shownPages().map(p => `${p.key}:${p.plan ? '' : pageSig(p)}`).join(';')}` : `${base}|${pageSig(page)}|${shownPages().map(p => p.key).join()}`;
 };
 // (A typhoon day off announced where a pin is: where you'll be moves on.)
@@ -211,13 +211,14 @@ function render() {
   const sig = viewSig(page);
   if (panel.dataset.sig === sig) return;
   panel.dataset.sig = sig;
-  if (state.tab === 'places') return void ((panel.innerHTML = placesPage(placeRows(page).map((r, i) => ({ ...r, page: shownPages()[i], f: forecastOf(shownPages()[i]) })), { brief: state.data.brief, editing: state.editing && state.data.pins.length > 0, now })), kitUI.wireNavTitles(panel));
+  if (state.tab === 'places') return void ((panel.innerHTML = placesPage(placeRows(page).map((r, i) => ({ ...r, page: shownPages()[i], f: forecastOf(shownPages()[i]) })), { brief: state.data.brief, editing: state.editing && state.data.pins.length > 0, now, side: kitCore.screenFit().side })), kitUI.wireNavTitles(panel));
   if (page.key !== shownKey) ((shownKey = page.key), visit++);
   panel.innerHTML = skyPage(forecastOf(page), page, { now, visit, cards: state.data.cards, hidden: state.data.hidden, home: state.data.pins.find(p => p.home)?.name || '' });
   nowBoard(panel);
 }
 kitCore.onScreen(() => {
   if (state.tab === 'now') nowBoard($('panel-now'));
+  else render();
   if (state.look?.box?.isConnected) kitUI.flowColumns(state.look.box);
 });
 

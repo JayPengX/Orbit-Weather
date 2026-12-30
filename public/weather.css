@@ -318,6 +318,9 @@ body {
 .wx-brief .q-ritem-text {
   flex: none;
 }
+:root.q-side .wx-brief {
+  flex-wrap: wrap;
+}
 :root.q-float .wx-brief .q-ritem-text {
   flex: 1 1 0;
 }
@@ -2020,56 +2023,66 @@ button.ot-g {
 }
 
 /* ---------- Every screen ---------- */
-/* (A phone on its side: the sky's card shorter.) */
-/* A phone on its side: the sky card half the screen at most (RULEBOOK 11-12;
-   it was 286 of 390): the temperature smaller, the sky's picture beside two
-   lines (the sky; high, low and feels), the track tighter. */
-@media (orientation: landscape) and (max-height: 520px) {
-  .ot-hero {
-    padding: 12px 16px 14px;
+/* A phone on its side: the sky card half the screen at most, in its own
+   column: the number to 64, the sky's picture beside its word, high and low
+   and feels under them, the track tighter. */
+:root.q-side .wx-head:not(.q-slim) {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+:root.q-side .wx-head > .q-page-line {
+  margin: 0;
+  font-size: 13px;
+}
+:root.q-side .ot-hero.q-hero-card {
+  padding: 10px 16px 14px;
+}
+:root.q-side .ot-eyebrow {
+  min-height: 24px;
+}
+:root.q-side .ot-now {
+  align-items: center;
+  margin-top: 4px;
+}
+html.q-side[data-app] .ot-temp {
+  font-size: 64px;
+}
+@media (max-width: 760px) {
+  html.q-side[data-app] .ot-temp {
+    font-size: 54px;
   }
-  .ot-eyebrow {
-    min-height: 24px;
-  }
-  .ot-now {
-    align-items: center;
-    margin-top: 2px;
-  }
-  .ot-temp {
-    font-size: 56px;
-  }
-  .ot-sky {
-    grid-template-columns: auto auto auto;
-    align-items: center;
-    column-gap: 10px;
-    row-gap: 0;
-  }
-  .ot-icon {
-    grid-row: 1 / span 2;
-    margin: 0;
-  }
-  .ot-icon svg {
-    width: 40px;
-    height: 40px;
-  }
-  .ot-cond {
-    grid-column: 2 / span 2;
-    margin: 0;
-    font-size: 17px;
-    line-height: 22px;
-  }
-  .ot-hilo {
-    grid-column: 2;
-  }
-  .ot-feel {
-    grid-column: 3;
-  }
-  .ot-day {
-    margin-top: 8px;
-  }
-  .ot-stop {
-    padding-top: 18px;
-  }
+}
+:root.q-side .ot-sky {
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: 6px;
+  row-gap: 0;
+}
+:root.q-side .ot-icon {
+  margin: 0;
+}
+:root.q-side .ot-icon svg {
+  width: 30px;
+  height: 30px;
+}
+html.q-side[data-app] .ot-cond {
+  margin: 0;
+  font-size: 17px;
+}
+:root.q-side :is(.ot-hilo, .ot-feel) {
+  grid-column: 1 / -1;
+}
+:root.q-side .ot-day {
+  margin-top: 8px;
+}
+:root.q-side .ot-stop {
+  padding-top: 18px;
+}
+:root.q-side .wx-board {
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas: 'hero cards' 'set cards' '. cards';
+  column-gap: 14px;
 }
 
 /* ---------- 地點 (Jay 12-22 "rich hero + glow") ----------
