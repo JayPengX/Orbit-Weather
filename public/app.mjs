@@ -973,6 +973,7 @@ document.addEventListener('change', ev => {
 const fitCharts = d => chartWidth(Math.max(340, Math.min(720, Math.round(((d.clientWidth || 375) - 60) / 1.15))));
 
 function openMetric(key, kind) {
+  kitUI.usageCount?.('metric', kind);
   const page = pageOf(key);
   const f = page && forecastOf(page);
   if (!f) return;
@@ -991,12 +992,14 @@ function openMetric(key, kind) {
 
 // 全部: every piece of advice.
 function openAdvice(key) {
+  kitUI.usageCount?.('metric', 'advice');
   const page = pageOf(key);
   const f = page && forecastOf(page);
   if (f) sheet(adviceSheet(f, { now: Date.now() }), 'wx-advice-sheet');
 }
 
 function openDay(key, date, hour) {
+  kitUI.usageCount?.('metric', hour == null ? 'day' : 'hour');
   const page = pageOf(key);
   const f = page && forecastOf(page);
   if (!f) return;
