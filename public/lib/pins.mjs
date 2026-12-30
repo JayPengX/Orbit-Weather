@@ -136,19 +136,23 @@ export function scheduleText(pin) {
 // a phone offline put back the iPad's older brief time and layout).
 
 // The cards under the top, in the owner's order; `hidden` ones left out.
-const CARDS = { metrics: W('天氣指標（降雨・紫外線・空氣）', 'Conditions'), advice: W('建議', 'Advice'), days: W('10 天預報', 'Forecast'), info: W('更多資訊', 'Details') };
-export const DEFAULT_LAYOUT = Object.keys(CARDS);
-function cleanLayout(cards, hidden) {
-  const known = (Array.isArray(cards) ? cards : []).filter(k => CARDS[k]);
+// (The ten days first, right under the hours: Jay 12-31. `lv`: the order was
+// saved since then; before it every copy carried the old first order, chosen
+// or not, so exactly that one counts as not chosen.)
+export const DEFAULT_LAYOUT = ['days', 'advice', 'metrics', 'info'];
+const LAYOUT_V = 2;
+const OLD_LAYOUT = 'metrics,advice,days,info';
+function cleanLayout(cards, hidden, lv = LAYOUT_V) {
+  const known = (Array.isArray(cards) && (lv >= LAYOUT_V || String(cards) !== OLD_LAYOUT) ? cards : []).filter(k => DEFAULT_LAYOUT.includes(k));
   const order = [...new Set([...known, ...DEFAULT_LAYOUT])];
-  return { cards: order, hidden: [...new Set((Array.isArray(hidden) ? hidden : []).filter(k => CARDS[k]))] };
+  return { cards: order, hidden: [...new Set((Array.isArray(hidden) ? hidden : []).filter(k => DEFAULT_LAYOUT.includes(k)))] };
 }
 
 export function emptyData() {
   return { pins: [], brief: '06:30', t: 0, st: 0, gone: {}, cards: [...DEFAULT_LAYOUT], hidden: [] };
 }
 export function encodeData(data) {
-  return 'w1:' + JSON.stringify({ pins: data.pins, brief: data.brief, t: data.t, ...(data.st ? { st: data.st } : {}), gone: data.gone, cards: data.cards, hidden: data.hidden });
+  return 'w1:' + JSON.stringify({ pins: data.pins, brief: data.brief, t: data.t, ...(data.st ? { st: data.st } : {}), gone: data.gone, cards: data.cards, hidden: data.hidden, lv: LAYOUT_V });
 }
 export function decodeData(text) {
   if (typeof text !== 'string' || !text.startsWith('w1:')) return null;
@@ -160,7 +164,7 @@ export function decodeData(text) {
       t: Number(j.t) || 0,
       st: Number(j.st) || 0,
       gone: j.gone && typeof j.gone === 'object' ? Object.fromEntries(Object.entries(j.gone).filter(([, v]) => Number.isFinite(v))) : {},
-      ...cleanLayout(j.cards, j.hidden)
+      ...cleanLayout(j.cards, j.hidden, Number(j.lv) || 0)
     };
   } catch {
     return null;

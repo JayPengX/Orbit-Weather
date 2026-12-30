@@ -32,7 +32,7 @@ import { testForecast } from './lib/testing.mjs';
 import { W, en, lang } from '#kit/lang.mjs';
 import { ICON_DEFS, glyph, placeGlyph, conditionArt } from './lib/icons.mjs';
 import { routeForecast } from './lib/plan.mjs';
-import { nowHtml as skyPage, nowBoard, placesHtml as placesPage } from './lib/pages.mjs';
+import { nowHtml as skyPage, nowBoard, daysMore, placesHtml as placesPage } from './lib/pages.mjs';
 
 const $ = id => document.getElementById(id);
 const VERSION = document.querySelector('meta[name="build-version"]')?.content || 'dev';
@@ -213,7 +213,7 @@ function render() {
   panel.dataset.sig = sig;
   if (state.tab === 'places') return void ((panel.innerHTML = placesPage(placeRows(page).map((r, i) => ({ ...r, page: shownPages()[i], f: forecastOf(shownPages()[i]) })), { brief: state.data.brief, editing: state.editing && state.data.pins.length > 0, now, side: kitCore.screenFit().side })), kitUI.wireNavTitles(panel));
   if (page.key !== shownKey) ((shownKey = page.key), visit++);
-  panel.innerHTML = skyPage(forecastOf(page), page, { now, visit, cards: state.data.cards, hidden: state.data.hidden, home: state.data.pins.find(p => p.home)?.name || '' });
+  panel.innerHTML = skyPage(forecastOf(page), page, { now, visit, cards: state.data.cards, hidden: state.data.hidden, daysOpen: state.daysOpen });
   nowBoard(panel);
 }
 kitCore.onScreen(() => {
@@ -1134,6 +1134,13 @@ document.addEventListener('click', ev => {
   if (act === 'edit-places') return void ((state.editing = !state.editing), render());
   if (act === 'advice') return openAdvice(ev.target.closest('[data-page]').dataset.page);
   if (act === 'layout') return layoutSheet();
+  // 再看 5 天 / 收起: in place, kept while the app is open.
+  if (act === 'more-days') {
+    const btn = ev.target.closest('.ot-days-more');
+    state.daysOpen = btn.closest('.ot-days').classList.toggle('is-open');
+    btn.outerHTML = daysMore(Number(btn.dataset.n), state.daysOpen);
+    return;
+  }
   const go = ev.target.closest('[data-go-key]');
   if (go) return choose(go.dataset.goKey);
   const day = ev.target.closest('[data-day][data-page]');

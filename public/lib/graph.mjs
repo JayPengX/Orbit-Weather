@@ -67,13 +67,10 @@ const colourAt = (stops, v) => {
   const [s1, c1] = stops[j];
   return mix(c0, c1, (v - s0) / (s1 - s0));
 };
-// A line's paint: its value's colour up the plot (lo at base, hi at top),
-// and a mask that fades a fill under it to nothing.
-function linePaint(gid, stops, lo, hi, top, base, x2 = PLOT_W) {
+// A line's paint: its value's colour up the plot (lo at base, hi at top).
+function linePaint(gid, stops, lo, hi, top, base) {
   const steps = 8;
-  const grad = `<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${base}" y2="${top}">${Array.from({ length: steps + 1 }, (_, k) => `<stop offset="${r1((k / steps) * 100)}%" stop-color="${colourAt(stops, lo + ((hi - lo) * k) / steps)}"/>`).join('')}</linearGradient>`;
-  const fade = `<linearGradient id="${gid}f" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity=".32"/><stop offset="80%" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="${gid}m" maskContentUnits="userSpaceOnUse"><rect x="0" y="${top - 12}" width="${x2}" height="${base - top + 12}" fill="url(#${gid}f)"/></mask>`;
-  return grad + fade;
+  return `<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${base}" y2="${top}">${Array.from({ length: steps + 1 }, (_, k) => `<stop offset="${r1((k / steps) * 100)}%" stop-color="${colourAt(stops, lo + ((hi - lo) * k) / steps)}"/>`).join('')}</linearGradient>`;
 }
 // A value's words at x, kept inside the plot (anchored inward at its edges).
 const valText = (x, y, text, cls = 'ch-val') => {
@@ -153,9 +150,7 @@ export function chart(id, cols, { max, stops, tz, label, nowIndex = -1, ticks = 
     });
     for (const r of runs) {
       const line = smooth(r.pts, TOP, base);
-      const a = r.pts[0];
-      const z = r.pts[r.pts.length - 1];
-      out.push(`<path class="ch-area${r.fc ? ' ch-fc' : ''}" d="${line}L${z[0]},${base}L${a[0]},${base}Z" fill="url(#${gid})" mask="url(#${gid}m)"/><path class="ch-line${r.fc ? ' ch-fc' : ''}" d="${line}" stroke="url(#${gid})"/>`);
+      out.push(`<path class="ch-line${r.fc ? ' ch-fc' : ''}" d="${line}" stroke="url(#${gid})"/>`);
     }
     for (const i of labelled) {
       const y = yv(cols[i].v);
@@ -254,6 +249,15 @@ const DAY_TOP = 20;
 const LOW_ROOM = 16;
 // Temperature's colours, cold to hot (the line and its fill).
 const TEMP_STOPS = [[8, '#5ac8fa'], [16, '#4fd1c5'], [21, '#9be15d'], [25, '#ffd43b'], [29, '#ff9f0a'], [33, '#ff453a'], [37, '#d0367a']];
+// A temperature's colour on that scale (the ten days' bars, pages.mjs).
+export function tempColor(t) {
+  const k = TEMP_STOPS.findIndex(([v]) => v >= t);
+  if (k <= 0) return TEMP_STOPS[k < 0 ? TEMP_STOPS.length - 1 : 0][1];
+  const [[lo, a], [hi, b]] = [TEMP_STOPS[k - 1], TEMP_STOPS[k]];
+  const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+  const [x, y, p] = [rgb(a), rgb(b), (t - lo) / (hi - lo)];
+  return `#${x.map((v, i) => Math.round(v + (y[i] - v) * p).toString(16).padStart(2, '0')).join('')}`;
+}
 
 // The hours as stays, one place each ([[0, 1, …], …]): one for a place's own forecast.
 export function staysOf(hours) {

@@ -117,7 +117,7 @@ test('charts: fitted to the card (no sideways scroll), the tabs\' ranges', () =>
   const dryCols = r24.map(h => ({ ...h, pop: 0, mm: 0 }));
   assert.match(rainGraph(dryCols, { tz: 'Asia/Taipei' }), /class="wx-dry"[^]*不會下雨/);
   assert.ok(!rainGraph(dryCols, { tz: 'Asia/Taipei' }).includes('<svg class="ch"'));
-  assert.match(uvGraph(colsFor('uv', forecast, NOW + 12 * H, 'd0'), { tz: 'Asia/Taipei', now: NOW + 12 * H }), /class="ch-area"[^]*mask=/, 'UV: a line, its fill fading');
+  assert.match(uvGraph(colsFor('uv', forecast, NOW + 12 * H, 'd0'), { tz: 'Asia/Taipei', now: NOW + 12 * H }), /class="ch-line" d="[^"]+" stroke="url/, 'UV: a line in its levels\' colours');
   assert.match(rain, />70%</, 'the peak labelled');
   assert.match(rain, /class="ch-bar" d="[^"]*" fill="#a9d3fb"/, 'a dry hour pale');
   assert.ok(!rain.includes('fill="#a9d3fb"/><text class="ch-val" x="142'), 'the wet hour deeper: coloured by its amount');
@@ -185,8 +185,8 @@ test('the page, top to bottom, one truth, nothing unescaped', () => {
   const page = { key: 'here', pin: null, place: { county: '臺北市', town: '信義區<b>', village: '西村里' }, lat: 25.034, lon: 121.565 };
   const html = pageHtml(forecast, page, { now: NOW });
   // 天氣: the sky's head, the hours, then the owner's cards in their order (the
-  // readings, the advice, the days). 更多資訊 is today's sheet's.
-  const order = ['ot-hero', 'ot-hours', 'data-metric="rain"', 'data-metric="uv"', 'data-metric="air"', 'ot-advice', 'ot-days'].map(k => html.indexOf(k));
+  // days, the advice, the readings). 更多資訊 is today's sheet's.
+  const order = ['ot-hero', 'ot-hours', 'ot-days', 'ot-advice', 'data-metric="rain"', 'data-metric="uv"', 'data-metric="air"'].map(k => html.indexOf(k));
   assert.ok(!html.includes('更多資訊'), 'the details are in today\'s sheet');
   assert.ok(!html.includes('<svg class="ch"'), 'no big graphs on the page: small readings, the graph in a sheet');
   assert.ok(order.every(i => i >= 0), JSON.stringify(order));
@@ -202,15 +202,15 @@ test('the page, top to bottom, one truth, nothing unescaped', () => {
   assert.doesNotMatch(html, /大雨特報|wx-alert/);
   // Advice: the day's (tomorrow's in the evening), four at most, the rest behind 全部.
   assert.match(html, /明天的建議/, 'in the evening, the advice is for tomorrow');
-  assert.match(html, /wx-tip t-blue k-umbrella[^]*?雨傘[^]*?13:00 降雨機率 41%/);
+  assert.match(html, /wx-tip k-umbrella[^]*?雨傘[^]*?13:00 降雨機率 41%/);
   // (A tile past the fourth is a wide screen's alone: .q-extra.)
-  const tiles = page => (page.match(/class="wx-tip [^"]*"/g) || []).filter(c => !c.includes('q-extra')).length;
+  const tiles = page => (page.match(/class="q-ritem wx-tip [^"]*"/g) || []).filter(c => !c.includes('q-extra')).length;
   assert.ok(tiles(html) <= 4, 'four at most on a phone, the rest behind 全部');
   const seven = Array.from({ length: 7 }, (_, i) => ({ kind: ['umbrella', 'wear', 'sun', 'run', 'laundry', 'sleep', 'thunder'][i], level: i === 6 ? 'yes' : 'none', text: `x：${i}` }));
   const many = pageHtml({ ...forecast, advice: seven }, page, { now: NOW });
   assert.match(many, /data-act="advice"[^>]*>全部/, 'the rest behind 全部');
   assert.equal(tiles(many), 4);
-  assert.equal((adviceSheet({ ...forecast, advice: seven.map(a => ({ ...a, level: 'none' })) }, { now: NOW }).match(/class="wx-tip /g) || []).length, 7, 'every one in its sheet');
+  assert.equal((adviceSheet({ ...forecast, advice: seven.map(a => ({ ...a, level: 'none' })) }, { now: NOW }).match(/class="q-ritem wx-tip /g) || []).length, 7, 'every one in its sheet');
   assert.ok(many.indexOf('k-thunder') < many.indexOf('k-umbrella'), 'a warning first');
   assert.equal((many.match(/留意/g) || []).length, 1, 'only the warning says 留意');
   assert.ok(!/wx-weekgrid/.test(html), 'no week table: each day\'s advice is in its sheet');
@@ -222,13 +222,13 @@ test('the page, top to bottom, one truth, nothing unescaped', () => {
   // The app's own pictures, never emoji.
   assert.ok(!/\p{Extended_Pictographic}/u.test(html), 'no emoji: ' + (html.match(/\p{Extended_Pictographic}/u) || [])[0]);
   // The 10 days: a row a day, each opening its day.
-  assert.equal((html.match(/<button class="ot-sk q-press/g) || []).length, forecast.days.filter(d => d.date >= '2026-10-02').slice(0, 10).length);
+  assert.equal((html.match(/<button class="ot-dr q-press/g) || []).length, forecast.days.filter(d => d.date >= '2026-10-02').slice(0, 10).length);
   assert.ok(!html.includes('西村里<b>'), 'the name escaped everywhere');
   for (const w of ['Google', 'CWA', '氣象署', 'MOENV', '環境部', 'radar', '雷達']) assert.ok(!html.includes(w), w);
   // A pin's page: its name first, its hours.
   const pinPage = pageHtml(forecast, { key: 'pschool', pin: school, place: { county: '臺北市', town: '大安區', village: '龍泉里' } }, { now: NOW });
-  assert.match(pinPage, /class="wx-title"[^>]*><span>學校<\/span>/);
-  assert.match(pinPage, /class="ot-eyebrow"><svg class="wx-g"[^]*?<span>大安區 · 臺北市<\/span>/);
+  assert.match(pinPage, /class="wx-title"[^>]*data-act="places"[^>]*><svg class="wx-g"[^]*?<\/svg><span>學校<\/span>/, 'the name opens 地點');
+  assert.match(pinPage, /<span class="ot-sub">大安區 · 臺北市<\/span>/);
   // No forecast yet: the top and the panels' shapes, said to a screen reader; or the error with a retry.
   assert.match(pageHtml(null, page, { now: NOW }), /aria-label="正在取得天氣"/);
   assert.match(pageHtml(null, { ...page, error: '暫時無法取得天氣' }, { now: NOW }), /data-act="retry"/);
@@ -378,7 +378,14 @@ test('the cards: the owner\'s order and the hidden ones, kept on the pass, the n
   const back = decodeData(encodeData(d));
   assert.deepEqual(back.cards, ['days', 'metrics', 'advice', 'info'], 'unknown dropped, missing ones added at the end');
   assert.deepEqual(back.hidden, ['info']);
-  assert.deepEqual(decodeData('w1:' + JSON.stringify({ pins: [], brief: '06:30', t: 1, gone: {} })).cards, ['metrics', 'advice', 'days', 'info']);
+  const first = ['days', 'advice', 'metrics', 'info'];
+  assert.deepEqual(decodeData('w1:' + JSON.stringify({ pins: [], brief: '06:30', t: 1, gone: {} })).cards, first);
+  // Every copy before 12-31 carried the old first order: that one is the new default, any other is the person's own.
+  const old = cards => decodeData('w1:' + JSON.stringify({ pins: [], brief: '06:30', t: 1, gone: {}, cards, hidden: [] })).cards;
+  assert.deepEqual(old(['metrics', 'advice', 'days', 'info']), first);
+  assert.deepEqual(old(['advice', 'metrics', 'days', 'info']), ['advice', 'metrics', 'days', 'info']);
+  // (Put in that order since then, it's kept.)
+  assert.deepEqual(decodeData(encodeData({ ...emptyData(), cards: ['metrics', 'advice', 'days', 'info'] })).cards, ['metrics', 'advice', 'days', 'info']);
   const older = { ...emptyData(), t: 1 };
   assert.deepEqual(mergeData(older, back).cards, back.cards);
   assert.deepEqual(mergeData(back, older).hidden, ['info']);
@@ -505,7 +512,7 @@ test('my route: each hour from where I am — school on weekdays 07–17, home o
   assert.equal(f.advice.find(a => a.kind === 'umbrella').week.days.length > 0, true);
   // The regular page draws it, the route's title on top, the places on the graphs.
   const html = pageHtml(f, { key: 'plan', plan: true, pin: sch, place: { town: '東區' } }, { now: at10 });
-  assert.match(html, /class="wx-title"[^>]*><span>我的行程<\/span>/);
+  assert.match(html, /class="wx-title"[^>]*><svg[^]*?<\/svg><span>我的行程<\/span>/);
   assert.match(html, /現在在學校 · 東區/);
   // Off every pin: the township, once (「現在在 目前位置 · 信義區」 said where twice).
   assert.equal(placeName({ plan: true, pin: null, place: { county: '臺北市', town: '信義區' } }).sub, '現在在信義區');
@@ -523,14 +530,13 @@ test('my route: each hour from where I am — school on weekdays 07–17, home o
   assert.deepEqual(rail.map(r => r.name).slice(0, 2), ['學校', '家']);
   rail.slice(1).forEach((r, i) => assert.equal(r.from, rail[i].to, 'no gap between places'));
   assert.ok(rail.every(r => r.name), 'every stretch named');
-  const dayRail = [...html.matchAll(/class="ot-where is-days[^"]*" style="grid-column:(\d+) \/ (\d+)"><i><\/i><small>([^<]*)</g)].map(m => ({ from: +m[1], to: +m[2], name: m[3] }));
-  assert.ok(dayRail.length > 1 && dayRail.every(r => r.name), 'the ten days\' places: every stretch named, a weekend at home too');
-  dayRail.slice(1).forEach((r, i) => assert.equal(r.from, dayRail[i].to, 'one stretch after another'));
+  const dayPlaces = [...html.matchAll(/class="ot-dr-d"><b>[^<]*<\/b><small>([^<]*)</g)].map(m => m[1]);
+  assert.ok(dayPlaces.length > 1 && dayPlaces.every(x => x && !/\d/.test(x)), 'the ten days: every day says its places, a weekend at home too');
   assert.match(html, /學校·家/, 'a day\'s places in the 10 days');
   // Jay 12-17: a school day said 學校 alone, though its high, low and rain are both places' (home
   // before and after): each day names every place it's at; a weekend at home, 家.
-  assert.equal(dayRail[0].name, '學校·家', 'a school day is school and home');
-  assert.ok(!dayRail.some(r => r.name === '學校'), 'never school alone');
+  assert.equal(dayPlaces[0], '學校·家', 'a school day is school and home');
+  assert.ok(!dayPlaces.includes('學校'), 'never school alone');
   assert.equal(routeForecast(pins, () => null, at10), null, 'nothing until the place you\'re in has loaded');
 });
 
@@ -797,7 +803,6 @@ test("a dry day: the rain reading is one line saying when rain comes next, never
   const page = { key: 'here', pin: null, place: { county: '臺北市', town: '信義區' } };
   const reading = (f, metric) => pageHtml(f, page, { now: NOW }).split(`data-metric="${metric}"`)[1].split('</button>')[0];
   const dry = { ...forecast, hours: forecast.hours.map(h => ({ ...h, pop: 10 })), days: forecast.days.map(d => ({ ...d, pop: 10 })) };
-  assert.doesNotMatch(reading(dry, 'rain'), /ot-gr/, 'no empty rain track');
   assert.match(pageHtml(dry, page, { now: NOW }), /class="ot-g k-rain is-words /);
   // Never a claim past three days (Jay 2026-11-03: a ten-day dry spell is a guess).
   assert.match(reading(dry, 'rain'), /class="ot-g-v">三天內不太會下雨</);
@@ -810,16 +815,16 @@ test("a dry day: the rain reading is one line saying when rain comes next, never
   // Rain further out isn't named on the reading (the ten days show its chance).
   const far = { ...later, days: dry.days.map((d, i) => (i === 5 ? { ...d, pop: 60 } : d)) };
   assert.match(reading(far, 'rain'), /class="ot-g-v">三天內不太會下雨</);
-  // Rain within the day: its hours lit, as before.
-  assert.match(reading(forecast, 'rain'), /ot-gr/);
+  // Rain within the day: its chance now, and when it comes.
+  assert.match(reading(forecast, 'rain'), /class="ot-g-v">\d+<small>%<[^]*ot-g-sub">[^<]*\d+時[^<]*\d+%/);
   assert.doesNotMatch(pageHtml(forecast, page, { now: NOW }), /k-rain is-words/);
   // In the evening the sun's reading is tomorrow's peak, never a 0 on an empty track.
-  assert.match(reading(forecast, 'uv'), /明天 \d+時最高/);
+  assert.match(reading(forecast, 'uv'), /明天\s\d+時最高/);
   assert.doesNotMatch(reading(forecast, 'uv'), /class="ot-g-v">0</);
-  // 地點: a place that stays dry has no rain track; one with rain coming has it.
-  const row = f => placesHtml([{ key: 'here', title: '家', color: 'blue', glyph: '', f, temp: 25 }], { brief: '06:30', now: NOW });
-  assert.doesNotMatch(row(dry), /ot-pr/);
-  assert.match(row(forecast), /ot-pr/);
+  // 地點: a place with rain coming says when and how likely; a dry one only its sky.
+  const row = f => placesHtml([{ key: 'here', title: '家', color: 'blue', glyph: '', f, temp: 25 }], { brief: '06:30', now: NOW }).match(/wx-prow[^]*?<small>([^]*?)<\/small>/)[1];
+  assert.doesNotMatch(row(dry), /%/);
+  assert.match(row(forecast), /\d+時.*\d+%/);
 });
 
 test('測試工具: no switch draws the forecast as kept; each switch only a copy', async () => {

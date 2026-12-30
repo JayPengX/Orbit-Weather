@@ -4,7 +4,7 @@
 // lib/pages.mjs draws 天氣 and 地點. One truth: one value for each thing, no
 // sources named.
 
-import { clock, hourOf, dateOf, dayLabel, shortDate, weekday, deg, pct, uvLevel, uvColor, aqiColor, toneOf, moonName, conditionText, aqiLevel, rainLevel, wearFor, outFeel, updatedText } from './format.mjs';
+import { clock, hourOf, dateOf, dayLabel, shortDate, weekday, deg, pct, uvLevel, uvColor, aqiColor, moonName, conditionText, aqiLevel, rainLevel, wearFor, outFeel, updatedText } from './format.mjs';
 import { W, en } from '#kit/lang.mjs';
 import { adviceEn } from './advice-en.mjs';
 import { rainSoon, rainWord } from './soon.mjs';
@@ -42,11 +42,12 @@ function skyOf(n) {
   const kind = /THUNDER/.test(c) || /雷/.test(t) ? 'storm' : /RAIN|SHOWER|DRIZZLE/.test(c) || /雨/.test(t) ? 'rain' : /PARTLY|MOSTLY_CLEAR|MOSTLY_SUNNY/.test(c) || /多雲/.test(t) ? 'part' : /CLOUDY|OVERCAST|FOG|HAZE/.test(c) || /陰|霧/.test(t) ? 'cloud' : 'clear';
   return `sky-${kind} ${n?.day === false ? 'sky-night' : 'sky-day'}`;
 }
-// The sky's colour (Jay 12-22 "rich hero + glow"): 天氣's card, each of
-// 地點's cards, by the weather now, day or night.
+// The sky's colour (Jay 12-22 "rich hero + glow"): 天氣's and 地點's card, a
+// day's sheet's, by the weather, day or night.
 // Deep enough for white words (the kit's heroColors deepens one that isn't).
-const DAY_COLOR = { clear: '#2c78e0', part: '#4670b0', cloud: '#5b6880', rain: '#2f4a6e', storm: '#41317a' };
-const NIGHT_COLOR = { clear: '#1f2a6e', part: '#1f2a6e', cloud: '#2a313d' };
+// (As strong as the other apps' heroes, Jay 12-31: a cloudy day was a dull grey card.)
+const DAY_COLOR = { clear: '#1f74e0', part: '#2f6cc4', cloud: '#4a69a0', rain: '#2f5596', storm: '#5540a0' };
+const NIGHT_COLOR = { clear: '#2f3a94', part: '#33438f', cloud: '#3d4f80' };
 export function skyColor(n) {
   const [, kind, time] = /sky-(\w+) sky-(\w+)/.exec(skyOf(n));
   return (time === 'night' && NIGHT_COLOR[kind]) || DAY_COLOR[kind];
@@ -253,7 +254,7 @@ export function dayOffSec(f, now) {
   // (An old copy's, or a day gone by: not shown.)
   if (!d || !f.at || now - f.at > 3 * HOUR || d.date < dateOf(now, f.tz)) return '';
   const storm = en ? `Typhoon ${d.nameEn ? d.nameEn[0] + d.nameEn.slice(1).toLowerCase() : ''}`.trim() : `颱風${d.name ? ` ${d.name}` : ''}`;
-  const tile = color => `<span class="q-tile wx-life-icon" style="--t:var(--q-${color})">${glyph('typhoon', { size: 22 })}</span>`;
+  const tile = color => `<span class="q-tile " style="--t:var(--q-${color})">${glyph('typhoon', { size: 22 })}</span>`;
   // One row a place (its notices together): the place, short, as the title;
   // each notice's day and hour, and when it was announced, under it.
   const announced = t => {
@@ -278,7 +279,7 @@ export function dayOffSec(f, now) {
         const said = Number.isFinite(t0) ? announced(t0) : '';
         const sub = [when.join(W('、', ', ')), said].filter(Boolean).join('\u00a0· ');
         const title = placeIn(g.place || f.place?.county || '') || W('全縣市', 'Whole county');
-        return `<div class="q-ritem wx-life wx-dayoff wx-dayoff-note">${tile(CLOSED.has(g.off) ? 'red' : g.off === 'wait' ? 'gray' : 'green')}<span class="q-ritem-text"><span class="q-ritem-title">${e(title)}</span><small class="q-fit-wrap">${e(sub)}</small></span><span class="q-tag ${tag[0]}">${tag[1]}</span></div>`;
+        return `<div class="q-ritem wx-dayoff">${tile(CLOSED.has(g.off) ? 'red' : g.off === 'wait' ? 'gray' : 'green')}<span class="q-ritem-text"><span class="q-ritem-title">${e(title)}</span><small class="q-fit-wrap">${e(sub)}</small></span><span class="q-tag ${tag[0]}">${tag[1]}</span></div>`;
       });
   };
   let rows;
@@ -296,12 +297,12 @@ export function dayOffSec(f, now) {
       .filter(Boolean)
       .slice(0, 2);
     // (The storm gone by then, the chance next to nothing: no row for it.)
-    rows = d.chance < 5 ? [] : [`<div class="q-ritem wx-life wx-dayoff">${tile(chanceColor(d.chance))}<span class="q-ritem-text"><span class="q-ritem-title">${W(`${dayLabel(d.date, now, f.tz)}停班停課機率`, `${dayLabel(d.date, now, f.tz)}'s day off`)}</span><small class="q-fit-wrap">${e(parts.join('\u00a0· '))}</small></span><b class="wx-dayoff-p" style="--c:var(--q-${chanceColor(d.chance)})">${d.chance}<small>%</small></b></div>`];
+    rows = d.chance < 5 ? [] : [`<div class="q-ritem wx-dayoff">${tile(chanceColor(d.chance))}<span class="q-ritem-text"><span class="q-ritem-title">${W(`${dayLabel(d.date, now, f.tz)}停班停課機率`, `${dayLabel(d.date, now, f.tz)}'s day off`)}</span><small class="q-fit-wrap">${e(parts.join('\u00a0· '))}</small></span><b class="wx-dayoff-p" style="--c:var(--q-${chanceColor(d.chance)})">${d.chance}<small>%</small></b></div>`];
   }
   // (Towns already decided, under the county's chance.)
   if (!d.official && d.local) rows.push(...said(d.local, 2));
   if (!rows.length) return '';
-  return sec('wx-dayoff-sec', e(storm), `<div class="q-rowcard wx-lifegrid">${rows.join('')}</div>`);
+  return sec('wx-dayoff-sec', e(storm), `<div class="q-rowcard">${rows.join('')}</div>`);
 }
 
 // A section: a 20px head (the kit's q-section-head, 全部 on its right when
@@ -335,12 +336,14 @@ function dayHours(list, range, tz, now) {
 const dayTabs = (kind, now, tz) => RANGES[kind].map(([k, name]) => [k, name || tonightName(now, tz)]);
 
 // (Its line shrinks to fit, the kit's way, rather than cut: 「明天 14時起 60%・最高 80%」 was 「明天 14時起 60%・最…」 at 320, 11-12.)
-const card = ({ cls, tone, icon, title, summary, big, graph, foot = '', tabs = '' }) => `
-  <section class="wx-card wx-${cls}" data-tone="${tone}">
-    <header class="wx-card-head">
-      <span class="wx-ic">${icon}</span>
-      <div class="wx-card-title"><h3>${title}</h3><p class="q-fit-wrap" data-read="${cls}" aria-live="polite">${summary}</p></div>
-      ${big}
+const KIND_TILE = { rain: 'blue', uv: 'orange', air: 'green' };
+// (A level: a dot in its colour, then its word.)
+const levelHtml = (color, word) => (word ? `<small><i class="ot-lv" style="--c:${color}"></i>${e(word)}</small>` : '');
+const card = ({ cls, icon, summary, big, graph, foot = '', tabs = '' }) => `
+  <section class="wx-card wx-${cls}">
+    <header class="q-card wx-card-head">
+      ${kitUI.tileHtml(icon, `var(--q-${KIND_TILE[cls]})`, 'lg')}
+      <div class="wx-card-read">${big}<p class="q-fit-wrap" data-read="${cls}" aria-live="polite">${summary}</p></div>
     </header>
     ${tabs}
     <div class="wx-graphbox" data-box="${cls}" data-no-sheet-swipe>${graph}<i class="ch-xh" hidden></i><i class="ch-dh" hidden></i></div>
@@ -389,7 +392,7 @@ function uvCard(f, { now, ranges }) {
   const hours = hoursFrom(f, now);
   if (!hours.some(h => h.uv != null)) return '';
   const nowUv = f.now?.uv ?? hours[0]?.uv;
-  const big = `<div class="wx-big" style="--c:${uvColor(nowUv)}">${nowUv ?? '–'}<small>${uvLevel(nowUv) || ''}</small></div>`;
+  const big = `<div class="wx-big">${nowUv ?? '–'}${levelHtml(uvColor(nowUv), uvLevel(nowUv))}</div>`;
   const days = uvDays(f, now);
   const range = rangeOf('uv', ranges);
   // A day's peak and the hours to cover up.
@@ -405,7 +408,7 @@ function uvCard(f, { now, ranges }) {
   const summary = shown ? dayPeak(shown.date) || '' : W('每天最高', 'Daily peak');
   const tabs = tabsHtml('uv', RANGES.uv.map(([k, name], i) => [k, name || (days[i] ? dayLabel(days[i].date, now, f.tz) : '')]).filter(([, name]) => name), range);
   const cols = colsFor('uv', f, now, range);
-  return card({ cls: 'uv', tone: toneOf(uvColor(nowUv)), icon: glyph('sun'), title: W('紫外線', 'UV index'), summary: e(summary), big, tabs, graph: uvGraph(cols, { tz: f.tz, now, daily: range === '10d' }) });
+  return card({ cls: 'uv', icon: glyph('sun', { size: 24 }), summary: e(summary), big, tabs, graph: uvGraph(cols, { tz: f.tz, now, daily: range === '10d' }) });
 }
 
 // The next rain, said once.
@@ -435,12 +438,12 @@ export function rainCard(f, { now, ranges }) {
   const hours = hoursFrom(f, now);
   if (!hours.length) return '';
   const pop = hours[0]?.pop;
-  const big = `<div class="wx-big wx-rain-big">${pop ?? '–'}<small>%</small></div>`;
+  const big = `<div class="wx-big">${pop ?? '–'}<small>%</small></div>`;
   const n = f.now || {};
   const range = rangeOf('rain', ranges);
   const extra = n.rainToday ? W(`今日已下 ${n.rainToday} mm`, `${n.rainToday} mm so far`) : '';
   const cols = colsFor('rain', f, now, range);
-  return card({ cls: 'rain', tone: 'rain', icon: glyph('umbrella'), title: W('降雨機率', 'Chance of rain'), summary: e(rainSummary(hours, f.tz, now)), big, tabs: tabsHtml('rain', dayTabs('rain', now, f.tz), range), graph: rainGraph(cols, { tz: f.tz, daily: range === '10d', fromNow: range === 'd0' }), foot: [cols.some(c => c.mm >= (range === '10d' ? 0.5 : 0.1)) ? mmKey : '', extra ? `<span>${e(extra)}</span>` : ''].join('') });
+  return card({ cls: 'rain', icon: glyph('umbrella', { size: 24 }), summary: e(rainSummary(hours, f.tz, now)), big, tabs: tabsHtml('rain', dayTabs('rain', now, f.tz), range), graph: rainGraph(cols, { tz: f.tz, daily: range === '10d', fromNow: range === 'd0' }), foot: [cols.some(c => c.mm >= (range === '10d' ? 0.5 : 0.1)) ? mmKey : '', extra ? `<span>${e(extra)}</span>` : ''].join('') });
 }
 
 // The air's columns: now (the station), then the forecast days.
@@ -461,11 +464,11 @@ export function airCard(f, { now, ranges }) {
   const hourly = airHours(f, now).length > 0;
   const range = hourly ? rangeOf('air', ranges) : 'days';
   const cols = colsFor('air', f, now, range);
-  const big = `<div class="wx-big" style="--c:${aqiColor(a.aqi)}">${a.aqi ?? '–'}<small>${e(aqiLevel(a.level))}</small></div>`;
+  const big = `<div class="wx-big">${a.aqi ?? '–'}${levelHtml(aqiColor(a.aqi), aqiLevel(a.level))}</div>`;
   // (The days' worst is the graph's tallest bar: not said again here, so the line stays one line.)
   const summary = `PM2.5 ${a.pm25 ?? '–'}`;
   const daily = range === 'days';
-  return card({ cls: 'air', tone: toneOf(aqiColor(a.aqi)), icon: glyph('air'), title: W('空氣品質', 'Air quality'), summary, big, tabs: hourly ? tabsHtml('air', dayTabs('air', now, f.tz), range) : '', graph: airGraph(cols, { tz: f.tz, daily, fromNow: range === 'd0' }) });
+  return card({ cls: 'air', icon: glyph('air', { size: 24 }), summary, big, tabs: hourly ? tabsHtml('air', dayTabs('air', now, f.tz), range) : '', graph: airGraph(cols, { tz: f.tz, daily, fromNow: range === 'd0' }) });
 }
 
 // ---- What to do: the advice rows -----------------------------------------------------------
@@ -478,15 +481,15 @@ const ORDER = ['thunder', 'umbrella', 'move', 'commute', 'wear', 'temp', 'sun', 
 // What needs doing first (a warning), then the usual order.
 const URGENT = { yes: 0, bad: 0, hot: 0, maybe: 1, good: 2, none: 3 };
 
-// One piece of advice, a tile in its kind's colour as 今日數據's readings are (Jay 12-18: the
-// list under the tiles was "not coherent"): the name heavy, 留意 beside it when the level asks
-// for attention, the glyph in the corner, what to do under them.
-const KIND_COLOR = { umbrella: 'blue', commute: 'indigo', move: 'indigo', pe: 'green', wear: 'orange', temp: 'orange', sun: 'orange', run: 'green', laundry: 'teal', sleep: 'indigo', window: 'mint', mask: 'red', heat: 'red', wind: 'teal', thunder: 'purple', fog: 'cyan', diff: 'purple', weekend: 'pink', humid: 'cyan', carwash: 'blue' };
+// One piece of advice, a row as every list in the family: its kind's tile, its
+// name, what to do under it, 留意 at its end when the level asks for attention.
+const KIND_COLOR = { umbrella: 'blue', commute: 'indigo', move: 'indigo', pe: 'green', wear: 'orange', temp: 'orange', sun: 'orange', run: 'green', laundry: 'teal', sleep: 'indigo', window: 'mint', mask: 'red', heat: 'red', wind: 'teal', thunder: 'purple', fog: 'gray', diff: 'purple', weekend: 'pink', humid: 'cyan', carwash: 'blue' };
 const LEVEL_TAG = { yes: W('留意', 'Heads up'), hot: W('留意', 'Heads up'), bad: W('留意', 'Heads up') };
-const tipTile = ({ kind, level, title, text, extra = false }) => {
+const adviceRow = ({ kind, level, title, text, extra = false }) => {
   const tag = LEVEL_TAG[level];
-  return `<div class="wx-tip t-${KIND_COLOR[kind] || 'indigo'} k-${e(kind)} lv-${e(level)}${extra ? ' q-extra' : ''}"><b class="wx-tip-name">${e(title)}${tag ? `<span class="wx-tip-flag">${tag}</span>` : ''}</b><span class="wx-tip-ic">${glyph(ADVICE_GLYPH[kind] || 'bulb', { size: 26 })}</span><small class="wx-tip-text">${e(text)}</small></div>`;
+  return `<div class="q-ritem wx-tip k-${e(kind)} lv-${e(level)}${extra ? ' q-extra' : ''}">${kitUI.tileHtml(glyph(ADVICE_GLYPH[kind] || 'bulb', { size: 22 }), `var(--q-${KIND_COLOR[kind] || 'indigo'})`)}<span class="q-ritem-text"><span class="q-ritem-title">${e(title)}</span><small>${e(text)}</small></span>${tag ? `<span class="q-tag orange">${tag}</span>` : ''}</div>`;
 };
+const rowsCard = rows => `<div class="q-rowcard wx-tips">${rows.join('')}</div>`;
 // The advice, most pressing first ({ list, tomorrow }): the proxy's words
 // (in English, what adviceEn can read), and whose day they are: today, or
 // tomorrow once today's outing hours are over.
@@ -501,13 +504,13 @@ function adviceList(f, now) {
   return { list, tomorrow: Boolean(first && now != null && first !== dateOf(now, f.tz)) };
 }
 const adviceTitle = tomorrow => (tomorrow ? W('明天的建議', "Tomorrow's advice") : W('今天的建議', "Today's advice"));
-// (Past `shown`, tiles only a wide screen's column has room for: the kit's board.)
-const adviceTiles = (list, shown = Infinity) => `<div class="wx-tips">${list.map((a, i) => tipTile({ kind: a.kind, level: a.level, title: LIFE[a.kind], text: a.text, extra: i >= shown })).join('')}</div>`;
+// (Past `shown`, rows only a wide screen's column has room for: the kit's board.)
+const adviceRows = (list, shown = Infinity) => rowsCard(list.map((a, i) => adviceRow({ kind: a.kind, level: a.level, title: LIFE[a.kind], text: a.text, extra: i >= shown })));
 
 // The sheet: every row.
 export function adviceSheet(f, { now } = {}) {
   const { list, tomorrow } = adviceList(f, now);
-  return `<div class="q-sheet-head"><h2>${adviceTitle(tomorrow)}</h2><button class="q-close" type="button" data-act="close" aria-label="${W('關閉', 'Close')}">×</button></div>${adviceTiles(list)}`;
+  return `<div class="q-sheet-head"><h2>${adviceTitle(tomorrow)}</h2><button class="q-close" type="button" data-act="close" aria-label="${W('關閉', 'Close')}">×</button></div>${adviceRows(list)}`;
 }
 
 // ---- The days ------------------------------------------------------------------------------
@@ -659,7 +662,7 @@ export function daySheet(f, date, { now, lat, lon }) {
     <div class="wx-dayg">
       ${hours.filter(h => h.temp != null).length >= 4 ? `<div class="wx-dayg-plot" data-noswipe data-no-sheet-swipe>${dayCharts(hours, { tz: f.tz, now, date, day: d })}</div>` : `<p class="wx-foot">${W('沒有逐時預報', 'No hourly forecast')}</p>`}
     </div>
-    ${tips.length ? `<h3 class="q-sheet-h">${W('這天的建議', 'For this day')}</h3><div class="wx-tips">${tips.map(t => tipTile({ kind: t.k, level: t.lv, title: t.title, text: t.text })).join('')}</div>` : ''}
+    ${tips.length ? `<h3 class="q-sheet-h">${W('這天的建議', 'For this day')}</h3>${rowsCard(tips.map(t => adviceRow({ kind: t.k, level: t.lv, title: t.title, text: t.text })))}` : ''}
     <div class="wx-grid q-even">
       ${d?.day ? `<div class="wx-half">${conditionArt(d.day.condition?.code, d.day.condition?.text, true, { size: 40 })}<span>${W('白天', 'Day')}</span><b>${e(conditionText(d.day.condition?.code, d.day.condition?.text))}</b><small>${W('降雨', 'Rain')} ${pct(d.day.pop)}</small></div>` : ''}
       ${d?.night ? `<div class="wx-half">${conditionArt(d.night.condition?.code, d.night.condition?.text, false, { size: 40 })}<span>${W('晚上', 'Night')}</span><b>${e(conditionText(d.night.condition?.code, d.night.condition?.text))}</b><small>${W('降雨', 'Rain')} ${pct(d.night.pop)}</small></div>` : ''}
@@ -710,4 +713,4 @@ export function metricSheet(kind, f, opts) {
 }
 
 // (天氣's and 地點's pages read these too: lib/pages.mjs.)
-export { skyOf, fxHtml, adviceList, adviceTiles, LIFE, today as todayOf };
+export { skyOf, fxHtml, adviceList, adviceRows, LIFE, today as todayOf };

@@ -1,9 +1,9 @@
-/* Orbit Weather on the Orbit kit (orbit.css: tokens, tab bar, sheets,
-   lists, and the graphite surfaces of <html data-look="native">). Organised by
-   screen: the frame, the sky's moving layer, the advice's rows, the day off,
-   地點, the sheets, the graphs and the pictures; at the end 天氣 and 地點 in
-   Orbit's own look (the track). Light and dark come from the kit's tokens;
-   the sky stays a sky in both, inside its card. */
+/* Orbit Weather on the Orbit kit (orbit.css: tokens, tab bar, hero, cards,
+   rows, sheets). Organised by screen: the frame, the sky's moving layer, the
+   sky's card, 天氣's parts, 地點, the sheets, the graphs and the pictures.
+   Built from the family's pieces (Jay 2026-12-31): plain cards; colour on the
+   sky's card, an icon's tile, a level's dot and a day's range only. Light and
+   dark come from the kit's tokens; the sky stays a sky in both, in its card. */
 
 /* ==== The frame ==== */
 body {
@@ -152,13 +152,222 @@ body {
     opacity: 1;
   }
 }
-@keyframes wx-float {
-  50% {
-    transform: translateY(-5px);
+
+/* ==== The sky's card (天氣's now, 地點's place in view) ====
+   The kit's hero (.q-hero-card) in the sky's colour (cards.mjs skyColor), the
+   sky's moving layer over it (Jay 12-17 "I used to love that animation"): the
+   place, now beside the sky's picture and word, the day's four facts. */
+.ot-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 16px 18px 18px;
+  border-radius: var(--q-r-card, 20px);
+  -webkit-tap-highlight-color: transparent;
+}
+.ot-hero.q-hero-card {
+  display: block;
+  padding: 16px 18px 18px;
+}
+.ot-hero[role='button'] {
+  cursor: pointer;
+}
+.ot-hero:focus-visible {
+  outline: 2px solid var(--q-accent);
+  outline-offset: 2px;
+}
+/* Before the forecast: the page's graphite card, no sky guessed. */
+.ot-hero.is-wait {
+  color: var(--q-label);
+  background: var(--o2-card, var(--q-surface));
+}
+.ot-hero.is-wait .wx-relocate {
+  background: var(--q-fill-3);
+  color: var(--q-label);
+}
+/* The place's name (天氣's: a button, it opens 地點), then where it is. */
+.ot-eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  min-height: 28px;
+}
+.ot-eyebrow :is(h1, h2) {
+  min-width: 0;
+  margin: 0;
+  font: inherit;
+}
+.ot-eyebrow .wx-title {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 700 18px/28px var(--q-font);
+  text-align: start;
+}
+button.wx-title {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* (A finger's 44 for a name 28 tall.) */
+button.wx-title::after {
+  content: '';
+  position: absolute;
+  inset: -8px -6px;
+}
+.wx-title > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wx-title svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+button.wx-title:active {
+  opacity: 0.6;
+}
+.ot-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  color: var(--q-hc-quiet, var(--q-label-2));
+  font: 500 14px/20px var(--q-font);
+}
+.ot-now {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+}
+.ot-temp {
+  position: relative;
+  font: 600 68px/72px var(--q-font);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+.ot-temp i {
+  position: absolute;
+  left: 100%;
+  top: 0;
+  font-style: normal;
+}
+.ot-sky {
+  display: grid;
+  justify-items: end;
+  min-width: 0;
+  text-align: right;
+}
+.ot-cond {
+  margin: 0;
+  font: 600 17px/22px var(--q-font);
+  white-space: nowrap;
+}
+.ot-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  margin: 8px 0 0;
+  color: var(--q-hc-quiet);
+  font: 500 15px/20px var(--q-font);
+  font-variant-numeric: tabular-nums;
+}
+.ot-facts span {
+  white-space: nowrap;
+}
+.ot-hero .wx-soon {
+  margin-top: 12px;
+}
+.ot-foot {
+  margin-top: 12px;
+}
+.ot-sk-temp,
+.ot-sk-facts {
+  display: block;
+  width: 112px;
+  height: 64px;
+  margin: 4px 0;
+  border-radius: 14px;
+}
+.ot-sk-facts {
+  width: 70%;
+  height: 16px;
+  margin: 10px 0 2px;
+  border-radius: 6px;
+}
+.ot-hero.wx-old :is(.ot-temp, .ot-sky, .ot-facts) {
+  opacity: 0.55;
+}
+/* 我的行程's stops: a well on the card each. */
+.ot-day {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 6px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ot-stop {
+  display: grid;
+  align-content: start;
+  gap: 1px;
+  min-width: 0;
+  padding: 8px 10px 9px;
+  border-radius: var(--q-r-cell, 12px);
+  background: var(--q-hc-well);
+}
+.ot-stop :is(small, span) {
+  color: var(--q-hc-quiet);
+  font: 500 13px/18px var(--q-font);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.ot-stop small {
+  white-space: nowrap;
+}
+.ot-stop b {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: 600 18px/24px var(--q-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ot-stop .ot-wet {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--q-hc-on);
+}
+@media (max-width: 359px) {
+  .ot-hero.q-hero-card {
+    padding-inline: 16px;
+  }
+  .ot-temp {
+    font-size: 60px;
+    line-height: 64px;
+  }
+  .ot-facts {
+    gap: 0 8px;
+    font-size: 13px;
+  }
+  .ot-stop {
+    padding-inline: 8px 6px;
+  }
+  .ot-stop :is(small, span) {
+    font-size: 12px;
   }
 }
-
-/* The sky's words: where, now, the day's high and low. */
 .wx-relocate {
   display: inline-flex;
   flex: none;
@@ -251,66 +460,688 @@ body {
   }
 }
 
-/* ==== The advice's rows, with colour tiles (its sheet, a day's sheet) ==== */
-/* The tile, the name with its tag beside it, what to do across the row. */
-.wx-life {
-  display: grid;
-  grid-template-columns: 40px auto minmax(0, 1fr);
-  grid-template-areas: 'tile title tag' 'tile text text';
+/* The radar's shower (cards.mjs radarPanel): a panel of its own on the sky,
+   the words first, then the next two hours as bars, a bar 5 minutes, as tall
+   as the rain is hard, in its level's colour (毛毛雨 pale … 豪大雨 red). */
+.wx-radar {
+  --lv1: rgba(160, 205, 255, 0.75);
+  --lv2: #5ab0ff;
+  --lv3: #2f86ff;
+  --lv4: #ff9f43;
+  --lv5: #ff5d6c;
+  --lv: var(--lv2);
+  position: relative;
+  z-index: 1;
+  margin: 16px 0 0;
+  padding: 12px 14px 10px;
+  border-radius: var(--q-r-cell, 12px);
+  background: var(--q-hc-well);
+  color: #fff;
+}
+.wx-radar.lv-1 { --lv: var(--lv1); }
+.wx-radar.lv-3 { --lv: var(--lv3); }
+.wx-radar.lv-4 { --lv: var(--lv4); }
+.wx-radar.lv-5 { --lv: var(--lv5); }
+.wx-radar-head {
+  display: flex;
   align-items: center;
-  gap: 2px 10px;
-  min-height: 60px;
-  padding: 10px 12px;
+  gap: 8px;
+  margin: 0;
+  font: 700 18px/24px var(--q-font);
 }
-.wx-life > .q-tile {
-  grid-area: tile;
+.wx-radar-head svg {
+  flex: none;
+  color: var(--lv);
 }
-.wx-life .q-ritem-text {
-  display: contents;
+.wx-radar-sub {
+  margin: 2px 0 0 26px;
+  color: rgba(255, 255, 255, 0.86);
+  font: 500 14px/20px var(--q-font);
+  font-variant-numeric: tabular-nums;
 }
-.wx-life .q-ritem-title {
-  grid-area: title;
+.wx-radar-bars {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  align-items: end;
+  gap: 2px;
+  height: 36px;
+  margin: 10px 0 0;
 }
-.wx-life .q-ritem-text small {
-  grid-area: text;
+.wx-radar-bars i {
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.22);
 }
-.wx-life > .q-tag {
-  grid-area: tag;
-  justify-self: start;
+.wx-radar-bars i[class] {
+  height: calc(var(--h) * 100%);
 }
-.wx-life .q-ritem-title {
-  font: 600 16px/21px var(--q-font);
+.wx-radar-bars .lv-1 { background: var(--lv1); }
+.wx-radar-bars .lv-2 { background: var(--lv2); }
+.wx-radar-bars .lv-3 { background: var(--lv3); }
+.wx-radar-bars .lv-4 { background: var(--lv4); }
+.wx-radar-bars .lv-5 { background: var(--lv5); }
+.wx-radar-axis {
+  position: relative;
+  height: 16px;
+  margin: 4px 0 0;
+  color: rgba(255, 255, 255, 0.7);
+  font: 500 11.5px/16px var(--q-font);
+  font-variant-numeric: tabular-nums;
 }
-.wx-life .q-ritem-text small {
-  display: block;
-  font: var(--q-t-subhead);
-  overflow-wrap: anywhere;
+.wx-radar-axis span {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+}
+.wx-radar-axis span + span {
+  transform: translateX(-50%);
+}
+/* 我的行程: where the bars go on to the next place, and its other places' rain */
+.wx-radar-axis .wx-radar-move {
+  color: #fff;
+  font-weight: 600;
+}
+.wx-radar-also {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  color: rgba(255, 255, 255, 0.86);
+  font: 500 13px/18px var(--q-font);
+  font-variant-numeric: tabular-nums;
+}
+.wx-radar-also svg {
+  flex: none;
+  color: var(--lv);
+}
+.wx-radar-note {
+  margin: 6px 0 0;
+  color: rgba(255, 255, 255, 0.62);
+  font: 12px/16px var(--q-font);
 }
 
-/* ==== The typhoon day off (an advice row; the chance on its right) ==== */
-.wx-dayoff {
-  grid-template-columns: 40px minmax(0, 1fr) auto;
-  grid-template-areas: 'tile title tag' 'tile text tag';
+/* ==== 天氣's parts ==== */
+.ot {
+  --ot-rain: #4aa8ff;
 }
-.wx-dayoff > .wx-dayoff-p {
-  grid-area: tag;
-  color: var(--c);
-  font: 600 26px/1 var(--q-font-rounded, var(--q-font));
+:root[data-theme='light'] .ot {
+  --ot-rain: #1470c8;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) .ot {
+    --ot-rain: #1470c8;
+  }
+}
+.ot-flow > * + *,
+.ot-flow .q-flow-col > * + *,
+.ot-waiting,
+.ot-waiting > * + * {
+  margin-top: 24px;
+}
+/* (The sky's card and the typhoon's sit close: they are one thing, now.) */
+.ot-flow > .ot-hero + .ot-off,
+.ot-flow .q-flow-col > .ot-hero + .ot-off {
+  margin-top: 16px;
+}
+/* (Laid in columns on a wide screen, each column's top in line with the first's.) */
+.ot-flow > :is(.q-flow-col, .q-board-col) {
+  margin-top: 0;
+}
+.q-section-head.ot-head {
+  align-items: center;
+  min-height: 26px;
+  margin: 0;
+  padding: 0 4px 10px;
+}
+.ot-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  margin: -12px 0 -12px auto;
+  padding: 0 0 0 12px;
+  border: 0;
+  background: none;
+  color: var(--q-label-2);
+  font: 500 15px/20px var(--q-font);
+  cursor: pointer;
+}
+.ot-card.ot-card {
+  margin: 0;
+  padding: 0;
+}
+/* Before the forecast: the hours, then the days' rows. */
+.ot-wait.ot-wait {
+  display: grid;
+  gap: 16px;
+  padding: 14px;
+}
+.ot-wait > i,
+.ot-wait-cap {
+  display: block;
+}
+.ot-wait-cap {
+  width: 96px;
+  height: 22px;
+  margin: 0 4px 12px;
+  border-radius: 8px;
+}
+.ot-wait-line {
+  height: 96px;
+  border-radius: 12px;
+}
+.ot-wait-row {
+  height: 32px;
+  border-radius: 8px;
+}
+
+/* ---------- The hours: a column each, the temperature's line under them ---------- */
+.ot-hrs.ot-hrs {
+  padding: 12px 8px 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.ot-hrs::-webkit-scrollbar {
+  display: none;
+}
+.ot-hrs-row {
+  position: relative;
+  display: flex;
+}
+/* (The line's row, 34 tall, is drawn over them: .ot-line.) */
+.ot-hr {
+  flex: none;
+  display: grid;
+  grid-template-rows: 20px 36px 24px 34px 16px;
+  justify-items: center;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  border-radius: var(--q-r-cell, 12px);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.is-dry .ot-hr {
+  grid-template-rows: 20px 36px 24px 34px;
+}
+.ot-ht {
+  color: var(--q-label-2);
+  font: 500 14px/20px var(--q-font);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.wx-dayoff > .wx-dayoff-p small {
+.ot-hi {
+  display: grid;
+}
+.ot-hv {
+  font: 600 18px/24px var(--q-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ot-hp {
+  grid-row: 5;
+  color: var(--ot-rain);
+  font: 600 13px/16px var(--q-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.is-dry .ot-hp {
+  display: none;
+}
+.ot-hr.is-now .ot-ht {
+  color: var(--q-accent);
+  font-weight: 700;
+}
+.ot-hr.is-sun {
+  cursor: default;
+}
+.ot-hr.is-sun .ot-hv {
+  color: var(--q-label-2);
+  font: 500 14px/24px var(--q-font);
+}
+.ot-line {
+  position: absolute;
+  top: 80px;
+  left: 0;
+  pointer-events: none;
+}
+.ot-line path {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ot-line circle {
+  fill: var(--c);
+  stroke: var(--o2-card, var(--q-surface));
+  stroke-width: 2.5;
+}
+/* 我的行程: under the hours, where you'll be: a block a place, its name kept
+   at the left edge while its stretch is in view. */
+.ot-rail {
+  position: relative;
+  height: 26px;
+  margin-top: 6px;
+}
+.ot-where {
+  position: absolute;
+  top: 0;
+  height: 26px;
+}
+.ot-where i {
+  position: absolute;
+  inset: 0 2px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--q-accent) 20%, transparent);
+}
+.ot-where.is-alt i {
+  background: var(--q-fill-3);
+}
+.ot-where small {
+  position: sticky;
+  left: 10px;
+  display: block;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  margin: 0 0 0 10px;
+  overflow: hidden;
+  font: 600 13px/26px var(--q-font);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---------- The ten days: a row each, low to high on one scale ---------- */
+.ot-drs.ot-drs {
+  display: grid;
+  overflow: hidden;
+}
+.ot-dr {
+  position: relative;
+  display: grid;
+  grid-template-columns: 82px 28px 38px 32px minmax(0, 1fr) 32px;
+  align-items: center;
+  column-gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 4px 16px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 600 16px/21px var(--q-font);
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ot-dr + .ot-dr::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 0;
+  border-top: var(--q-hairline, 0.5px) solid var(--q-sep);
+}
+.ot-dr:active {
+  background: var(--q-fill-4);
+}
+.ot-dr-d {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 6px;
+}
+.ot-dr-d b {
+  font-weight: 600;
+}
+.ot-dr-d small {
+  color: var(--q-label-2);
+  font: 400 13px/18px var(--q-font);
+}
+@media (min-width: 360px) {
+  .is-en:not(.is-plan) .ot-dr {
+    grid-template-columns: 90px 28px 36px 30px minmax(0, 1fr) 30px;
+    column-gap: 7px;
+  }
+}
+@media (max-width: 359px) {
+  .is-en:not(.is-plan) .is-today small {
+    display: none;
+  }
+}
+.is-plan .ot-dr {
+  min-height: 54px;
+}
+.is-plan .ot-dr-d {
+  display: grid;
+}
+.is-plan .ot-dr-d small {
+  line-height: 16px;
+}
+.ot-dr-i {
+  display: grid;
+  place-items: center;
+}
+.ot-dr-p {
+  color: var(--ot-rain);
+  font: 600 13px/18px var(--q-font);
+}
+.ot-dr-lo {
+  color: var(--q-label-2);
+  font-weight: 500;
+  text-align: end;
+}
+.ot-dr-hi {
+  font-weight: 600;
+  text-align: end;
+}
+.ot-dr-t {
+  position: relative;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--q-fill-4);
+}
+.ot-dr-t i {
+  position: absolute;
+  inset-block: 0;
+  min-width: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--a), var(--b));
+}
+/* (A phone: five, the rest behind 再看 5 天; a wide screen's column: all.) */
+.ot-days:not(.is-open) .ot-dr.is-more {
+  display: none;
+}
+:is(.q-board-laid, :root.q-float .q-flow-laid) .ot-days .ot-dr.is-more {
+  display: grid;
+}
+:is(.q-board-laid, :root.q-float .q-flow-laid) .ot-days-more {
+  display: none;
+}
+@media (max-width: 359px) {
+  .ot-dr {
+    grid-template-columns: 74px 26px 34px 28px minmax(0, 1fr) 28px;
+    column-gap: 5px;
+    padding-inline: 12px;
+    font-size: 15px;
+  }
+}
+
+/* ---------- The readings: one card, two to a line ---------- */
+.ot-figs.ot-figs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow: hidden;
+}
+.ot-g {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  align-content: start;
+  gap: 4px 8px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 74px;
+  padding: 11px 14px 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  -webkit-tap-highlight-color: transparent;
+}
+button.ot-g {
+  cursor: pointer;
+}
+button.ot-g:active {
+  background: var(--q-fill-4);
+}
+.ot-g.k-rain {
+  grid-column: 1 / -1;
+}
+/* (Hairlines between: over every reading but the first line's, and beside each left one.) */
+.ot-g:nth-child(n + 3),
+.k-rain + .ot-g {
+  border-top: var(--q-hairline, 0.5px) solid var(--q-sep);
+}
+.ot-figs:has(> .k-rain) > .ot-g:nth-child(even),
+.ot-figs:not(:has(> .k-rain)) > .ot-g:nth-child(odd) {
+  border-right: var(--q-hairline, 0.5px) solid var(--q-sep);
+}
+.ot-g-name {
+  min-width: 0;
+  font: 500 16px/21px var(--q-font);
+}
+.ot-g-v {
+  font: 600 20px/26px var(--q-font);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.ot-g-v small {
+  margin-left: 2px;
+  color: var(--q-label-2);
+  font: 500 14px/20px var(--q-font);
+  letter-spacing: 0;
+}
+.ot-g.is-words .ot-g-v {
+  font: 600 16px/21px var(--q-font);
+}
+.ot-g.is-words .ot-g-v small {
+  margin-left: 0.3em;
+  color: inherit;
+  font: inherit;
+}
+.ot-g-sub {
+  grid-column: 1 / -1;
+  color: var(--q-label-2);
+  font: 400 13px/18px var(--q-font);
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+}
+.k-rain .ot-g-sub {
+  grid-column: 2 / -1;
+  margin-top: -4px;
+}
+/* A level's colour: a dot before its word. */
+.ot-lv {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--c);
+}
+/* (English names are longer: 「Visibility」 beside 14 km.) */
+.is-en .ot-g {
+  column-gap: 6px;
+  padding-inline: 12px;
+}
+.is-en .ot-g .q-tile.sm {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+}
+.is-en .ot-g-name {
+  font-size: 14px;
+  white-space: nowrap;
+}
+.is-en .ot-g-v {
+  font-size: 17px;
+}
+.is-en .ot-g-x {
+  display: none;
+}
+/* (A narrow card: a 320 phone, a phone on its side. The gusts are the day's sheet's.) */
+.ot-reads {
+  container-type: inline-size;
+}
+@container (max-width: 335px) {
+  .ot-g {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    column-gap: 6px;
+    padding-inline: 10px;
+  }
+  .ot-g .q-tile.sm {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+  }
+  .ot-g-name {
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .ot-g-v {
+    font-size: 17px;
+    text-align: end;
+  }
+  .ot-g-v small {
+    font-size: 12px;
+  }
+  .ot-g-x {
+    display: none;
+  }
+  .is-en .ot-g {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .is-en .ot-g .q-tile.sm {
+    display: none;
+  }
+  .is-en .ot-g .ot-g-sub {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+}
+
+/* ---------- The typhoon's day off ---------- */
+.ot-off .q-section {
+  margin: 0;
+}
+.wx-dayoff-p {
+  flex: none;
+  color: var(--c);
+  font: 600 26px/1 var(--q-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.wx-dayoff-p small {
   margin-left: 1px;
   font-size: 15px;
 }
-.wx-dayoff > .q-tag {
-  justify-self: end;
+
+/* ---------- A phone on its side: the sky's card half the screen at most ---------- */
+:root.q-side .ot-hero.q-hero-card {
+  padding: 10px 16px 14px;
 }
-/* (A notice: its tag beside the place, its day and hour the row's whole width.) */
-.wx-dayoff-note {
-  grid-template-areas: 'tile title tag' 'tile text text';
+:root.q-side .ot-now {
+  margin-top: 0;
+}
+:root.q-side .ot-temp {
+  font-size: 56px;
+  line-height: 58px;
+}
+:root.q-side .ot-sky {
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: 6px;
+}
+:root.q-side .ot-sky svg {
+  width: 34px;
+  height: 34px;
+}
+:root.q-side .ot-facts {
+  gap: 0 10px;
+  margin-top: 4px;
+  font-size: 14px;
+}
+:root.q-side .ot-day {
+  margin-top: 8px;
 }
 
+/* ==== 地點 ====
+   The place in view as the sky's card, the others one list, 加入地點 its last
+   row, the settings after. Wide: the search, the hero and the settings on one
+   side, the list on the other. */
+.wx-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 16px;
+}
+.wx-board > .q-section {
+  margin: 8px 0 0;
+}
+:root.q-wide .wx-board {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto auto auto 1fr;
+  grid-template-areas: 'find cards' 'hero cards' 'set cards' '. cards';
+  align-items: start;
+  column-gap: 24px;
+}
+:root.q-float .wx-board {
+  column-gap: 16px;
+}
+:root.q-wide .wx-b-find { grid-area: find; }
+:root.q-wide .wx-b-hero { grid-area: hero; }
+:root.q-wide .wx-b-set { grid-area: set; }
+:root.q-wide .wx-b-cards { grid-area: cards; margin-top: 0; }
+:root.q-side .wx-board {
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas: 'hero cards' 'set cards' '. cards';
+  column-gap: 14px;
+}
+.wx-prow {
+  width: 100%;
+  min-height: 64px;
+}
+/* (A narrow list: the sky's picture alone would say it, so its word goes, rain's stays.) */
+.wx-places {
+  container-type: inline-size;
+}
+@container (max-width: 335px) {
+  .wx-pr-sky.has-rain {
+    display: none;
+  }
+}
+.wx-pr-art {
+  flex: none;
+  display: grid;
+}
+.wx-pr-now {
+  flex: none;
+  display: grid;
+  justify-items: end;
+  min-width: 64px;
+  font-variant-numeric: tabular-nums;
+}
+.wx-pr-now b {
+  font: 600 20px/25px var(--q-font);
+}
+.wx-pr-now small {
+  color: var(--q-label-2);
+  font: 400 13px/18px var(--q-font);
+  white-space: nowrap;
+}
+.wx-pr-sk {
+  flex: none;
+  width: 56px;
+  height: 32px;
+  border-radius: 8px;
+}
+.wx-add {
+  width: 100%;
+}
+/* 編輯: the places as rows, a pin opening its editor, the others still. */
+.wx-place-row.is-still {
+  cursor: default;
+  opacity: 0.45;
+}
 /* ==== 地點's settings ==== */
 .wx-brief {
   cursor: default;
@@ -345,6 +1176,10 @@ body {
 .wx-sheet .q-rowcard {
   margin-top: 4px;
 }
+.q-sheet-h + .wx-tips,
+.q-sheet-head + .wx-tips {
+  margin-top: 4px;
+}
 .q-sheet-head h2 {
   display: flex;
   align-items: center;
@@ -363,13 +1198,13 @@ body {
 .wx-dayg {
   margin-top: 16px;
   padding: 12px 14px 14px;
-  border-radius: var(--q-r-card, 22px);
+  border-radius: var(--q-r-card, 20px);
   background: var(--q-surface);
 }
 /* The day's hero: when and where, the high (the low quieter beside it) and the
    sky, 體感, then three figures on the card's own wells. An hour under a finger
    reads in the same places. */
-.ot-hero.wx-dhero {
+.ot-hero.q-hero-card.wx-dhero {
   margin-top: 12px;
   padding: 16px 18px 18px;
 }
@@ -403,7 +1238,7 @@ body {
   display: flex;
   align-items: baseline;
   gap: 10px;
-  font: 700 60px/64px var(--nv-display, var(--q-font));
+  font: 600 56px/60px var(--q-font);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.045em;
   white-space: nowrap;
@@ -423,7 +1258,7 @@ body {
   text-align: right;
 }
 .wx-dh-sky b {
-  font: 700 17px/22px var(--q-font);
+  font: 600 17px/22px var(--q-font);
 }
 .wx-dh-line {
   display: flex;
@@ -454,7 +1289,7 @@ body {
   white-space: nowrap;
 }
 .wx-dh-figs b {
-  font: 700 22px/27px var(--nv-display, var(--q-font));
+  font: 600 20px/26px var(--q-font);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
 }
@@ -539,7 +1374,7 @@ body {
   gap: 12px 14px;
   margin-top: 16px;
   padding: 14px 16px;
-  border-radius: 18px;
+  border-radius: var(--q-r-card, 20px);
   background: var(--q-surface);
 }
 .wx-half {
@@ -583,55 +1418,48 @@ body {
   white-space: nowrap;
 }
 
-/* A metric (降雨, 紫外線, 空氣): the line, its number, the day tabs, the graph. */
-.wx-card-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+/* A metric (降雨, 紫外線, 空氣): its tile, its number, the line, then the day tabs and the graph. */
+.wx-card-head.wx-card-head {
+  display: flex;
   align-items: center;
-  gap: 12px;
-}
-.wx-card-head .wx-ic,
-.wx-card-title h3 {
-  display: none;
-}
-.wx-card-title p {
+  gap: 14px;
   margin: 0;
-  font: var(--q-t-subhead);
+  padding: 14px 16px;
 }
-.wx-big {
-  color: var(--c, var(--q-label));
-  font: 700 32px/1 var(--q-font-rounded, var(--q-font));
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  white-space: nowrap;
+.wx-card-read {
+  flex: 1;
+  min-width: 0;
 }
-.wx-big small {
-  margin-left: 4px;
-  font: 600 15px/1 var(--q-font);
-}
-.wx-air .wx-big small {
-  display: block;
-  margin: 4px 0 0;
-}
-.wx-rain-big {
-  color: var(--q-blue);
-}
-.wx-tabs {
-  margin-top: 14px;
-}
-.wx-card-title p {
+.wx-card-read p {
+  margin: 0;
   color: var(--q-label-2);
+  font: 500 15px/20px var(--q-font);
   font-variant-numeric: tabular-nums;
 }
 /* (One line, shrunk to fit by the kit's .q-fit-wrap; two only when 72% can't hold it.) */
-.wx-card-title p:not(.q-wrapped) {
+.wx-card-read p:not(.q-wrapped) {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.wx-card-title p.is-on {
+.wx-card-read p.is-on {
   color: var(--q-label);
-  font-weight: 650;
+  font-weight: 600;
+}
+.wx-big {
+  font: var(--q-t-focal);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.wx-big small {
+  margin-left: 6px;
+  color: var(--q-label-2);
+  font: 600 17px/22px var(--q-font);
+  letter-spacing: 0;
+}
+.wx-tabs {
+  margin-top: 14px;
 }
 .wx-graphbox {
   position: relative;
@@ -661,7 +1489,7 @@ body {
   margin-right: 5px;
   vertical-align: -0.5px;
   border-radius: 4px;
-  background: linear-gradient(90deg, #a9d3fb, #3b8cea 45%, #1f5fd6 75%, #5b3fd6);
+  background: linear-gradient(90deg, #a9d3fb 0 25%, #3b8cea 25% 50%, #1f5fd6 50% 75%, #5b3fd6 75%);
 }
 
 /* A pin's sheet and the layout: the kit's lists, fields, switches, buttons. */
@@ -751,9 +1579,6 @@ svg.ch {
   stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-.ch-area.ch-fc {
-  opacity: 0.5;
 }
 .ch-line.ch-fc {
   stroke-dasharray: 5 5;
@@ -892,7 +1717,7 @@ svg.ch {
   vertical-align: middle;
 }
 .q-tile .wx-g {
-  color: #fff;
+  color: var(--t-on, #fff);
   stroke-width: 2;
 }
 
@@ -989,1366 +1814,7 @@ svg.ch {
   margin-left: auto;
 }
 
-/* ==== Quiet rows: facts as grey text, kinds as plain glyphs (DESIGN §3, §6) ==== */
-.wx-life > .q-tile.wx-life-icon {
-  background: none;
-  color: var(--q-label-2);
-  box-shadow: none;
-}
-.wx-life > .q-tile.wx-life-icon svg {
-  color: var(--q-label-2);
-}
-
-/* ==== Orbit's own look (Jay 2026-11-03, RULEBOOK §3): the track ====
-   The page stays dark (light in light); colour lives inside a card, one to a
-   surface. Time, a scale or a day is one thin line; where you are now is a
-   lit dot on it, in the app's colour (white on the sky). */
-.ot {
-  --ot-line: color-mix(in srgb, var(--q-label) 16%, transparent);
-  --ot-rain: #4aa8ff;
-  --ot-glow: 0 0 0 4px color-mix(in srgb, var(--q-accent) 26%, transparent), 0 0 14px color-mix(in srgb, var(--q-accent) 80%, transparent);
-}
-:root[data-theme='light'] .ot {
-  --ot-rain: #1a7fe0;
-}
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme='dark']) .ot {
-    --ot-rain: #1a7fe0;
-  }
-}
-
-/* The head: the place (a button: it opens 地點). */
-.wx-head h1 {
-  min-width: 0;
-}
-.wx-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  max-width: 100%;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.wx-title span {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.wx-title .wx-g {
-  margin-top: 4px;
-  color: var(--q-label-3);
-  stroke-width: 2.4;
-}
-.wx-title:active {
-  opacity: 0.6;
-}
-
-/* ---------- Cards ---------- */
-.ot-card {
-  position: relative;
-  padding: 16px;
-  border-radius: var(--q-r-card, 20px);
-  background: var(--nv-card, var(--q-grouped-2));
-  box-shadow: inset 0 0 0 0.5px var(--nv-edge, rgba(0, 0, 0, 0.06)), var(--nv-lift, none);
-}
-.ot-flow > * + *,
-.ot-flow .q-flow-col > * + * {
-  margin-top: 24px;
-}
-/* (The sky's card and the typhoon's sit close: they are one thing, now.) */
-.ot-flow > .ot-hero + .ot-off,
-.ot-flow .q-flow-col > .ot-hero + .ot-off {
-  margin-top: 12px;
-}
-/* A part of the page: its name in the kit's section head, the card under it. */
-.ot-part > .ot-card {
-  margin: 0;
-}
-.q-section-head.ot-head {
-  align-items: center;
-  min-height: 26px;
-  margin: 0;
-  padding: 0 4px 10px;
-}
-/* (全部 is a way on, in grey: never an accent link.) */
-.q-section-head.ot-head .ot-more {
-  color: var(--q-label-2);
-  font: 500 15px/20px var(--q-font);
-}
-/* (Laid in columns on a wide screen, each column's top in line with the first's.) */
-.ot-flow > :is(.q-flow-col, .q-board-col) {
-  margin-top: 0;
-}
-.ot-more {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  min-height: 44px;
-  margin: -12px 0 -12px auto;
-  padding: 0 0 0 12px;
-  border: 0;
-  background: none;
-  color: var(--q-label-2);
-  font: 500 15px/20px var(--q-font);
-  cursor: pointer;
-}
-.ot-waiting > * + * {
-  margin-top: 24px;
-}
-.ot-waiting {
-  margin-top: 24px;
-}
-.ot-wait {
-  display: grid;
-  gap: 16px;
-  padding: 16px 16px 20px;
-}
-.ot-wait > i,
-.ot-wait-cap {
-  display: block;
-}
-.ot-wait-cap {
-  width: 96px;
-  height: 22px;
-  margin: 0 4px 12px;
-  border-radius: 8px;
-}
-.ot-wait-line {
-  height: 120px;
-  border-radius: 14px;
-}
-.ot-wait-row {
-  height: 48px;
-  border-radius: 10px;
-}
-
-/* ---------- Now: the sky in its card ----------
-   The kit's hero (.q-hero-card) in the sky's colour (cards.mjs skyColor, Jay
-   12-22 "rich hero"), the sky's
-   moving layer over it (rain, cloud, stars, the sun: Jay 12-17 "I used to love
-   that animation"), laid out as Weather's own: a block, not the kit's grid.
-   地點's hero is the same card (.wx-phero). */
-.ot-hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  padding: 18px 20px 20px;
-  border-radius: var(--q-r-card, 20px);
-  -webkit-tap-highlight-color: transparent;
-}
-.ot-hero.q-hero-card {
-  display: block;
-  padding: 18px 20px 20px;
-}
-.ot-hero[data-day] {
-  cursor: pointer;
-}
-/* Before the forecast: the page's graphite card, no sky guessed. */
-.ot-hero.is-wait {
-  color: var(--q-label);
-  background: var(--nv-card, var(--q-grouped-2));
-}
-.ot-hero.is-wait .ot-eyebrow {
-  color: var(--q-label-2);
-}
-.ot-hero.is-wait .wx-relocate {
-  background: var(--q-fill-3);
-  color: var(--q-label);
-}
-.ot-hero:focus-visible {
-  outline: 2px solid var(--q-accent);
-  outline-offset: 2px;
-}
-.ot-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 28px;
-  margin: 0;
-  color: rgba(255, 255, 255, 0.88);
-  font: 500 14px/20px var(--q-font);
-  white-space: nowrap;
-}
-.ot-eyebrow > span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.ot-eyebrow .wx-g {
-  flex: none;
-}
-.ot-now {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 12px;
-  margin-top: 8px;
-}
-.ot-temp {
-  position: relative;
-  justify-self: start;
-  font: 600 90px/0.95 var(--nv-display, var(--q-font));
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.045em;
-  white-space: nowrap;
-}
-.ot-temp i {
-  position: absolute;
-  left: 100%;
-  top: 0;
-  font-style: normal;
-}
-.ot-sky {
-  display: grid;
-  justify-items: end;
-  gap: 2px;
-  min-width: 0;
-  text-align: right;
-}
-.ot-icon {
-  margin: -6px -2px 0 0;
-}
-.ot-cond {
-  margin: 2px 0 2px;
-  font: 600 18px/24px var(--q-font);
-  white-space: nowrap;
-}
-.ot-hilo {
-  display: flex;
-  gap: 10px;
-  margin: 0;
-  font: 500 14px/20px var(--q-font);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.ot-feel {
-  margin: 0;
-  color: rgba(255, 255, 255, 0.8);
-  font: 500 14px/20px var(--q-font);
-  white-space: nowrap;
-}
-.ot-hero .wx-soon {
-  margin-top: 16px;
-}
-/* The radar's shower (cards.mjs radarPanel): a panel of its own on the sky,
-   the words first, then the next two hours as bars, a bar 5 minutes, as tall
-   as the rain is hard, in its level's colour (毛毛雨 pale … 豪大雨 red). */
-.wx-radar {
-  --lv1: rgba(160, 205, 255, 0.75);
-  --lv2: #5ab0ff;
-  --lv3: #2f86ff;
-  --lv4: #ff9f43;
-  --lv5: #ff5d6c;
-  --lv: var(--lv2);
-  position: relative;
-  z-index: 1;
-  margin: 16px 0 0;
-  padding: 12px 14px 10px;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.16);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
-  color: #fff;
-}
-.wx-radar.lv-1 { --lv: var(--lv1); }
-.wx-radar.lv-3 { --lv: var(--lv3); }
-.wx-radar.lv-4 { --lv: var(--lv4); }
-.wx-radar.lv-5 { --lv: var(--lv5); }
-.wx-radar-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  font: 700 18px/24px var(--q-font);
-}
-.wx-radar-head svg {
-  flex: none;
-  color: var(--lv);
-}
-.wx-radar-sub {
-  margin: 2px 0 0 26px;
-  color: rgba(255, 255, 255, 0.86);
-  font: 500 14px/20px var(--q-font);
-  font-variant-numeric: tabular-nums;
-}
-.wx-radar-bars {
-  display: grid;
-  grid-template-columns: repeat(var(--n), 1fr);
-  align-items: end;
-  gap: 2px;
-  height: 36px;
-  margin: 10px 0 0;
-}
-.wx-radar-bars i {
-  height: 3px;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.22);
-}
-.wx-radar-bars i[class] {
-  height: calc(var(--h) * 100%);
-}
-.wx-radar-bars .lv-1 { background: var(--lv1); }
-.wx-radar-bars .lv-2 { background: var(--lv2); }
-.wx-radar-bars .lv-3 { background: var(--lv3); }
-.wx-radar-bars .lv-4 { background: var(--lv4); }
-.wx-radar-bars .lv-5 { background: var(--lv5); }
-.wx-radar-axis {
-  position: relative;
-  height: 16px;
-  margin: 4px 0 0;
-  color: rgba(255, 255, 255, 0.7);
-  font: 500 11.5px/16px var(--q-font);
-  font-variant-numeric: tabular-nums;
-}
-.wx-radar-axis span {
-  position: absolute;
-  top: 0;
-  white-space: nowrap;
-}
-.wx-radar-axis span + span {
-  transform: translateX(-50%);
-}
-/* 我的行程: where the bars go on to the next place, and its other places' rain */
-.wx-radar-axis .wx-radar-move {
-  color: #fff;
-  font-weight: 600;
-}
-.wx-radar-also {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 8px 0 0;
-  color: rgba(255, 255, 255, 0.86);
-  font: 500 13px/18px var(--q-font);
-  font-variant-numeric: tabular-nums;
-}
-.wx-radar-also svg {
-  flex: none;
-  color: var(--lv);
-}
-.wx-radar-note {
-  margin: 6px 0 0;
-  color: rgba(255, 255, 255, 0.62);
-  font: 12px/16px var(--q-font);
-}
-.ot-foot {
-  margin-top: 12px;
-}
-.ot-sk-temp {
-  display: block;
-  width: 120px;
-  height: 80px;
-  border-radius: 18px;
-}
-.ot-day-wait .q-skel {
-  display: block;
-  height: 52px;
-  margin-top: 16px;
-  border-radius: 12px;
-}
-.ot-hero.wx-old :is(.ot-temp, .ot-sky, .ot-day) {
-  opacity: 0.55;
-}
-
-/* The day's track: a stop a column, the line through their dots, now lit. */
-.ot-day {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-  gap: 0 8px;
-  margin: 20px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.ot-day::before {
-  content: '';
-  position: absolute;
-  top: 5px;
-  left: 6px;
-  right: calc((100% + 8px) / var(--n));
-  height: 1.5px;
-  border-radius: 1px;
-  background: rgba(255, 255, 255, 0.42);
-}
-.ot-stop {
-  position: relative;
-  display: grid;
-  align-content: start;
-  gap: 1px;
-  min-width: 0;
-  padding-top: 22px;
-}
-.ot-dot {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: rgba(14, 20, 34, 0.55);
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.9);
-}
-.ot-stop.is-now .ot-dot {
-  background: #fff;
-  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.24), 0 0 14px rgba(255, 255, 255, 0.75);
-}
-.ot-stop small {
-  overflow: hidden;
-  color: rgba(255, 255, 255, 0.8);
-  font: 500 12.5px/17px var(--q-font);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.ot-stop b {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font: 500 18px/24px var(--q-font);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.ot-stop b :is(.wx-g, .wx-art-i) {
-  flex: none;
-}
-.ot-stop b .wx-art-i {
-  margin: -2px 1px -2px -1px;
-}
-.ot-stop > span {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px;
-  min-width: 0;
-  color: rgba(255, 255, 255, 0.88);
-  font: 500 12.5px/17px var(--q-font);
-  overflow-wrap: anywhere; /* (a long place's name wraps, never 「…」) */
-}
-.ot-stop.is-wet > span:not(:has(+ .ot-wet)),
-.ot-stop > .ot-wet {
-  color: #a9ddff;
-}
-.ot-stop > span .wx-g {
-  flex: none;
-}
-
-/* ---------- The hours: one line through the hours' dots ---------- */
-.ot-hrs {
-  margin: -2px -16px -6px;
-  padding: 0 10px 6px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-}
-.ot-hrs::-webkit-scrollbar {
-  display: none;
-}
-.ot-hrs-in {
-  position: relative;
-  display: flex;
-}
-.ot-curve {
-  position: absolute;
-  top: 0;
-  left: 0;
-  overflow: visible;
-  pointer-events: none;
-}
-.ot-curve path {
-  fill: none;
-  stroke: color-mix(in srgb, var(--q-label) 46%, transparent);
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-.ot-curve circle {
-  fill: var(--q-label-2);
-}
-.ot-now-dot {
-  position: absolute;
-  z-index: 1;
-  width: 12px;
-  height: 12px;
-  margin: -6px 0 0 -6px;
-  border-radius: 50%;
-  background: var(--q-accent);
-  box-shadow: var(--ot-glow);
-  pointer-events: none;
-}
-.ot-hr {
-  position: relative;
-  flex: none;
-  height: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.ot-hr > * {
-  position: absolute;
-  left: 0;
-  right: 0;
-  text-align: center;
-}
-.ot-ht {
-  top: 0;
-  color: var(--q-label-2);
-  font: 500 14px/20px var(--q-font);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.ot-hr.is-now .ot-ht {
-  color: var(--q-label);
-  font-weight: 600;
-}
-.ot-hi {
-  top: 24px;
-  display: grid;
-  justify-items: center;
-}
-.ot-hp {
-  top: 54px;
-  color: var(--ot-rain);
-  font: 600 12px/16px var(--q-font);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.ot-hv {
-  font: 500 16px/22px var(--q-font);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.ot-hr.is-now .ot-hv {
-  font-weight: 600;
-}
-.ot-hr.is-sun {
-  cursor: default;
-}
-.ot-hr.is-sun .ot-hp {
-  color: var(--q-label-2);
-  font-weight: 600;
-}
-.ot-hr.is-sun::after {
-  content: '';
-  position: absolute;
-  top: 74px;
-  height: 48px;
-  left: 50%;
-  right: auto;
-  border-left: 1px dashed var(--ot-line);
-}
-/* 我的行程: one rail under the hours, a stretch a place, a ring where you move. */
-.ot-where {
-  position: absolute;
-  top: 138px;
-  height: 28px;
-  min-width: 0;
-}
-.ot-where i {
-  position: absolute;
-  top: 3px;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: color-mix(in srgb, var(--q-accent) 78%, transparent);
-}
-.ot-where.is-alt i {
-  background: color-mix(in srgb, var(--q-accent) 38%, transparent);
-}
-.ot-where.is-first i {
-  left: 6px;
-  border-radius: 2px 0 0 2px;
-}
-.ot-where.is-last i {
-  right: 6px;
-  border-radius: 0 2px 2px 0;
-}
-.ot-where.is-first.is-last i {
-  border-radius: 2px;
-}
-/* The move: a ring on the rail at the first hour in the new place. */
-.ot-where.is-move::before {
-  content: '';
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  left: -4.5px;
-  width: 9px;
-  height: 9px;
-  box-sizing: border-box;
-  border: 2px solid var(--q-accent);
-  border-radius: 50%;
-  background: var(--nv-card, var(--q-bg));
-}
-/* Its name, kept at the left edge while the stretch is in view. */
-.ot-where small {
-  position: sticky;
-  left: 8px;
-  display: block;
-  width: max-content;
-  max-width: calc(100% - 7px);
-  margin: 12px 0 0 5px;
-  overflow: hidden;
-  color: var(--q-label);
-  font: 500 13px/16px var(--q-font);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-/* ---------- The ten days: the highs and the lows as two lines ---------- */
-.ot-sks {
-  margin: -2px -10px -4px;
-  padding: 0 4px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-}
-.ot-sks::-webkit-scrollbar {
-  display: none;
-}
-.ot-sks-in {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(var(--n), minmax(52px, 1fr));
-  min-width: calc(var(--n) * 52px);
-}
-/* (The lines sit under the columns, at the scale's top: the rows above it are fixed heights.) */
-.ot-sk-lines {
-  position: absolute;
-  top: 98px;
-  left: 0;
-  width: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-.ot-sk-lines path {
-  fill: none;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-}
-/* The highs warm, the lows cool: the two lines say which is which by their colour. */
-.ot-days {
-  --ot-hi: var(--q-orange);
-  --ot-lo: var(--q-teal);
-}
-.ot-sk-hiline {
-  stroke: color-mix(in srgb, var(--ot-hi) 80%, transparent);
-}
-.ot-sk-loline {
-  stroke: color-mix(in srgb, var(--ot-lo) 70%, transparent);
-}
-.ot-sk-lines path.ot-sk-band {
-  fill: color-mix(in srgb, var(--q-label) 6%, transparent);
-  stroke: none;
-}
-.ot-sk {
-  position: relative;
-  display: grid;
-  grid-template-rows: 40px 34px 20px auto auto;
-  justify-items: center;
-  align-content: start;
-  min-width: 0;
-  padding: 4px 0 2px;
-  border: 0;
-  border-radius: 12px;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.ot-sk:active {
-  background: var(--q-fill-4);
-}
-.ot-sk-d {
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  font: 600 14px/19px var(--q-font);
-  white-space: nowrap;
-}
-.ot-sk-d small {
-  color: var(--q-label-2);
-  font: 500 12px/17px var(--q-font);
-  font-variant-numeric: tabular-nums;
-}
-.ot-sk.is-today .ot-sk-d {
-  color: var(--q-accent);
-}
-.ot-sk-i {
-  display: grid;
-  place-items: center;
-}
-.ot-sk-p {
-  color: var(--ot-rain);
-  font: 600 12px/17px var(--q-font);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.ot-sk-bar {
-  position: relative;
-  width: 100%;
-}
-.ot-sk-bar > b {
-  position: absolute;
-  left: 0;
-  right: 0;
-  text-align: center;
-  font: 600 15px/19px var(--q-font);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.ot-sk-bar > b.ot-sk-lo {
-  color: var(--q-label-2);
-  font-weight: 500;
-}
-.ot-sk-dot {
-  position: absolute;
-  left: 50%;
-  width: 7px;
-  height: 7px;
-  margin: -3.5px 0 0 -3.5px;
-  border-radius: 50%;
-  background: var(--ot-hi);
-}
-.ot-sk-dot.is-lo {
-  background: var(--ot-lo);
-}
-/* Today: its dots larger, ringed in the card's colour. */
-.ot-sk.is-today .ot-sk-dot {
-  width: 10px;
-  height: 10px;
-  margin: -5px 0 0 -5px;
-  box-shadow: 0 0 0 2.5px var(--nv-card, var(--q-grouped-2));
-}
-/* The head names the two lines: a short stroke of each colour, then its word. */
-.ot-sk-key {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: auto;
-  color: var(--q-label-2);
-  font: 500 14px/20px var(--q-font);
-  white-space: nowrap;
-}
-.ot-sk-key i {
-  width: 14px;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--ot-hi);
-}
-.ot-sk-key i.is-lo {
-  margin-left: 10px;
-  background: var(--ot-lo);
-}
-/* 我的行程 in the ten days: the hours' rail, under the lows, a stretch of days a place. */
-.ot-where.is-days {
-  position: relative;
-  top: auto;
-  grid-row: 2;
-}
-.ot-where.is-days.is-first i {
-  left: 10px;
-}
-.ot-where.is-days.is-last i {
-  right: 10px;
-}
-
-/* ---------- The readings: each on its own track ---------- */
-.ot-g {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 1px 12px;
-  width: 100%;
-  padding: 12px 0;
-  border: 0;
-  border-top: 0.5px solid var(--q-sep);
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  -webkit-tap-highlight-color: transparent;
-}
-.ot-g:first-child {
-  padding-top: 0;
-  border-top: 0;
-}
-button.ot-g {
-  cursor: pointer;
-}
-.ot-g:last-child {
-  padding-bottom: 0;
-}
-/* The glyph beside the name (a reading with a line under it: by its two lines). */
-.ot-g-ic {
-  grid-row: 1 / span 2;
-  display: grid;
-  place-items: center;
-  align-self: center;
-  color: var(--q-label-2);
-}
-.ot-g.no-sub .ot-g-ic {
-  grid-row: 1;
-}
-.ot-g-name {
-  grid-column: 2;
-  grid-row: 1;
-  min-width: 0;
-  overflow: hidden;
-  font: 500 16px/21px var(--q-font);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.ot-g-sub {
-  grid-column: 2 / 4;
-  grid-row: 2;
-  min-width: 0;
-  overflow: hidden;
-  color: var(--q-label-2);
-  font: 400 14px/19px var(--q-font);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.ot-g-v {
-  grid-column: 3;
-  grid-row: 1;
-  display: flex;
-  align-items: baseline;
-  justify-content: flex-end;
-  gap: 4px;
-  font: 400 21px/24px var(--nv-display, var(--q-font));
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.ot-g-v small {
-  color: var(--q-label-2);
-  font: 500 14px/19px var(--q-font);
-}
-.ot-gt,
-.ot-gr {
-  grid-column: 2 / 4;
-  grid-row: 3;
-  position: relative;
-  margin-top: 10px;
-}
-.ot-gt {
-  height: 4px;
-  border-radius: 2px;
-  background: var(--q-fill-3);
-}
-.ot-gt i {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: var(--a);
-  width: calc(var(--p) - var(--a));
-  border-radius: 2px;
-  background: var(--c);
-}
-.ot-gt b {
-  position: absolute;
-  top: 50%;
-  left: var(--p);
-  width: 10px;
-  height: 10px;
-  margin: -5px 0 0 -5px;
-  border-radius: 50%;
-  background: var(--c);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 28%, transparent), 0 0 10px color-mix(in srgb, var(--c) 60%, transparent);
-}
-/* A dry day's rain: the next rain said in words where the number goes. */
-.ot-g.is-words .ot-g-v {
-  font: 500 16px/21px var(--q-font);
-}
-.ot-g.is-night .ot-gt i {
-  opacity: 0.35;
-}
-.ot-gr {
-  display: grid;
-  grid-template-columns: repeat(24, minmax(0, 1fr));
-  gap: 2px;
-  height: 8px;
-}
-.ot-gr i {
-  border-radius: 1.5px;
-  background: color-mix(in srgb, var(--ot-rain) calc(var(--k) * 100%), var(--q-fill-3));
-}
-.ot-gr b {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: 10px;
-  height: 10px;
-  margin: -5px 0 0 -2px;
-  border-radius: 50%;
-  background: var(--q-accent);
-  box-shadow: var(--ot-glow);
-}
-
-/* ---------- What to do ----------
-   Each piece of advice a card washed with its kind's colour, as 今日數據's are, so the two read as
-   one (Jay 12-18: "not coherent"; 12-23: solid slabs "ugly outdated"): the name heavy, 留意 a mark
-   in the colour beside it, the glyph on a badge of the colour, what to do under them. Two to a
-   row; a last tile alone takes the row. */
-.ot-advice > .ot-card {
-  padding: 0;
-  background: none;
-}
-.wx-tips {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-.wx-tip {
-  --tile: oklch(0.48 0.14 275);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto 1fr;
-  align-items: start;
-  gap: 8px 8px;
-  box-sizing: border-box;
-  min-width: 0;
-  min-height: 112px;
-  padding: 14px 14px 16px;
-  border-radius: 22px;
-  background:
-    radial-gradient(120% 90% at 100% 0%, color-mix(in oklab, var(--tile) 34%, transparent), transparent 70%),
-    color-mix(in oklab, var(--tile) 9%, var(--o2-card, var(--q-surface)));
-  color: var(--q-label);
-}
-.wx-tip:last-child:nth-child(odd) {
-  grid-column: 1 / -1;
-  min-height: 0;
-}
-.wx-tip.t-blue { --tile: oklch(0.52 0.15 258); }
-.wx-tip.t-indigo { --tile: oklch(0.48 0.14 275); }
-.wx-tip.t-purple { --tile: oklch(0.5 0.18 300); }
-.wx-tip.t-pink { --tile: oklch(0.55 0.17 350); }
-.wx-tip.t-red { --tile: oklch(0.53 0.19 25); }
-.wx-tip.t-orange { --tile: oklch(0.58 0.16 50); }
-.wx-tip.t-green { --tile: oklch(0.54 0.14 150); }
-.wx-tip.t-mint { --tile: oklch(0.54 0.1 165); }
-.wx-tip.t-teal { --tile: oklch(0.54 0.1 190); }
-.wx-tip.t-cyan { --tile: oklch(0.54 0.11 220); }
-.wx-tip-name {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
-  min-width: 0;
-  font: 700 20px/26px var(--q-font);
-  letter-spacing: -0.01em;
-}
-.wx-tip-flag {
-  padding: 2px 8px;
-  border-radius: 8px;
-  background: var(--tile);
-  color: #fff;
-  font: 800 13px/18px var(--q-font);
-  letter-spacing: 0;
-  white-space: nowrap;
-}
-.wx-tip-ic {
-  grid-row: 1;
-  grid-column: 2;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  background: var(--tile);
-  line-height: 0;
-  color: #fff;
-}
-.wx-tip-ic svg {
-  width: 22px;
-  height: 22px;
-}
-.wx-tip-text {
-  grid-column: 1 / -1;
-  align-self: end;
-  color: var(--q-label-2);
-  font: 500 14px/19px var(--q-font);
-  overflow-wrap: anywhere;
-}
-/* (Umbrella, Clothes ran under their badge on a 320 phone.) */
 @media (max-width: 359px) {
-  .wx-tip {
-    column-gap: 6px;
-    padding-inline: 12px;
-  }
-  .wx-tip-name {
-    font-size: 16px;
-    line-height: 22px;
-  }
-  .wx-tip-ic {
-    width: 32px;
-    height: 32px;
-    border-radius: 10px;
-  }
-  .wx-tip-ic svg {
-    width: 19px;
-    height: 19px;
-  }
-}
-/* (A sheet's tiles: the same, under the sheet's heading.) */
-.q-sheet-h + .wx-tips,
-.q-sheet-head + .wx-tips {
-  margin-top: 4px;
-}
-
-/* ---------- The typhoon's day off ---------- */
-.ot-off .q-section {
-  margin: 0;
-}
-.ot-off .q-rowcard {
-  padding: 0;
-  background: none;
-  box-shadow: none;
-}
-
-/* ---------- Every screen ---------- */
-/* A phone on its side: the sky card half the screen at most, in its own
-   column: the number to 64, the sky's picture beside its word, high and low
-   and feels under them, the track tighter. */
-:root.q-side .wx-head:not(.q-slim) {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-}
-:root.q-side .wx-head > .q-page-line {
-  margin: 0;
-  font-size: 13px;
-}
-:root.q-side .ot-hero.q-hero-card {
-  padding: 10px 16px 14px;
-}
-:root.q-side .ot-eyebrow {
-  min-height: 24px;
-}
-:root.q-side .ot-now {
-  align-items: center;
-  margin-top: 4px;
-}
-html.q-side[data-app] .ot-temp {
-  font-size: 64px;
-}
-@media (max-width: 760px) {
-  html.q-side[data-app] .ot-temp {
-    font-size: 54px;
-  }
-}
-:root.q-side .ot-sky {
-  grid-template-columns: auto auto;
-  align-items: center;
-  column-gap: 6px;
-  row-gap: 0;
-}
-:root.q-side .ot-icon {
-  margin: 0;
-}
-:root.q-side .ot-icon svg {
-  width: 30px;
-  height: 30px;
-}
-html.q-side[data-app] .ot-cond {
-  margin: 0;
-  font-size: 17px;
-}
-:root.q-side :is(.ot-hilo, .ot-feel) {
-  grid-column: 1 / -1;
-}
-:root.q-side .ot-day {
-  margin-top: 8px;
-}
-:root.q-side .ot-stop {
-  padding-top: 18px;
-}
-:root.q-side .wx-board {
-  grid-template-rows: auto auto 1fr;
-  grid-template-areas: 'hero cards' 'set cards' '. cards';
-  column-gap: 14px;
-}
-
-/* ---------- 地點 (Jay 12-22 "rich hero + glow") ----------
-   The place on 天氣 as the hero (the same sky card), the others as small cards
-   in their sky's colour (two across on a phone, four when wide, rows kept
-   whole by the kit's .q-rows-even), 加入地點 the grid's last tile, the
-   settings a short list at the end. Wide: a board, the search, the hero and the
-   settings on one side, the cards on the other, read in the phone's order. */
-.wx-board {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  row-gap: 16px;
-}
-.wx-board > .q-section {
-  margin: 8px 0 0;
-}
-:root.q-wide .wx-board {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: auto auto auto 1fr;
-  grid-template-areas: 'find cards' 'hero cards' 'set cards' '. cards';
-  align-items: start;
-  column-gap: 24px;
-}
-:root.q-float .wx-board {
-  column-gap: 16px;
-}
-:root.q-wide .wx-b-find { grid-area: find; }
-:root.q-wide .wx-b-hero { grid-area: hero; }
-:root.q-wide .wx-b-set { grid-area: set; }
-:root.q-wide .wx-b-cards { grid-area: cards; margin-top: 0; }
-/* Three columns: the cards take two, as tall as what's beside them. */
-:root.q-w3 .wx-board {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-areas: 'find cards cards' 'hero cards cards' 'set cards cards' '. cards cards';
-}
-:root.q-w3 .wx-b-cards {
-  display: flex;
-  flex-direction: column;
-  align-self: stretch;
-}
-:root.q-w3 .wx-b-cards > .wx-pcards {
-  flex: 1;
-  grid-auto-rows: minmax(180px, 1fr);
-}
-/* (Up to six two across, each about a phone's width: four across stood tall and thin.) */
-:root.q-w3 .wx-b-cards > .wx-pcards:not(:has(> :nth-child(7))) {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.wx-phero,
-.wx-pcard {
-  cursor: pointer;
-}
-.wx-phero .ot-eyebrow {
-  white-space: normal;
-}
-.wx-phero .ot-eyebrow > span {
-  overflow: visible;
-}
-.wx-phero .ot-eyebrow svg,
-.wx-pc-name svg {
-  flex: none;
-  width: 16px;
-  height: 16px;
-}
-.wx-ph-main {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 2px;
-}
-.wx-ph-name {
-  min-width: 0;
-  font: 700 28px/34px var(--q-font);
-  letter-spacing: -0.02em;
-  overflow-wrap: anywhere;
-}
-/* (The sky and the day's range, each kept whole: on a 320 phone the range goes under.) */
-.wx-ph-sub {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 12px;
-  margin: 0;
-  color: var(--q-hc-quiet, rgba(255, 255, 255, 0.88));
-  font: 500 15px/20px var(--q-font);
-  font-variant-numeric: tabular-nums;
-}
-.wx-ph-sub > span {
-  white-space: nowrap;
-}
-.wx-ph-now {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 4px;
-}
-.wx-ph-now b {
-  font: 700 56px/60px var(--q-font);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.05em;
-}
-.wx-phero.is-wait .wx-ph-name {
-  display: block;
-  margin-top: 4px;
-}
-.wx-ph-sk {
-  display: block;
-  width: 96px;
-  height: 56px;
-  margin-top: 12px;
-  border-radius: 14px;
-}
-/* Another place: the kit hero's sweep in its sky's colour (heroStyle's
-   --q-hc-*), its words white; before its forecast, the page's card. */
-.wx-pcard {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-width: 0;
-  min-height: 116px;
-  padding: 14px;
-  border-radius: var(--q-r-card);
-  background: linear-gradient(155deg, var(--q-hc-b) 0%, var(--q-hc-b) 30%, var(--q-hc-a, var(--q-hc-b)) 100%);
-  color: var(--q-hc-on, #fff);
-  -webkit-tap-highlight-color: transparent;
-}
-.wx-pcard:active {
-  transform: scale(0.98);
-}
-.wx-pcard.is-wait {
-  background: var(--o2-card, var(--q-surface));
-  color: var(--q-label);
-}
-.wx-pc-name {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 100%;
-  font: 600 16px/21px var(--q-font);
-}
-.wx-pc-name b {
-  min-width: 0;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-.wx-pc-sub {
-  margin-top: 2px;
-  color: var(--q-hc-quiet, rgba(255, 255, 255, 0.88));
-  font: 500 13px/18px var(--q-font);
-}
-.wx-pc-now {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  width: 100%;
-  margin-top: auto;
-  padding-top: 10px;
-}
-.wx-pc-now b {
-  font: 700 36px/40px var(--q-font);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.04em;
-}
-.wx-pc-range {
-  color: var(--q-hc-quiet, rgba(255, 255, 255, 0.88));
-  font: 600 14px/19px var(--q-font);
-  font-variant-numeric: tabular-nums;
-}
-.wx-pc-sk {
-  display: block;
-  width: 64px;
-  height: 36px;
-  margin-top: auto;
-  border-radius: 10px;
-}
-/* 加入地點: a tile; alone on its row it lies on its side (the kit's lone tile). */
-.wx-pcards > .wx-add.q-span {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-content: center;
-  column-gap: 14px;
-  min-height: 0;
-}
-.wx-pcards > .wx-add.q-span > .q-tile {
-  grid-row: span 2;
-  align-self: center;
-  margin: 0;
-}
-.wx-pcards > .wx-add.q-span > strong {
-  align-self: end;
-  margin-top: 0;
-}
-.wx-pcards > .wx-add.q-span > strong:last-child {
-  grid-row: span 2;
-  align-self: center;
-}
-.wx-pcards > .wx-add.q-span > small {
-  align-self: start;
-}
-.wx-add > small {
-  white-space: normal;
-  text-wrap: pretty;
-}
-/* A place's next twelve hours of rain on its card: bars that rise with the
-   chance, solid on the sky (the words' colour mixed into it), never a track. */
-.ot-pr {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 4px 8px;
-  width: 100%;
-  margin-top: 12px;
-}
-.ot-pr .ot-gr {
-  grid-column: 1 / -1;
-  grid-row: 1;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  align-items: end;
-  gap: 3px;
-  height: 26px;
-  margin-top: 0;
-}
-.ot-pr .ot-gr i {
-  height: calc(4px + var(--k) * 22px);
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--q-hc-on, #fff) calc(24% + var(--k) * 76%), var(--q-hc-b, #2f4a6e));
-}
-.ot-pr .ot-gr b {
-  display: none;
-}
-.ot-pr small {
-  grid-row: 2;
-  color: var(--q-hc-quiet, rgba(255, 255, 255, 0.88));
-  font: 600 12px/16px var(--q-font);
-  white-space: nowrap;
-}
-.ot-pr small:last-of-type {
-  grid-column: 2;
-}
-/* 編輯: the places as rows, a pin opening its editor, the others still. */
-.wx-place-row.is-still {
-  cursor: default;
-  opacity: 0.45;
-}
-@media (max-width: 359px) {
-  /* (「明天 07:00」 whole in a quarter of a 320 card.) */
-  .ot-hero {
-    padding-inline: 16px;
-  }
-  .ot-day {
-    gap: 0 6px;
-  }
-  .ot-stop small {
-    font-size: 11.5px;
-  }
-  .ot-stop b {
-    font-size: 17px;
-  }
-  .ot-temp {
-    font-size: 78px;
-  }
-  .ot-hilo,
-  .ot-feel {
-    font-size: 13.5px;
-  }
   /* (A day sheet's 白天 / 晚上 side by side: 晴朗偶有雲 on one line.) */
   .wx-half {
     column-gap: 8px;
@@ -2360,9 +1826,7 @@ html.q-side[data-app] .ot-cond {
   .wx-half b {
     font-size: 14px;
   }
-}
-/* (版面 on a 320 phone: the card's name alone, its line would be cut.) */
-@media (max-width: 359px) {
+  /* (版面: the card's name alone, its line would be cut.) */
   .wx-order-name small {
     display: none;
   }
@@ -2437,285 +1901,3 @@ html.q-side[data-app] .ot-cond {
 .wx-ask-temp { margin-right: 4px; font: 600 15px/1.3 var(--q-font); }
 .wx-ask-temp i { font-style: normal; color: var(--q-label-3); margin: 0 1px; }
 .wx-ask-chip { padding: 2px 8px; border-radius: 999px; background: var(--q-fill-3); color: var(--q-label-2); font: 500 13px/1.4 var(--q-font); }
-
-/* ---------- The sky's words (Jay 12-17: "the weather app is ugly"): the
-   temperature heavy, not hairline; what sits on the sky a flat tint. ---------- */
-html[data-app] .ot-temp {
-  font-weight: 700;
-  font-size: 96px;
-  letter-spacing: -0.06em;
-}
-html[data-app] .ot-cond { font-weight: 700; font-size: 20px; }
-/* (Partly cloudy ran over the number on a 320 phone.) */
-@media (max-width: 359px) {
-  html[data-app] .ot-temp { font-size: 72px; }
-  html[data-app] .ot-cond { font-size: 16px; }
-}
-html[data-app] .wx-radar {
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.12);
-  box-shadow: none;
-}
-html[data-app] .ot-card { box-shadow: none; }
-
-/* ---------- Adaptive: no lines and dots (Jay 12-17: "abandon the line design or
-   dot or orbit design") ----------
-   What was a track with a knob, a line through stops or a curve through the
-   hours is now plain numbers on flat blocks. Charts of a day's data (the
-   day's sheet) stay charts. */
-
-/* 今日數據 (Jay 12-17: the grey tiles were "ugly and a bit plain"; 12-23: the solid colour slabs
-   "ugly outdated"): each reading a card washed with its own colour from the corner, its glyph on a
-   solid badge of that colour, the number in the page's own words. UV and air are coloured by their
-   level (green low … purple extreme, read off their hidden track's colour), the sun by day or night.
-   A last tile alone on its row takes the whole row (no hole). */
-html[data-app] .ot-reads > .ot-card {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  padding: 0;
-  background: none;
-}
-html[data-app] .ot-reads .ot-g {
-  --tile: oklch(0.5 0.04 255);
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto auto 1fr;
-  align-items: start;
-  gap: 6px 8px;
-  box-sizing: border-box;
-  min-width: 0;
-  min-height: 128px;
-  padding: 14px 14px 16px;
-  border: 0;
-  border-radius: 22px;
-  background:
-    radial-gradient(120% 90% at 100% 0%, color-mix(in oklab, var(--tile) 34%, transparent), transparent 70%),
-    color-mix(in oklab, var(--tile) 9%, var(--o2-card, var(--q-surface)));
-  color: var(--q-label);
-}
-html[data-app] .ot-reads .ot-g.k-rain { --tile: oklch(0.52 0.15 258); }
-html[data-app] .ot-reads .ot-g.k-humidity { --tile: oklch(0.54 0.11 220); }
-html[data-app] .ot-reads .ot-g.k-wind { --tile: oklch(0.54 0.1 178); }
-html[data-app] .ot-reads .ot-g.k-sun { --tile: oklch(0.6 0.16 58); }
-html[data-app] .ot-reads .ot-g.k-sun.is-night { --tile: oklch(0.45 0.13 282); }
-html[data-app] .ot-reads .ot-g.k-feels { --tile: oklch(0.56 0.16 32); }
-html[data-app] .ot-reads .ot-g.k-vis { --tile: oklch(0.5 0.04 255); }
-html[data-app] .ot-reads .ot-g:is(.k-uv, .k-air):has(.ot-gt[style*='q-green']) { --tile: oklch(0.54 0.14 150); }
-html[data-app] .ot-reads .ot-g:is(.k-uv, .k-air):has(.ot-gt[style*='q-yellow']) { --tile: oklch(0.58 0.13 88); }
-html[data-app] .ot-reads .ot-g:is(.k-uv, .k-air):has(.ot-gt[style*='q-orange']) { --tile: oklch(0.58 0.16 50); }
-html[data-app] .ot-reads .ot-g:is(.k-uv, .k-air):has(.ot-gt[style*='q-red']) { --tile: oklch(0.53 0.19 25); }
-html[data-app] .ot-reads .ot-g:is(.k-uv, .k-air):has(.ot-gt[style*='q-purple']) { --tile: oklch(0.5 0.18 300); }
-html[data-app] .ot-reads .ot-g:is(.k-rain, :only-child) { grid-column: 1 / -1; min-height: 0; }
-html[data-app] .ot-reads > .ot-card:has(> .k-rain) > .ot-g:last-child:nth-child(even),
-html[data-app] .ot-reads > .ot-card:not(:has(> .k-rain)) > .ot-g:last-child:nth-child(odd) { grid-column: 1 / -1; }
-html[data-app] .ot-reads .ot-g-ic { grid-row: 1 / span 2; grid-column: 2; align-self: start; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--tile); color: #fff; }
-html[data-app] .ot-reads .ot-g-ic svg { width: 22px; height: 22px; }
-html[data-app] .ot-reads .ot-g-name { grid-row: 1; grid-column: 1; color: var(--q-label-2); font: 600 14px/19px var(--q-font); }
-html[data-app] .ot-reads .ot-g-v {
-  grid-row: 2;
-  grid-column: 1 / -1;
-  justify-content: flex-start;
-  color: var(--q-label);
-  font: 700 38px/44px var(--nv-display, var(--q-font));
-  letter-spacing: -0.035em;
-}
-/* A reading in words (正在下 小雨, 16:50 起 大雨, 三天內不太會下雨) takes the row: the icon beside the name,
-   the words one size and weight across the tile, its line under them at reading size (Jay 12-17: "small text"). */
-html[data-app] .ot-reads .ot-g.is-words .ot-g-ic { grid-row: 1; }
-html[data-app] .ot-reads .ot-g.is-words .ot-g-v { font: 700 30px/36px var(--q-font); letter-spacing: -0.01em; white-space: normal; }
-html[data-app] .ot-reads .ot-g.is-words .ot-g-v small { margin-left: 0.25em; color: var(--q-label); font: inherit; letter-spacing: inherit; }
-html[data-app] .ot-reads .ot-g.k-rain .ot-g-sub { font: 600 15px/20px var(--q-font); }
-html[data-app] .ot-reads .ot-g-v small { color: var(--q-label-2); font: 600 15px/20px var(--q-font); letter-spacing: 0; }
-html[data-app] .ot-reads .ot-g-sub { grid-row: 3; grid-column: 1 / -1; align-self: end; color: var(--q-label-2); font: 500 14px/19px var(--q-font); white-space: normal; }
-/* (Wind's and air's lines are parts, each kept whole: pages.mjs parts.) */
-html[data-app] .ot-reads :is(.k-wind, .k-air) .ot-g-sub { word-break: keep-all; }
-html[data-app] .ot-reads :is(.ot-gt, .ot-gr) { display: none; }
-
-/* A metric's sheet opens on the card tapped in 今日數據: the surface washed with its level's
-   colour, its glyph on a badge of it, words in the page's own (12-28: the solid slabs went here
-   too). A graph sits on its card flat: no faded area under a line, no blended key. */
-html[data-app] [data-tone] { --tile: oklch(0.5 0.04 255); }
-html[data-app] [data-tone='rain'] { --tile: oklch(0.52 0.15 258); }
-html[data-app] [data-tone='green'] { --tile: oklch(0.54 0.14 150); }
-html[data-app] [data-tone='yellow'] { --tile: oklch(0.58 0.13 88); }
-html[data-app] [data-tone='orange'] { --tile: oklch(0.58 0.16 50); }
-html[data-app] [data-tone='red'] { --tile: oklch(0.53 0.19 25); }
-html[data-app] [data-tone='purple'] { --tile: oklch(0.5 0.18 300); }
-html[data-app] [data-tone='maroon'] { --tile: oklch(0.42 0.14 20); }
-
-html[data-app] .wx-card-head {
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: 'big ic' 'sum sum';
-  align-items: start;
-  gap: 6px 12px;
-  padding: 16px 18px 18px;
-  border-radius: 22px;
-  background:
-    radial-gradient(120% 90% at 100% 0%, color-mix(in oklab, var(--tile) 34%, transparent), transparent 70%),
-    color-mix(in oklab, var(--tile) 9%, var(--o2-card, var(--q-surface)));
-  color: var(--q-label);
-}
-html[data-app] .wx-card-head .wx-ic { display: grid; grid-area: ic; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--tile); color: #fff; line-height: 0; }
-html[data-app] .wx-card-head .wx-ic svg { width: 26px; height: 26px; }
-html[data-app] .wx-card-title { grid-area: sum; min-width: 0; }
-html[data-app] .wx-card-title p { color: var(--q-label-2); font: 600 15px/20px var(--q-font); }
-html[data-app] .wx-card-title p.is-on { color: var(--q-label); font-weight: 700; }
-html[data-app] .wx-big,
-html[data-app] .wx-rain-big {
-  grid-area: big;
-  color: var(--q-label);
-  font: 800 56px/60px var(--nv-display, var(--q-font));
-  letter-spacing: -0.035em;
-  text-align: left;
-}
-html[data-app] .wx-big small,
-html[data-app] .wx-air .wx-big small {
-  display: inline;
-  margin: 0 0 0 8px;
-  color: var(--q-label-2);
-  font: 700 20px/1 var(--q-font);
-  letter-spacing: 0;
-}
-html[data-app] .wx-rain-big small { margin-left: 2px; }
-
-html[data-app] svg.ch path[mask] { display: none; }
-html[data-app] .l-mm::before {
-  background: linear-gradient(90deg, #a9d3fb 0 25%, #3b8cea 25% 50%, #1f5fd6 50% 75%, #5b3fd6 75%);
-}
-
-/* The sky card's next hours: flat blocks, no line through stops. */
-html[data-app] .ot-day { gap: 6px; }
-html[data-app] .ot-day::before,
-html[data-app] .ot-dot { display: none; }
-html[data-app] .ot-stop {
-  padding: 8px 8px 9px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.12);
-}
-html[data-app] .ot-stop.is-now { background: rgba(255, 255, 255, 0.24); }
-
-/* 每小時: the hours in a row, every temperature on one line, now on a block. */
-html[data-app] :is(.ot-curve, .ot-now-dot),
-html[data-app] .ot-hr.is-sun::after { display: none; }
-html[data-app] .ot-hrs-in { height: 112px !important; }
-html[data-app] .ot-hrs-in:has(.ot-where) { height: 148px !important; }
-html[data-app] .ot-hv { top: 80px !important; }
-/* Now (and today, in 10 天) a solid tile in 降雨's blue, white on it, as 今日數據's tiles are
-   (Jay 12-18: the grey block under the tiles was "not coherent"). */
-html[data-app] :is(.ot-hr.is-now, .ot-sk.is-today) { --ot-rain: #fff; border-radius: 16px; background: oklch(0.52 0.15 258); color: #fff; }
-html[data-app] :is(.ot-hr.is-now, .ot-sk.is-today) :is(.ot-ht, .ot-sk-d, .ot-sk-d small, .ot-sk-bar > b.ot-sk-lo) { color: #fff; }
-html[data-app] .ot-sk.is-today .ot-sk-bar > b.ot-sk-lo { color: rgba(255, 255, 255, 0.8); }
-html[data-app] .ot-hv { font: 700 17px/22px var(--q-font); }
-html[data-app] .ot-hp { font-weight: 700; }
-/* 我的行程 under the hours (and the days): a flat block a place, its name in it. */
-html[data-app] .ot-where:not(.is-days) { top: 116px; }
-html[data-app] .ot-where { height: 26px; }
-html[data-app] .ot-where::before { display: none; }
-html[data-app] .ot-where i {
-  top: 0;
-  left: 2px !important;
-  right: 2px !important;
-  height: 26px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--q-accent) 18%, transparent);
-}
-html[data-app] .ot-where.is-alt i { background: color-mix(in srgb, var(--q-accent) 10%, transparent); }
-html[data-app] .ot-where small { position: sticky; margin: 5px 0 0 10px; font-weight: 600; }
-
-/* 10 天: each day's high over its low, plain heavy numbers, no lines or dots; today a solid tile. */
-html[data-app] :is(.ot-sk-lines, .ot-sk-dot, .ot-sk-key) { display: none; }
-html[data-app] .ot-sks-in { grid-template-columns: repeat(var(--n), minmax(56px, 1fr)); min-width: calc(var(--n) * 56px); gap: 0 2px; }
-html[data-app] .ot-sk { grid-template-rows: 42px 34px 20px auto auto; padding: 8px 0 6px; border-radius: 16px; }
-html[data-app] .ot-sk-d { font: 700 15px/20px var(--q-font); }
-html[data-app] .ot-sk-p { font-weight: 700; }
-html[data-app] .ot-sk-bar {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  height: auto !important;
-  padding: 4px 0 0;
-}
-html[data-app] .ot-sk-bar > b { position: static; font: 600 16px/21px var(--q-font); }
-html[data-app] .ot-sk-bar > b.ot-sk-hi { font: 800 20px/24px var(--q-font); letter-spacing: -0.01em; }
-
-/* ---------- The ten days as rows, in a wide screen's column ----------
-   The day, its sky, its rain, then low to high on the ten days' one scale. */
-.ot-drs {
-  display: none;
-}
-:is(.q-board-laid, :root.q-float .q-flow-laid) .ot-drs {
-  display: grid;
-}
-:is(.q-board-laid, :root.q-float .q-flow-laid) :is(.ot-sks, .ot-sk-key) {
-  display: none;
-}
-:is(.q-board-laid, :root.q-float .q-flow-laid) .ot-days.ot-days.ot-days > .ot-card {
-  padding: 6px;
-}
-.ot-dr {
-  display: grid;
-  grid-template-columns: minmax(74px, auto) 26px 36px 30px minmax(0, 1fr) 30px;
-  align-items: center;
-  column-gap: 6px;
-  width: 100%;
-  min-height: 46px;
-  padding: 4px 10px;
-  border: 0;
-  border-radius: 14px;
-  background: none;
-  color: inherit;
-  font: 600 16px/21px var(--q-font);
-  font-variant-numeric: tabular-nums;
-  text-align: start;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.ot-dr.is-today {
-  background: var(--q-fill-4);
-}
-.ot-dr-d {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: 6px;
-}
-.ot-dr-d b {
-  font-weight: 700;
-}
-.ot-dr-d small {
-  color: var(--q-label-2);
-  font: 500 13px/18px var(--q-font);
-}
-.ot-dr-i {
-  display: grid;
-  place-items: center;
-}
-.ot-dr-p {
-  color: var(--ot-rain);
-  font: 700 13px/18px var(--q-font);
-}
-.ot-dr-lo {
-  color: var(--q-label-2);
-  text-align: end;
-}
-.ot-dr-hi {
-  font-weight: 700;
-  text-align: end;
-}
-.ot-dr-t {
-  position: relative;
-  height: 6px;
-  border-radius: 3px;
-  background: var(--q-fill-4);
-}
-.ot-dr-t i {
-  position: absolute;
-  inset-block: 0;
-  min-width: 6px;
-  border-radius: 3px;
-  background: linear-gradient(90deg, var(--ot-lo), var(--ot-hi));
-}
-/* (A time beside its badge: in a column narrower than a phone's card it ran into it.) */
-html[data-app] .q-board-laid .ot-reads .ot-g.k-sun .ot-g-v {
-  font-size: 32px;
-}
