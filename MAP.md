@@ -57,6 +57,7 @@ Jay's, dated (Taiwan day), newest wins; the family's are in Orbit-Core `docs/RUL
 | `public/lib/cards.mjs` | The sheets 天氣 opens (a day, a metric, the advice, 更多資訊), the day off, and the rules the pages share (the sky and its colour, a place's name, a day's rain chance, the advice in order) |
 | `public/lib/graph.mjs` | Every graph (one frame: `chart`) |
 | `public/lib/pins.mjs`, `plan.mjs`, `soon.mjs` | Pins; 我的行程; the rain-soon heads-up |
+| `ask.mjs` | What an AI app is told (the door's `mcp/weather.js` asks it by name): the screens' own forecast, 我的行程 and day off, said in words; deployed as `orbit-ask-weather` (Core's `deploy/ask-worker.mjs`), keeps nothing asked. A new feature gets its answer there too |
 | `public/lib/ask.mjs` | 問天氣: a question read into a day, a place and what's asked, answered from the forecast |
 | `public/lib/format.mjs`, `sun.mjs`, `icons.mjs` | Labels and colours (rain levels, what to wear, AQI names, stale text: one rule each); sunrise/sunset; the app's own pictures |
 | `public/lib/advice-en.mjs` | English (words from the kit's `lang.mjs`); the proxy's advice turned over |

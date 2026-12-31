@@ -33,3 +33,4 @@ To remove a feature on purpose, delete its line here in the same commit and say 
 - 早晨天氣 about 我的行程 (家 → 學校 → 家, opens 我的行程) — `public/lib/pins.mjs`: `dayStops`, `pin=plan`
 - 定位 asks where the phone is; an old copy says so — `public/lib/pages.mjs`: `data-locate`, `wx-stale`
 - Coming back asks the radar again once it's 5 minutes old and draws it, the same forecast or not — `public/lib/api.mjs`: `RADAR_MS`, `forecastSig`; `public/app.mjs`: `pageshow`
+- An AI app connected to the Pass is answered by Weather's own code: any place's forecast (the radar's rain in the next two hours, warnings, advice, 72 hours, ten days, one day in full, the air), 我的行程 hour by hour, and 停班停課 with the typhoon's chance — `ask.mjs`: `async function forecast(`, `async function plan(`, `async function dayoff(`, `rainNext2h`
